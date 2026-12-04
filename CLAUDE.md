@@ -1,5 +1,9 @@
 # CLAUDE.md
 
+> **Roadmap note (2026-11-29).** The Owner is applying for **Fullstack** roles. Plan: v1 (this static site) → v1.1 (contact form backend) → v2 (2D "Look closer") → v3 (3D room), with a small backend in every version (v1.1 contact form → v2 owner admin → v3 guestbook).
+> The **Static export constraints** below still apply until the first backend ticket starts. At that point hosting moves to Vercel (custom domain) and this file is rewritten in `/grill-with-docs`. Do not start backend work without that rewrite.
+> `DESIGN.md` covers v1 only. v2 and v3 get their own design docs, built on top of v1.
+
 Personal portfolio site. Next.js (App Router) + TypeScript + Tailwind CSS v4, static export, deployed to GitHub Pages.
 
 ## Read before any task
