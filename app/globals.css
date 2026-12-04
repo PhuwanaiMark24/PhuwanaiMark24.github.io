@@ -37,6 +37,7 @@
   --color-accent-strong: #2563eb;
   --color-accent-strong-hover: #1d4ed8;
   --color-on-accent: #ffffff;
+  --color-danger: #f87171;
 
   /* Spacing (DESIGN.md §4). 0 exists for resets like top-0 (sticky Navbar). */
   --spacing-0: 0px;

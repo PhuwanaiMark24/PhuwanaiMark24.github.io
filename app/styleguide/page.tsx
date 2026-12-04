@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Button, { type ButtonVariant } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
+import Checkbox from "@/components/ui/Checkbox";
 import Container from "@/components/ui/Container";
+import Field from "@/components/ui/Field";
 import Navbar from "@/components/ui/Navbar";
 import Section from "@/components/ui/Section";
 import GithubIcon from "@/components/ui/GithubIcon";
@@ -35,6 +37,7 @@ const colors = [
     className: "bg-accent-strong-hover",
   },
   { name: "on-accent", value: "#ffffff", className: "bg-on-accent" },
+  { name: "danger", value: "#f87171", className: "bg-danger" },
 ];
 
 const textSizes = [
@@ -208,12 +211,50 @@ export default function StyleguidePage() {
 
         <Section id="navbar" title="Navbar">
           <p className="max-w-prose text-small text-text-muted">
-            Links point to home page Sections, so they do nothing here. The
-            Owner&apos;s name shows from md up. The blocks on this page are laid
+            Links go to the home page Sections. The Owner&apos;s name shows
+            from md up. The blocks on this page are laid
             out with the Section component.
           </p>
           <div className="mt-4 border border-dashed border-border-strong">
             <Navbar />
+          </div>
+        </Section>
+
+        <Section id="field" title="Field">
+          {/* Not inside a <form>: these only show the states. */}
+          <div className="flex flex-col gap-6 md:w-1/2">
+            <Field label="Default" name="styleguide-default" />
+            <Field
+              label="With error"
+              name="styleguide-error"
+              defaultValue="ada@"
+              error="Please enter a valid email."
+            />
+            <Field label="Multiline" name="styleguide-multiline" multiline />
+          </div>
+        </Section>
+
+        <Section id="checkbox" title="Checkbox">
+          <div className="flex flex-col gap-6 md:w-1/2">
+            <Checkbox
+              name="styleguide-checkbox"
+              label={
+                <>
+                  Label with a{" "}
+                  <a
+                    href="#checkbox"
+                    className="text-accent underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  >
+                    link
+                  </a>
+                </>
+              }
+            />
+            <Checkbox
+              name="styleguide-checkbox-error"
+              label="With error"
+              error="Please agree to the privacy policy to send."
+            />
           </div>
         </Section>
 

@@ -140,7 +140,7 @@ Move hosting to Vercel and add a Contact form to the Contact Section. A Visitor 
 
 ### Configuration
 
-- Server-only env vars: `DATABASE_URL`, `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `IP_HASH_SALT`. None has the `NEXT_PUBLIC_` prefix. Each Vercel environment (Development, Preview, Production) gets its own values. No `.env` file is committed. An example env file listing the names without values may be committed.
+- Server-only env vars: `DATABASE_URL`, `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `IP_HASH_SALT`. None has the `NEXT_PUBLIC_` prefix. Each Vercel environment (Development, Preview, Production) gets its own values. No `.env` file is committed. An example env file listing the names without values may be committed. `MIGRATION_DATABASE_URL` (Supabase Session pooler, port 5432) is used only by `drizzle-kit migrate` on the Owner's machine and is not set in Vercel. The app's `DATABASE_URL` uses the Transaction pooler (port 6543) with prepared statements off.
 
 ### Privacy page
 

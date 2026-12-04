@@ -8,7 +8,7 @@ This is the tracer bullet through every layer:
 - **Server:** the Server Action, with the result states and processing order from the spec. Steps 1 (honeypot), 3 (rate limit) and 5 (notify) are left out here: they come in 06 and 05.
 - **Database:** the message store's **save Message** operation, the `messages` table and its first committed migration, RLS on with no policies, and an example env file
 
-**Merge rule (Owner decision):** 04, 05 and 06 must not reach Production one at a time. Each merges into **one v1.1 integration branch** (created from `main` when 04 starts). They are tested together on that branch's Preview deploy (against `portfolio-dev`), then merged into `main` in one go. See ticket 06.
+**Merge rule (Owner decision):** 04, 05 and 06 must not reach Production one at a time. Each merges into **one v1.1 integration branch: `v1.1-contact-form`** (Owner decision, 2026-12-04). That branch already holds 01–03, so the Vercel server from 01 is in place under this work, while `main` is still the v1 static site. They are tested together on that branch's Preview deploy (against `portfolio-dev`), then the whole branch (01–06) merges into `main` in one go. See ticket 06.
 
 New packages: Drizzle ORM, drizzle-kit, a Postgres driver, Zod. Ask the Owner before installing each one.
 

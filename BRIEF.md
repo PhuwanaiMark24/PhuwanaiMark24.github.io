@@ -134,7 +134,7 @@
 - **Backend v1.1**: Server Action + `useActionState` · Zod · Drizzle → Supabase Postgres · Resend
 - **ฐานข้อมูล 2 ชุด**: `portfolio-dev` (local + Preview) และ `portfolio-prod` (Production) · เปิด RLS โดยไม่มี policy · ต่อด้วย connection string ฝั่ง server เท่านั้น
 - **Migration**: commit ไฟล์ SQL จาก `drizzle-kit generate` · Owner รัน migrate เอง กับ dev ก่อน แล้วค่อย prod
-- **Secrets** (ฝั่ง server เท่านั้น ห้ามขึ้นต้น `NEXT_PUBLIC_`): `DATABASE_URL`, `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `IP_HASH_SALT`
+- **Secrets** (ฝั่ง server เท่านั้น ห้ามขึ้นต้น `NEXT_PUBLIC_`): `DATABASE_URL`, `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `IP_HASH_SALT` · `MIGRATION_DATABASE_URL` (Session pooler พอร์ต 5432) ใช้แค่ตอน Owner รัน `drizzle-kit migrate` ในเครื่องตัวเอง ไม่ใส่ใน Vercel
 - **เทสต์**: ไม่ต่อบริการจริงใน CI (mock `lib/db` และ `lib/email`) · ทดสอบบริการจริงด้วยมือบน Preview
 
 ## 9. นอกขอบเขต
