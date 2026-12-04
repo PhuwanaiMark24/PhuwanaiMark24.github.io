@@ -64,7 +64,8 @@ public/         resume.pdf, images
 ## Commands
 
 - `npm run dev` — local dev server
-- `npm run build` — production build (static export into `out/` until the Vercel migration ticket is merged)
+- `npm run build` — production build into `.next/`
+- `bash scripts/check-output.sh [url]` — after a build: start `next start` and check the pages (or check a running site at `url`)
 - `npm run lint`
 - `npm test` — run tests once (Vitest, not watch mode)
 
