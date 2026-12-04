@@ -92,7 +92,19 @@ else
   fi
 fi
 
-# 3. The Resume is the main call to action, so its link must not 404.
+# 3. The Privacy page must exist (the Contact form's consent links to it),
+#    have no Placeholder and stay indexable (BRIEF §5).
+fetch /privacy
+if [ "$status" != 200 ]; then
+  fail "Privacy page missing: GET /privacy returned HTTP $status, expected 200. Add app/privacy/page.tsx."
+else
+  check_no_todo /privacy
+  if echo "$body" | grep -q "$noindex"; then
+    fail "Privacy page (/privacy) has a noindex directive. Remove robots noindex from app/privacy/page.tsx."
+  fi
+fi
+
+# 4. The Resume is the main call to action, so its link must not 404.
 status=$(curl -s -o /dev/null -w '%{http_code}' "$base_url/resume.pdf")
 if [ "$status" != 200 ]; then
   fail "Resume missing: GET /resume.pdf returned HTTP $status. Add public/resume.pdf."

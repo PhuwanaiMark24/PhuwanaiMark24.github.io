@@ -120,7 +120,7 @@
 - ใครประมวลผล: Vercel (hosting), Supabase (ฐานข้อมูล), Resend (อีเมลแจ้ง Owner)
 - เก็บนานแค่ไหน: **12 เดือน** แล้วลบ (v1.1 Owner ลบด้วยมือ ส่วนลบอัตโนมัติเป็นงาน v2)
 - ขอดูหรือขอลบ: อีเมลมาที่ `phuwanaimark.work@gmail.com`
-- เนื้อหาจริง: `[[TODO: privacy page copy — Owner writes and confirms; not legal advice]]` รวมถึงภูมิภาคที่ Supabase เก็บข้อมูล `[[TODO: Supabase region]]`
+- เนื้อหาจริง: `[[TODO: privacy page copy — Owner writes and confirms; not legal advice]]` · ภูมิภาคที่ Supabase เก็บข้อมูล: **Tokyo (`ap-northeast-1`)**
 
 ## 8. ข้อจำกัดทางเทคนิค
 
