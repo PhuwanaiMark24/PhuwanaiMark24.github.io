@@ -125,7 +125,7 @@
 ## 8. ข้อจำกัดทางเทคนิค
 
 - Next.js (App Router) + TypeScript + Tailwind CSS
-- **Hosting: Vercel** ที่ `[[TODO: <project>.vercel.app URL]]` (ยังไม่ใช้โดเมนของตัวเอง) ดู `docs/adr/0002-move-to-vercel.md`
+- **Hosting: Vercel** ที่ `https://phuwanaimark.vercel.app` (ยังไม่ใช้โดเมนของตัวเอง) ดู `docs/adr/0002-move-to-vercel.md`
   - push เข้า `main` → Production · เปิด PR → Preview · Production รอให้ GitHub checks ผ่านก่อน
   - GitHub Actions ยังรัน lint + test + build + ตรวจหน้าเว็บ (`check-output.sh` ผ่าน `next start` + curl)
   - `https://phuwanaimark24.github.io` เหลือแค่หน้า redirect (`index.html` + `404.html`) ไป URL ของ Vercel
