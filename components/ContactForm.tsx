@@ -27,9 +27,27 @@ export default function ContactForm() {
   const values = invalid?.values;
   const errors = invalid?.errors;
 
+  // Whole-form problems, shown in red with a mailto link to the Owner.
+  let alertText: string | undefined;
+  if (state.status === "failed") alertText = contactCopy.failed;
+  if (state.status === "rate-limited") alertText = contactCopy.rateLimited;
+
   return (
     // noValidate: the server's Zod errors are the only error messages.
     <form action={formAction} noValidate className="flex flex-col gap-4">
+      {/* Honeypot (DESIGN.md §8): moved off-screen (sr-only) and skipped by
+          screen readers (aria-hidden), with no Tab stop and no autofill.
+          People leave it empty; bots that fill every field don't. */}
+      <div className="sr-only" aria-hidden="true">
+        <label htmlFor="field-website">Website</label>
+        <input
+          type="text"
+          id="field-website"
+          name="website"
+          tabIndex={-1}
+          autoComplete="off"
+        />
+      </div>
       <Field
         label="Name"
         name="name"
@@ -90,9 +108,9 @@ export default function ContactForm() {
         )}
       </div>
 
-      {state.status === "failed" && (
+      {alertText && (
         <p role="alert" className="text-body text-danger">
-          {contactCopy.failed}{" "}
+          {alertText}{" "}
           <a
             href={`mailto:${site.email}`}
             className="underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"

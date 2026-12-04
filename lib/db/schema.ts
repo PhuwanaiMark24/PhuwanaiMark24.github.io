@@ -1,5 +1,6 @@
 import {
   boolean,
+  index,
   pgTable,
   text,
   timestamp,
@@ -23,3 +24,22 @@ export const messages = pgTable("messages", {
     .notNull()
     .defaultNow(),
 }).enableRLS();
+
+// One row per counted send, for the 3-per-hour limit (BRIEF §7.1). Holds only
+// a salted SHA-256 hash of the IP, never the IP itself. Rows older than one
+// hour are deleted whenever someone sends. RLS on, no policies (as above).
+export const submissionAttempts = pgTable(
+  "submission_attempts",
+  {
+    ipHash: text("ip_hash").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("submission_attempts_ip_hash_created_at_idx").on(
+      table.ipHash,
+      table.createdAt,
+    ),
+  ],
+).enableRLS();

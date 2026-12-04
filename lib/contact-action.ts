@@ -1,21 +1,46 @@
 "use server";
 
+import { createHash } from "node:crypto";
+import { headers } from "next/headers";
 import { z } from "zod";
 import {
   contactSchema,
   type ContactFieldErrors,
   type ContactValues,
 } from "@/lib/contact-schema";
-import { saveMessage } from "@/lib/db";
+import { recordAttempt, saveMessage } from "@/lib/db";
 import { notifyOwner } from "@/lib/email";
 
 // What the Contact form shows after each send (spec: the form contract).
-// Ticket 06 adds "rate-limited".
 export type ContactState =
   | { status: "idle" }
   | { status: "invalid"; errors: ContactFieldErrors; values: ContactValues }
   | { status: "success" }
+  | { status: "rate-limited" }
   | { status: "failed" };
+
+// BRIEF §7.1: at most 3 sends per IP per hour.
+const MAX_SENDS_PER_HOUR = 3;
+
+// Used when a request has no IP header. All such requests then share one
+// limit, which is stricter, but the limit never switches off.
+const NO_IP_KEY = "no-ip";
+
+// The Visitor's IP as Vercel reports it. Vercel sets x-forwarded-for itself
+// (it replaces any value the browser sent), with the client's IP first.
+// x-real-ip is Vercel's other header with the same IP, used as a backup.
+async function requestIp() {
+  const requestHeaders = await headers();
+  const forwardedFor = requestHeaders.get("x-forwarded-for")?.split(",")[0];
+  const realIp = requestHeaders.get("x-real-ip");
+  return forwardedFor?.trim() || realIp?.trim() || NO_IP_KEY;
+}
+
+// Salted SHA-256 of the IP as 64 hex characters. Without the secret salt,
+// someone with the table could hash every possible IP and match them.
+function hashIp(ip: string, salt: string) {
+  return createHash("sha256").update(`${salt}:${ip}`).digest("hex");
+}
 
 // FormData values are untrusted: a missing field becomes "".
 function text(formData: FormData, field: string) {
@@ -38,11 +63,17 @@ function describeError(error: unknown) {
 
 // The Server Action behind the Contact form, used with useActionState.
 // Processing order (spec): 1 honeypot → 2 validate → 3 rate limit →
-// 4 save → 5 notify. Steps 1 and 3 come in ticket 06.
+// 4 save → 5 notify.
 export async function sendMessage(
   _previous: ContactState,
   formData: FormData,
 ): Promise<ContactState> {
+  // 1. Honeypot: people never see the `website` field, so a value means a
+  // bot. Answer "success" so it doesn't retry; save, send and count nothing.
+  if (text(formData, "website") !== "") {
+    return { status: "success" };
+  }
+
   const values: ContactValues = {
     name: text(formData, "name"),
     email: text(formData, "email"),
@@ -51,9 +82,8 @@ export async function sendMessage(
     consent: formData.get("consent") === "on",
   };
 
-  // 1. Honeypot (ticket 06).
-
-  // 2. Validate on the server. Send back what was typed so the form refills.
+  // 2. Validate on the server, before the rate limit, so fixing a typo does
+  // not use up an attempt. Send back what was typed so the form refills.
   const result = contactSchema.safeParse(values);
   if (!result.success) {
     const fieldErrors = z.flattenError(result.error).fieldErrors;
@@ -66,7 +96,23 @@ export async function sendMessage(
     return { status: "invalid", errors, values };
   }
 
-  // 3. Rate limit (ticket 06).
+  // 3. Rate limit. Without the salt the IP can't be hashed safely, so stop
+  // here (save nothing) instead of hashing with an empty salt.
+  const salt = process.env.IP_HASH_SALT;
+  if (!salt) {
+    console.error("Rate limit check failed: IP_HASH_SALT is not set.");
+    return { status: "failed" };
+  }
+  let sendsThisHour: number;
+  try {
+    sendsThisHour = await recordAttempt(hashIp(await requestIp(), salt));
+  } catch (error) {
+    console.error(`Recording an attempt failed: ${describeError(error)}`);
+    return { status: "failed" };
+  }
+  if (sendsThisHour > MAX_SENDS_PER_HOUR) {
+    return { status: "rate-limited" };
+  }
 
   // 4. Save. The database is the main store, so a failure here is a failure.
   const { name, email, message } = result.data;

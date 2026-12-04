@@ -1,8 +1,9 @@
 // Seam A: render the home page, fill in the Contact form, send it, and check
 // what the Visitor sees. The real Server Action and the real Zod schema run.
-// Only the message store (lib/db) and the owner notifier (lib/email) are
-// mocked: no test talks to a real database or sends a real email.
-import { afterEach, expect, test, vi } from "vitest";
+// Only three boundaries are mocked: the message store (lib/db), the owner
+// notifier (lib/email) and the request headers (next/headers, for a fake IP).
+// No test talks to a real database or sends a real email.
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import {
   fireEvent,
   render,
@@ -10,13 +11,15 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
+import { headers } from "next/headers";
 import Home from "@/app/page";
 import { contactCopy } from "@/content/contact";
 import { site } from "@/content/site";
-import { saveMessage } from "@/lib/db";
+import { recordAttempt, saveMessage } from "@/lib/db";
 import { notifyOwner } from "@/lib/email";
 
 vi.mock("@/lib/db", () => ({
+  recordAttempt: vi.fn(),
   saveMessage: vi.fn(),
 }));
 
@@ -24,12 +27,47 @@ vi.mock("@/lib/email", () => ({
   notifyOwner: vi.fn(),
 }));
 
+vi.mock("next/headers", () => ({
+  headers: vi.fn(),
+}));
+
+const recordAttemptMock = vi.mocked(recordAttempt);
 const saveMessageMock = vi.mocked(saveMessage);
 const notifyOwnerMock = vi.mocked(notifyOwner);
+const headersMock = vi.mocked(headers);
+
+const fakeIp = "203.0.113.7";
+const otherIp = "198.51.100.23";
+
+// The request comes from `ip`, as Vercel reports it (first address in
+// x-forwarded-for). null: no IP header at all.
+function useIp(ip: string | null) {
+  const requestHeaders = new Headers(
+    ip ? { "x-forwarded-for": `${ip}, 10.0.0.1` } : {},
+  );
+  headersMock.mockResolvedValue(
+    requestHeaders as Awaited<ReturnType<typeof headers>>,
+  );
+}
+
+beforeEach(() => {
+  vi.stubEnv("IP_HASH_SALT", "test-salt");
+  useIp(fakeIp);
+
+  // A fake store that counts attempts per hash, like the real table does
+  // within one hour.
+  const attempts = new Map<string, number>();
+  recordAttemptMock.mockImplementation(async (ipHash) => {
+    const count = (attempts.get(ipHash) ?? 0) + 1;
+    attempts.set(ipHash, count);
+    return count;
+  });
+});
 
 afterEach(() => {
   vi.resetAllMocks();
   vi.restoreAllMocks();
+  vi.unstubAllEnvs();
 });
 
 const validInput = {
@@ -151,6 +189,8 @@ test.each([
     expect((within(contact).getByRole("checkbox") as HTMLInputElement).checked).toBe(true);
 
     expect(saveMessageMock).not.toHaveBeenCalled();
+    // Fixing a typo must not use up one of the 3 attempts.
+    expect(recordAttemptMock).not.toHaveBeenCalled();
   },
 );
 
@@ -258,5 +298,132 @@ test("when saving fails, the failure message and a mailto link appear, no email 
   expect(saveMessageMock).toHaveBeenCalledTimes(1);
   expect(notifyOwnerMock).not.toHaveBeenCalled();
   expect(logSpy).toHaveBeenCalled();
+  expectNoVisitorDataIn(logSpy);
+});
+
+// --- Spam protection (ticket 06) ---
+
+// Sends a valid Message and waits until the form is ready again.
+async function sendValidAndWait(expectedSaves: number) {
+  fillAndSend(validInput);
+  await waitFor(() =>
+    expect(recordAttemptMock.mock.calls.length).toBeGreaterThan(0),
+  );
+  await within(contactSection()).findByRole("button", { name: "Send" });
+  await waitFor(() =>
+    expect(saveMessageMock).toHaveBeenCalledTimes(expectedSaves),
+  );
+}
+
+function honeypot() {
+  return contactSection().querySelector<HTMLInputElement>(
+    'input[name="website"]',
+  )!;
+}
+
+test("the honeypot field is hidden from people and screen readers, but not from bots", () => {
+  render(<Home />);
+  const field = honeypot();
+
+  expect(field).toBeTruthy();
+  expect(field.type).not.toBe("hidden");
+  expect(field.tabIndex).toBe(-1);
+  expect(field.getAttribute("autocomplete")).toBe("off");
+  expect(field.closest('[aria-hidden="true"]')).toBeTruthy();
+  // Screen reader view: no textbox for it.
+  expect(
+    within(contactSection())
+      .getAllByRole("textbox")
+      .some((box) => box.getAttribute("name") === "website"),
+  ).toBe(false);
+});
+
+test("a filled honeypot shows success, but nothing is saved, sent or counted", async () => {
+  render(<Home />);
+  fireEvent.change(honeypot(), { target: { value: "https://spam.example" } });
+  fillAndSend(validInput);
+
+  const status = await within(contactSection()).findByRole("status");
+  await waitFor(() => expect(status.textContent).toContain(contactCopy.success));
+  expect(recordAttemptMock).not.toHaveBeenCalled();
+  expect(saveMessageMock).not.toHaveBeenCalled();
+  expect(notifyOwnerMock).not.toHaveBeenCalled();
+});
+
+test("the store receives a 64-character hex hash of the IP, never the raw IP", async () => {
+  render(<Home />);
+  await sendValidAndWait(1);
+
+  const ipHash = recordAttemptMock.mock.calls[0][0];
+  expect(ipHash).toMatch(/^[0-9a-f]{64}$/);
+  expect(ipHash).not.toContain(fakeIp);
+});
+
+test("the 3rd send in an hour goes through; the 4th shows the too-many-messages text with a mailto link and saves nothing", async () => {
+  const logSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+  render(<Home />);
+
+  await sendValidAndWait(1);
+  await sendValidAndWait(2);
+  await sendValidAndWait(3);
+  expect(notifyOwnerMock).toHaveBeenCalledTimes(3);
+
+  fillAndSend(validInput);
+  const alert = await within(contactSection()).findByRole("alert");
+  expect(alert.textContent).toContain(contactCopy.rateLimited);
+  expect(alert.textContent).not.toContain(contactCopy.failed);
+  expect(within(alert).getByRole("link").getAttribute("href")).toBe(
+    `mailto:${site.email}`,
+  );
+
+  expect(recordAttemptMock).toHaveBeenCalledTimes(4);
+  expect(saveMessageMock).toHaveBeenCalledTimes(3);
+  expect(notifyOwnerMock).toHaveBeenCalledTimes(3);
+  expect(logSpy).not.toHaveBeenCalled();
+});
+
+test("another IP is not limited by the first IP's sends", async () => {
+  render(<Home />);
+  await sendValidAndWait(1);
+  await sendValidAndWait(2);
+  await sendValidAndWait(3);
+
+  useIp(otherIp);
+  fillAndSend(validInput);
+  const status = await within(contactSection()).findByRole("status");
+  await waitFor(() => expect(saveMessageMock).toHaveBeenCalledTimes(4));
+  expect(status.textContent).toContain(contactCopy.success);
+  expect(within(contactSection()).queryByRole("alert")).toBeNull();
+
+  const hashes = recordAttemptMock.mock.calls.map(([ipHash]) => ipHash);
+  expect(new Set(hashes).size).toBe(2);
+});
+
+test("without an IP header, sends share one fixed key, so the limit still applies", async () => {
+  useIp(null);
+  render(<Home />);
+  await sendValidAndWait(1);
+  await sendValidAndWait(2);
+
+  const [first, second] = recordAttemptMock.mock.calls.map(([ipHash]) => ipHash);
+  expect(first).toMatch(/^[0-9a-f]{64}$/);
+  expect(second).toBe(first);
+});
+
+test("without IP_HASH_SALT, the send fails safely: failure message, nothing saved, sent or counted, and no IP in the log", async () => {
+  vi.stubEnv("IP_HASH_SALT", "");
+  const logSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+  render(<Home />);
+  fillAndSend(validInput);
+
+  const alert = await within(contactSection()).findByRole("alert");
+  expect(alert.textContent).toContain(contactCopy.failed);
+  expect(recordAttemptMock).not.toHaveBeenCalled();
+  expect(saveMessageMock).not.toHaveBeenCalled();
+  expect(notifyOwnerMock).not.toHaveBeenCalled();
+
+  expect(logSpy).toHaveBeenCalled();
+  const logged = logSpy.mock.calls.flat().map(String).join("\n");
+  expect(logged).not.toContain(fakeIp);
   expectNoVisitorDataIn(logSpy);
 });
