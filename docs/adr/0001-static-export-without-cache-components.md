@@ -6,3 +6,5 @@ The Next.js 16 scaffold enables `cacheComponents` and `partialPrefetching` by de
 
 - `"use cache"`, `cacheLife` and `cacheTag` are not available. Do not add them.
 - Do not re-enable these flags unless the deploy target changes to one with a server.
+
+> **Update (2026-12-04):** the deploy target is now Vercel ([ADR-0002](0002-move-to-vercel.md)). The reason above no longer applies, but both flags stay off until a ticket of their own turns them on.

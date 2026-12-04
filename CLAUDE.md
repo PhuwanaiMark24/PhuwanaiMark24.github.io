@@ -1,10 +1,10 @@
 # CLAUDE.md
 
-> **Roadmap note (2026-11-29).** The Owner is applying for **Fullstack** roles. Plan: v1 (this static site) → v1.1 (contact form backend) → v2 (2D "Look closer") → v3 (3D room), with a small backend in every version (v1.1 contact form → v2 owner admin → v3 guestbook).
-> The **Static export constraints** below still apply until the first backend ticket starts. At that point hosting moves to Vercel (custom domain) and this file is rewritten in `/grill-with-docs`. Do not start backend work without that rewrite.
-> `DESIGN.md` covers v1 only. v2 and v3 get their own design docs, built on top of v1.
+> **Roadmap note (updated 2026-12-04).** The Owner is applying for **Fullstack** roles. Plan: v1 (static site, done) → **v1.1 (Contact form + move to Vercel, in progress)** → v2 (2D "Look closer", owner admin) → v3 (3D room, guestbook).
+> v1.1 decisions: `BRIEF.md` §7–§9 and `docs/adr/0002-move-to-vercel.md`. `DESIGN.md` covers v1 and v1.1. v2 and v3 get their own design docs, built on top of it.
+> **Until the Vercel migration ticket is merged, the code is still a static export on GitHub Pages.** The migration ticket goes first; no backend code before it.
 
-Personal portfolio site. Next.js (App Router) + TypeScript + Tailwind CSS v4, static export, deployed to GitHub Pages.
+Personal portfolio site. Next.js (App Router) + TypeScript + Tailwind CSS v4, deployed to Vercel (`*.vercel.app`). Backend: Server Action → Supabase Postgres (Drizzle) + Resend email.
 
 ## Read before any task
 
@@ -29,11 +29,19 @@ If a request conflicts with BRIEF.md or DESIGN.md, stop and say so before writin
 - Do not invent content (names, projects, links, numbers). Use `[[TODO: ...]]` placeholders.
 - Before saying a task is done, run `npm test`, `npm run lint` and `npm run build`, and confirm they pass.
 
-## Static export constraints
+## Hosting and backend rules (Vercel)
 
-`next.config.ts` uses `output: 'export'` and `images: { unoptimized: true }`. No `basePath` (repo is `<username>.github.io`).
+See `docs/adr/0002-move-to-vercel.md` for why.
 
-Not allowed (they need a server): API routes, Server Actions, middleware, ISR/revalidate, dynamic routes without `generateStaticParams`, `cookies()`/`headers()`.
+- **Hosting:** Vercel Git integration. Push to `main` → Production, PR → Preview. Production waits for GitHub checks. GitHub Pages only serves a redirect page to the Vercel URL.
+- **`next.config.ts`:** no `output: 'export'`. Keep `images: { unoptimized: true }`. Keep `cacheComponents` and `partialPrefetching` off (ADR-0001, reason updated in ADR-0002). Pages without changing data must stay static.
+- **Server code:** the Contact form uses one Server Action with `useActionState`. No Route Handlers, middleware or ISR in v1.1 unless a new ADR says so.
+- **Validation:** one Zod schema (`lib/contact-schema.ts`), used for the server check and the per-field errors.
+- **Database:** Supabase Postgres via Drizzle with `DATABASE_URL` (no Supabase JS client). RLS on, no policies. Two projects: `portfolio-dev` (local + Preview) and `portfolio-prod` (Production only).
+- **Migrations:** `drizzle-kit generate` → commit the SQL in `drizzle/`. The **Owner** runs `drizzle-kit migrate`, on dev first, then prod before merging. Never run migrate against prod yourself, and never use `drizzle-kit push`.
+- **Secrets:** `DATABASE_URL`, `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `IP_HASH_SALT`. Server-only. Never prefix with `NEXT_PUBLIC_`, never commit `.env*` files, never log their values.
+- **Tests:** never call real services. Mock `lib/db` and `lib/email` with `vi.mock`. Real services are checked by hand on a Preview deploy.
+- **Personal data (PDPA):** store only what BRIEF §7 lists. Store IPs only as a salted hash, only in `submission_attempts`, for at most 1 hour.
 
 ## Design rules (summary — full rules in DESIGN.md)
 
@@ -44,17 +52,19 @@ Not allowed (they need a server): API routes, Server Actions, middleware, ISR/re
 ## Project structure
 
 ```
-app/            layout.tsx, page.tsx, globals.css (tokens), styleguide/
-components/ui/  Button, Card, Tag, Navbar, Section, Container
-components/     Hero, About, Projects, Contact, Footer
+app/            layout.tsx, page.tsx, globals.css (tokens), styleguide/, privacy/ (v1.1)
+components/ui/  Button, Card, Tag, Navbar, Section, Container, Field + Checkbox (v1.1)
+components/     Hero, About, Projects, Contact, Footer, ContactForm (v1.1)
 content/        projects.ts (project data — add projects here only)
+lib/            (v1.1) contact-schema.ts, db/, email.ts, the Server Action
+drizzle/        (v1.1) generated SQL migrations — committed
 public/         resume.pdf, images
 ```
 
 ## Commands
 
 - `npm run dev` — local dev server
-- `npm run build` — static build into `out/`
+- `npm run build` — production build (static export into `out/` until the Vercel migration ticket is merged)
 - `npm run lint`
 - `npm test` — run tests once (Vitest, not watch mode)
 

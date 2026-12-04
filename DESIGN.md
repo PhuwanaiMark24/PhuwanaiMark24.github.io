@@ -1,6 +1,6 @@
 # DESIGN — Design System
 
-> **ขอบเขต (ตกลง 29 พ.ย. 2026): ไฟล์นี้ใช้กับ v1 เท่านั้น** · v2 (2D "Look closer") และ v3 (ห้อง 3D) จะมี DESIGN ของตัวเอง ต่อยอดจากไฟล์นี้ ทำตอน `/grill-with-docs`
+> **ขอบเขต (ตกลง 29 พ.ย. 2026): ไฟล์นี้ใช้กับ v1 และ v1.1** (v1.1 เพิ่มแค่ token `danger` และหัวข้อ Form controls ใน §8 ตกลง 4 ธ.ค. 2026) · v2 (2D "Look closer") และ v3 (ห้อง 3D) จะมี DESIGN ของตัวเอง ต่อยอดจากไฟล์นี้ ทำตอน `/grill-with-docs`
 
 > กฎของไฟล์นี้: **ใช้ token ที่นิยามไว้ที่นี่เท่านั้น** ถ้าต้องการค่าใหม่ ให้เสนอเพิ่มในไฟล์นี้ก่อน แล้วค่อยใช้ในโค้ด
 > อารมณ์: จริงจัง มืออาชีพ โทนเข้ม สีเน้นฟ้า/น้ำเงิน
@@ -28,12 +28,14 @@
 | `accent-strong` | `#2563EB` | พื้นปุ่มหลัก |
 | `accent-strong-hover` | `#1D4ED8` | ปุ่มหลักตอน hover |
 | `on-accent` | `#FFFFFF` | ข้อความบนปุ่มหลัก |
+| `danger` | `#F87171` | (v1.1) ข้อความ error ของฟอร์ม, ขอบของช่องที่กรอกผิด ห้ามใช้ตกแต่ง |
 
 ความต่างสี (contrast) ผ่านเกณฑ์ WCAG AA ทุกคู่ที่ใช้กับข้อความ:
 - `text` บน `bg` ≈ 15:1
 - `text-muted` บน `bg` ≈ 7.6:1
 - `accent` บน `bg` ≈ 7.6:1
 - `on-accent` บน `accent-strong` ≈ 5.2:1
+- `danger` บน `bg` ≈ 7.0:1, บน `surface` ≈ 6.6:1
 - `text-subtle` บน `bg` ≈ 4.0:1 ซึ่ง **ไม่ผ่าน** AA สำหรับข้อความปกติ ใช้ได้แค่ข้อความขนาด 18px ขึ้นไป หรือส่วนตกแต่งเท่านั้น
 
 ## 3. ตัวอักษร (Typography)
@@ -135,7 +137,7 @@ Layout: เนื้อหาอยู่ในกรอบกว้างไม
 
 ### ลิงก์
 
-- ใช้ `<a>` ธรรมดา ไม่ใช้ `next/link` เพราะลิงก์ในเว็บมีแค่ anchor (`#projects`), ไฟล์ (`/resume.pdf`) และลิงก์ภายนอก ไม่มีการเปลี่ยนหน้าภายในเว็บ
+- ใช้ `<a>` ธรรมดา ไม่ใช้ `next/link` เพราะลิงก์ในเว็บมีแค่ anchor (`#projects`), ไฟล์ (`/resume.pdf`), ลิงก์ภายนอก และ (v1.1) `/privacy` ซึ่งเปิดไม่บ่อย การโหลดหน้าใหม่ทั้งหน้าจึงไม่เป็นปัญหา
 - ลิงก์ resume ใส่ `download`
 - ลิงก์ภายนอกใส่ `target="_blank" rel="noopener noreferrer"`
 
@@ -163,6 +165,24 @@ Projects เป็นคอลัมน์เดียว การ์ดกว�
 
 - ปุ่ม 3 ตัวเรียงแถวเดียว ขึ้นบรรทัดใหม่ได้ (`flex flex-wrap gap-4`) ตามลำดับ: "Download resume" (`primary`) → อีเมล (`secondary`, ข้อความบนปุ่มคือตัวอีเมล) → "GitHub" + ไอคอน (`ghost`)
 - Resume มาก่อนเพราะเป็น action หลักของ Recruiter (BRIEF §3)
+- (v1.1) Contact form อยู่ใน Contact Section: จอใหญ่ใช้ 2 คอลัมน์ ฟอร์มซ้าย ปุ่ม 3 ตัวขวา (เรียงแนวตั้ง) · มือถือเรียงลงมา ฟอร์มก่อน แล้วตามด้วยปุ่ม 3 ตัว
+
+### Form controls (v1.1)
+
+| Component | ที่อยู่ | หมายเหตุ |
+|---|---|---|
+| `Field` | `components/ui/` | label + input หรือ textarea + ข้อความ error ใต้ช่อง |
+| `Checkbox` | `components/ui/` | checkbox + label (ใช้กับช่องยินยอม PDPA ซึ่งมีลิงก์ไป Privacy page) |
+| `ContactForm` | `components/` | `"use client"` ประกอบจาก `Field`, `Checkbox`, `Button` |
+
+- **Label** อยู่เหนือช่องเสมอ `text-small` สี `text` ห้ามใช้ placeholder แทน label
+- **Input / Textarea**: พื้น `surface`, ขอบ `1px border-strong`, radius `md`, padding `px-4 py-2`, ตัวอักษร `text-body` สี `text`, focus ring ตาม §8 Focus ring
+- **ช่องที่ผิด**: ขอบ `danger` + `aria-invalid="true"` + ข้อความ error ใต้ช่อง `text-small` สี `danger` ผูกกับช่องด้วย `aria-describedby`
+- **กำลังส่ง**: ปุ่ม submit (`primary`) เป็น `disabled` และเปลี่ยนข้อความเป็น "Sending…"
+- **ส่งสำเร็จ**: ไอคอน `CheckCircle` (lucide, 20px) สี `accent` + ข้อความสี `text` อยู่ใน `role="status"` ไม่มีสีเขียวหรือ token ใหม่
+- **ส่งไม่สำเร็จ** (ทั้งฟอร์ม): ข้อความสี `danger` ใน `role="alert"` พร้อมลิงก์ mailto ไปที่อีเมลของ Owner
+- **Honeypot**: ช่อง `website` ที่คนมองไม่เห็นและกดไม่ถึง: wrapper ใช้ `sr-only` (ย้ายออกนอกจอ) + `aria-hidden="true"` (screen reader ข้าม) และตัว input ใส่ `tabIndex={-1}` + `autoComplete="off"` ห้ามใช้ `type="hidden"` หรือ `display: none` เพราะ bot มักข้ามช่องแบบนั้น
+- ลิงก์ไป `/privacy` ใช้ `<a>` ธรรมดาตามกฎ §8 ลิงก์
 
 ### Footer
 
