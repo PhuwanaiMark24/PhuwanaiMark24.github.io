@@ -32,17 +32,18 @@ test("Navbar links to each Section by id and to nothing else (not the Hero)", ()
   const nav = screen.getByRole("navigation", { name: "Main" });
   const links = within(nav).getAllByRole("link");
   // getAttribute gives the href as written; .href would be an absolute URL.
+  // The leading "/" makes the links work from other pages too (Privacy page).
   expect(links.map((link) => link.getAttribute("href"))).toEqual([
-    "#about",
-    "#projects",
-    "#contact",
+    "/#about",
+    "/#projects",
+    "/#contact",
   ]);
   expect(links.map((link) => link.textContent)).toEqual(sectionNames);
 
-  // Every link target is a real Section on the page.
+  // Every link target is a real Section on the home page.
   const sectionIds = screen
     .getAllByRole("region")
-    .map((section) => `#${section.id}`);
+    .map((section) => `/#${section.id}`);
   for (const link of links) {
     expect(sectionIds).toContain(link.getAttribute("href"));
   }

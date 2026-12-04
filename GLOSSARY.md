@@ -1,6 +1,6 @@
 # Portfolio
 
-A single-page personal portfolio for a Frontend Developer, read by recruiters and freelance clients.
+A single-page personal portfolio for a developer (Frontend, becoming Full-stack at the Title flip), read by Recruiters and Clients, who can contact the Owner through it.
 
 ## Language
 
@@ -36,6 +36,14 @@ _Avoid_: Block, page, panel
 The bottom strip of the page with the copyright line. The Footer is not a Section.
 _Avoid_: Bottom bar
 
+**Contact form**:
+The form in the Contact Section where a Visitor writes a Message to the Owner. Sending requires the Visitor's consent to the Privacy page. The `mailto` email link stays next to it as the fallback.
+_Avoid_: Contact page, enquiry form, message box
+
+**Privacy page**:
+The separate page that tells a Visitor what the Contact form collects, why, who processes it, how long it is kept, and how to ask for it to be deleted. It is not a Section.
+_Avoid_: Privacy policy section, terms, PDPA page
+
 **Styleguide**:
 The unlinked, non-indexed page that shows every Token and Base component for visual checking.
 _Avoid_: Design page, demo page, storybook
@@ -65,6 +73,14 @@ _Avoid_: Tech, tools, expertise
 **Resume**:
 The Owner's summary document that a Visitor can download.
 _Avoid_: CV
+
+**Message**:
+What a Visitor sends through the Contact form: their name, their email, the text, and their consent. A Message is kept for 12 months, or less if the Visitor asks for it to be deleted. A submission caught as spam or over the sending limit is not a Message.
+_Avoid_: Enquiry, lead, submission, contact
+
+**Title flip**:
+The moment the Owner's displayed role changes from Frontend Developer to Full-stack Developer everywhere on the site at once. It happens only after the Contact form has delivered a real Message in production.
+_Avoid_: Rebrand, role change
 
 **Placeholder**:
 A `[[TODO: ...]]` marker for real content the Owner has not supplied yet. A Placeholder must never reach the live site.

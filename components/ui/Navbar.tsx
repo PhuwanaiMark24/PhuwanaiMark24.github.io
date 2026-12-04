@@ -3,10 +3,11 @@ import { site } from "@/content/site";
 
 // Hrefs must match the Section ids in app/page.tsx (checked by Seam A tests).
 // The Hero is not a Section, so it has no link here.
+// "/#about" (not "#about") so the links also work from the Privacy page.
 const links = [
-  { label: "About", href: "#about" },
-  { label: "Projects", href: "#projects" },
-  { label: "Contact", href: "#contact" },
+  { label: "About", href: "/#about" },
+  { label: "Projects", href: "/#projects" },
+  { label: "Contact", href: "/#contact" },
 ];
 
 // Sticky, solid top bar (DESIGN.md §8). Server Component: no hamburger,

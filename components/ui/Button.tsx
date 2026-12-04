@@ -9,6 +9,9 @@ type ButtonProps = {
   href?: string;
   // Only applies to links (e.g. the resume PDF).
   download?: boolean;
+  // Only apply to <button>: "submit" sends the form it sits in.
+  type?: "button" | "submit";
+  disabled?: boolean;
   children: ReactNode;
 };
 
@@ -34,6 +37,8 @@ export default function Button({
   variant = "primary",
   href,
   download,
+  type = "button",
+  disabled,
   children,
 }: ButtonProps) {
   const className = `${baseClasses} ${variantClasses[variant]}`;
@@ -55,10 +60,10 @@ export default function Button({
     );
   }
 
-  // No onClick yet: every current use is a link. Add handler props
-  // when a real action button is needed.
+  // No onClick yet: the only real button is the Contact form's submit,
+  // which the form handles. Add handler props when one is needed.
   return (
-    <button type="button" className={className}>
+    <button type={type} disabled={disabled} className={className}>
       {children}
     </button>
   );
