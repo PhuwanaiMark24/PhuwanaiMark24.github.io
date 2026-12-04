@@ -7,15 +7,17 @@
 # Production deploy goes live (README "Deploy"). If you rename the job,
 # update that setting too.
 #
-# GitHub Pages is paused: it keeps serving the last v1 deploy until ticket 02
-# adds a job that deploys a redirect to the Vercel URL.
+# GitHub Pages only serves a redirect to the Vercel URL (job `deploy-redirect`).
+#
+# Manual step (once, by the Owner, already done in v1): repo Settings → Pages →
+# Source: "GitHub Actions". Without it the deploy-redirect job fails.
 name: CI
 
 on:
   push:
   pull_request:
 
-# Read the repo only.
+# Default for every job: read the repo only. The deploy-redirect job asks for more.
 permissions:
   contents: read
 
@@ -55,3 +57,36 @@ jobs:
       - name: Check pages
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: bash scripts/check-output.sh
+
+  deploy-redirect:
+    # Runs only after every step in `check` passed, and only for main.
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # What actions/deploy-pages needs: publish to Pages, and prove the run's
+    # identity with an OIDC token.
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+
+      # The same page answers the home URL and every other path (404.html),
+      # so old deep links keep their path. See pages-redirect/index.html.
+      - name: Build redirect folder
+        run: |
+          mkdir -p _site
+          cp pages-redirect/index.html _site/index.html
+          cp pages-redirect/index.html _site/404.html
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

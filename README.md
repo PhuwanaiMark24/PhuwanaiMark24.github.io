@@ -1,6 +1,6 @@
 # Phuwanai Mark — Portfolio
 
-Live: **https://phuwanaimark24.github.io**
+Live: **https://phuwanai-mark24-github-io.vercel.app**
 
 A single-page portfolio built with Next.js (App Router), TypeScript and Tailwind CSS v4, deployed to Vercel.
 
@@ -57,7 +57,12 @@ One-time setup (Owner, in the Vercel dashboard):
 
 Fallback: on GitHub, **Settings → Branches → Add branch ruleset** for `main`: require a pull request and require the status check `check` to pass. Then nothing reaches `main` (and Production) without green CI.
 
-GitHub Pages is paused: it keeps serving the last v1 build until it is replaced by a redirect to the Vercel URL (v1.1 ticket 02).
+GitHub Pages (`https://phuwanaimark24.github.io`) only serves a redirect. On every push to `main`, after the `check` job passes, the `deploy-redirect` job publishes `pages-redirect/index.html` as both `index.html` and `404.html`. Any old URL, such as `/resume.pdf` or `/#projects`, opens the same place on Vercel. Without JavaScript it opens the Vercel home page.
+
+After the first redirect deploy (Owner):
+
+1. Open `https://phuwanaimark24.github.io/resume.pdf` and `https://phuwanaimark24.github.io/#projects` and check they land on the same place on Vercel.
+2. Update the site URL in the Resume (`public/resume.pdf`) and on the GitHub profile.
 
 ## Roadmap
 

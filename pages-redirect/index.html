@@ -1,0 +1,35 @@
+<!doctype html>
+<!--
+  GitHub Pages redirect (v1.1 ticket 02, ADR-0002).
+  CI deploys this file as both index.html and 404.html, so every old URL on
+  phuwanaimark24.github.io opens this page and moves on to the Vercel site.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Moved to phuwanai-mark24-github-io.vercel.app</title>
+    <!-- Keep this page out of search results; point them to the new URL. -->
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href="https://phuwanai-mark24-github-io.vercel.app/" />
+    <!--
+      Runs first: go to the same path, query and #hash on Vercel,
+      e.g. /resume.pdf or /#projects.
+    -->
+    <script>
+      location.replace(
+        "https://phuwanai-mark24-github-io.vercel.app" +
+          location.pathname +
+          location.search +
+          location.hash,
+      );
+    </script>
+    <!-- Without JavaScript: go to the Vercel home page. -->
+    <meta http-equiv="refresh" content="0; url=https://phuwanai-mark24-github-io.vercel.app/" />
+  </head>
+  <body>
+    <p>
+      This site has moved to
+      <a href="https://phuwanai-mark24-github-io.vercel.app/">phuwanai-mark24-github-io.vercel.app</a>.
+    </p>
+  </body>
+</html>
