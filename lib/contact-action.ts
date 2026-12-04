@@ -7,6 +7,7 @@ import {
   type ContactValues,
 } from "@/lib/contact-schema";
 import { saveMessage } from "@/lib/db";
+import { notifyOwner } from "@/lib/email";
 
 // What the Contact form shows after each send (spec: the form contract).
 // Ticket 06 adds "rate-limited".
@@ -22,9 +23,22 @@ function text(formData: FormData, field: string) {
   return typeof value === "string" ? value : "";
 }
 
+// What to log about a failure: the error's name and code only, e.g.
+// "DrizzleQueryError (ECONNREFUSED)". Error messages can repeat the Visitor's
+// name, email or Message (Drizzle puts the query parameters in its message),
+// and logs must not hold the Visitor's data.
+function describeError(error: unknown) {
+  if (!(error instanceof Error)) {
+    return "unknown error";
+  }
+  const source = error.cause instanceof Error ? error.cause : error;
+  const code = "code" in source ? String(source.code) : "";
+  return code ? `${error.name} (${code})` : error.name;
+}
+
 // The Server Action behind the Contact form, used with useActionState.
 // Processing order (spec): 1 honeypot → 2 validate → 3 rate limit →
-// 4 save → 5 notify. Steps 1 and 3 come in ticket 06, step 5 in ticket 05.
+// 4 save → 5 notify. Steps 1 and 3 come in ticket 06.
 export async function sendMessage(
   _previous: ContactState,
   formData: FormData,
@@ -59,12 +73,18 @@ export async function sendMessage(
   try {
     await saveMessage({ name, email, message });
   } catch (error) {
-    // Shows up in Vercel logs. Logs the error only, never the Visitor's data.
-    console.error("Saving a Message failed:", error);
+    // Shows up in Vercel logs.
+    console.error(`Saving a Message failed: ${describeError(error)}`);
     return { status: "failed" };
   }
 
-  // 5. Notify the Owner (ticket 05).
+  // 5. Notify the Owner. The Message is already saved, so the database has it
+  // even if the email fails: log the failure and still report success.
+  try {
+    await notifyOwner({ name, email, message });
+  } catch (error) {
+    console.error(`Notifying the Owner failed: ${describeError(error)}`);
+  }
 
   return { status: "success" };
 }

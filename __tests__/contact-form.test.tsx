@@ -1,6 +1,7 @@
 // Seam A: render the home page, fill in the Contact form, send it, and check
 // what the Visitor sees. The real Server Action and the real Zod schema run.
-// Only the message store (lib/db) is mocked: no test talks to a real database.
+// Only the message store (lib/db) and the owner notifier (lib/email) are
+// mocked: no test talks to a real database or sends a real email.
 import { afterEach, expect, test, vi } from "vitest";
 import {
   fireEvent,
@@ -13,12 +14,18 @@ import Home from "@/app/page";
 import { contactCopy } from "@/content/contact";
 import { site } from "@/content/site";
 import { saveMessage } from "@/lib/db";
+import { notifyOwner } from "@/lib/email";
 
 vi.mock("@/lib/db", () => ({
   saveMessage: vi.fn(),
 }));
 
+vi.mock("@/lib/email", () => ({
+  notifyOwner: vi.fn(),
+}));
+
 const saveMessageMock = vi.mocked(saveMessage);
+const notifyOwnerMock = vi.mocked(notifyOwner);
 
 afterEach(() => {
   vi.resetAllMocks();
@@ -159,8 +166,18 @@ test("unchecked consent shows the consent error, keeps the typed values and save
   expect(saveMessageMock).not.toHaveBeenCalled();
 });
 
-test("a valid send saves the trimmed values once and shows the success message", async () => {
+// Fails the test if anything logged contains the Visitor's name, email or
+// Message. Logs go to Vercel, so they must hold only general error text.
+function expectNoVisitorDataIn(logSpy: { mock: { calls: unknown[][] } }) {
+  const logged = logSpy.mock.calls.flat().map(String).join("\n");
+  expect(logged).not.toContain(validInput.name);
+  expect(logged).not.toContain(validInput.email);
+  expect(logged).not.toContain(validInput.message);
+}
+
+test("a valid send saves the trimmed values once, notifies the Owner once with the same Message, and shows the success message", async () => {
   saveMessageMock.mockResolvedValue(undefined);
+  notifyOwnerMock.mockResolvedValue(undefined);
   render(<Home />);
   fillAndSend({
     ...validInput,
@@ -172,12 +189,35 @@ test("a valid send saves the trimmed values once and shows the success message",
   const status = await within(contactSection()).findByRole("status");
   await waitFor(() => expect(status.textContent).toContain(contactCopy.success));
 
-  expect(saveMessageMock).toHaveBeenCalledTimes(1);
-  expect(saveMessageMock).toHaveBeenCalledWith({
+  const saved = {
     name: "Ada Lovelace",
     email: "ada@example.com",
     message: "Hello, I would like to talk about a project.",
-  });
+  };
+  expect(saveMessageMock).toHaveBeenCalledTimes(1);
+  expect(saveMessageMock).toHaveBeenCalledWith(saved);
+  expect(notifyOwnerMock).toHaveBeenCalledTimes(1);
+  expect(notifyOwnerMock).toHaveBeenCalledWith(saved);
+});
+
+test("when notifying fails after saving, the success message still appears and the log has no Visitor data", async () => {
+  saveMessageMock.mockResolvedValue(undefined);
+  // A provider error that repeats the Visitor's data in its message.
+  notifyOwnerMock.mockRejectedValue(
+    new Error(`Invalid reply_to: ${validInput.email} (${validInput.name})`),
+  );
+  const logSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+  render(<Home />);
+  fillAndSend(validInput);
+
+  const status = await within(contactSection()).findByRole("status");
+  await waitFor(() => expect(status.textContent).toContain(contactCopy.success));
+  expect(within(contactSection()).queryByRole("alert")).toBeNull();
+
+  expect(saveMessageMock).toHaveBeenCalledTimes(1);
+  expect(notifyOwnerMock).toHaveBeenCalledTimes(1);
+  expect(logSpy).toHaveBeenCalled();
+  expectNoVisitorDataIn(logSpy);
 });
 
 test("while sending, the button says Sending… and is disabled", async () => {
@@ -201,10 +241,13 @@ test("while sending, the button says Sending… and is disabled", async () => {
   await within(contactSection()).findByRole("button", { name: "Send" });
 });
 
-test("when saving fails, the failure message and a mailto link appear", async () => {
-  saveMessageMock.mockRejectedValue(new Error("database is down"));
+test("when saving fails, the failure message and a mailto link appear, no email is sent, and the log has no Visitor data", async () => {
+  // Drizzle's query errors repeat the query parameters in their message.
+  saveMessageMock.mockRejectedValue(
+    new Error(`Failed query: insert ... params: ${validInput.name},${validInput.email},${validInput.message}`),
+  );
   // The action logs the error for Vercel logs; keep the test output clean.
-  vi.spyOn(console, "error").mockImplementation(() => {});
+  const logSpy = vi.spyOn(console, "error").mockImplementation(() => {});
   render(<Home />);
   fillAndSend(validInput);
 
@@ -213,4 +256,7 @@ test("when saving fails, the failure message and a mailto link appear", async ()
   const mailto = within(alert).getByRole("link");
   expect(mailto.getAttribute("href")).toBe(`mailto:${site.email}`);
   expect(saveMessageMock).toHaveBeenCalledTimes(1);
+  expect(notifyOwnerMock).not.toHaveBeenCalled();
+  expect(logSpy).toHaveBeenCalled();
+  expectNoVisitorDataIn(logSpy);
 });
