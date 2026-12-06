@@ -41,7 +41,10 @@ export async function saveMessage(message: NewMessage): Promise<void> {
 
 // Records one send from `ipHash` and returns how many sends that hash has made
 // in the last hour, this one included. Also deletes every attempt older than
-// one hour (from any hash), so no hash is kept longer than that.
+// one hour (from any hash). That only happens when someone sends, so it is not
+// what limits how long a hash is kept: the scheduled job
+// `delete-expired-submission-attempts` (every 5 minutes, drizzle/0002) does,
+// so a hash stays about 1 hour even when nobody sends.
 // One round trip: the three steps run as one SQL statement.
 export async function recordAttempt(ipHash: string): Promise<number> {
   const rows = await getDb().execute<{ count: number }>(sql`

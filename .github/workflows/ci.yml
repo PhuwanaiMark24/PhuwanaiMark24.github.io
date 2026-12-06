@@ -1,6 +1,8 @@
 # One workflow: the quality gate (spec: Hosting and build, ADR-0002).
 # - Every push and pull request: lint, test and build.
 # - Push to main only: also start the built site and check its pages.
+# - Push to main and pull requests into main: also check the build output for a
+#   [[TODO Placeholder (scripts/check-no-todo.sh).
 #
 # Vercel deploys the site itself through its Git integration. Its
 # "Deployment Checks" setting waits for the `check` job below before a
@@ -49,6 +51,16 @@ jobs:
       - run: npm test
 
       - run: npm run build
+
+      # Looks for a [[TODO Placeholder in the build files (page HTML and the
+      # browser JavaScript). Needs no server, so it runs first. Runs on pull
+      # requests into main too, so it fails before the merge.
+      # See scripts/check-no-todo.sh.
+      - name: Check build output for placeholders
+        if: >-
+          (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+          (github.event_name == 'pull_request' && github.base_ref == 'main')
+        run: bash scripts/check-no-todo.sh
 
       # Starts `next start`, fetches the pages over HTTP, then stops the
       # server. Fails on: a [[TODO Placeholder, a missing resume.pdf, a

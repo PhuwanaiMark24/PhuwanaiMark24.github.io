@@ -41,7 +41,7 @@ See `docs/adr/0002-move-to-vercel.md` for why.
 - **Migrations:** `drizzle-kit generate` → commit the SQL in `drizzle/`. The **Owner** runs `drizzle-kit migrate`, on dev first, then prod before merging. Never run migrate against prod yourself, and never use `drizzle-kit push`.
 - **Secrets:** `DATABASE_URL`, `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `IP_HASH_SALT`. Server-only. Never prefix with `NEXT_PUBLIC_`, never commit `.env*` files (only `.env.example`, names without values), never log their values. `MIGRATION_DATABASE_URL` (Session pooler, port 5432) is for `drizzle-kit migrate` on the Owner's machine only, not Vercel.
 - **Tests:** never call real services. Mock `lib/db` and `lib/email` with `vi.mock`. Real services are checked by hand on a Preview deploy.
-- **Personal data (PDPA):** store only what BRIEF §7 lists. Store IPs only as a salted hash, only in `submission_attempts`, for at most 1 hour.
+- **Personal data (PDPA):** store only what BRIEF §7 lists. Store IPs only as a salted hash, only in `submission_attempts`, for about 1 hour (at most 1 hour 5 minutes). A pg_cron job deletes them every 5 minutes (`drizzle/0002_schedule_cleanup.sql`).
 
 ## Design rules (summary — full rules in DESIGN.md)
 
