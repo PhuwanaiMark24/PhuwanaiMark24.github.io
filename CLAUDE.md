@@ -1,8 +1,8 @@
 # CLAUDE.md
 
-> **Roadmap note (updated 2026-12-04).** The Owner is applying for **Fullstack** roles. Plan: v1 (static site, done) → **v1.1 (Contact form + move to Vercel, in progress)** → v2 (2D "Look closer", owner admin) → v3 (3D room, guestbook).
+> **Roadmap note (updated 2026-12-06).** The Owner is applying for **Frontend / Full-Stack** internships. Plan: v1 (static site, done) → **v1.1 (Contact form + Vercel, done and merged 2026-12-06)** → v2 (2D "Look closer", owner admin) → v3 (3D room, guestbook).
 > v1.1 decisions: `BRIEF.md` §7–§9 and `docs/adr/0002-move-to-vercel.md`. `DESIGN.md` covers v1 and v1.1. v2 and v3 get their own design docs, built on top of it.
-> **Integration branch: `v1.1-contact-form`.** v1.1 tickets 01–06 land on this branch, not on `main`. The Vercel migration (01) is already on it, so backend code goes there too. `main` stays the v1 static site on GitHub Pages until the whole branch merges into `main` in one go: after the Owner has filled every `[[TODO` and run the prod migrations (see ticket 06).
+> **Branches.** `main` is the live site (Vercel Production). Each ticket goes on its own short branch and lands by pull request. CI on the PR must be green before merging, because Vercel Deployment Checks are not set up yet and Production goes live right after a merge. The old `v1.1-contact-form` integration branch is merged and finished.
 
 Personal portfolio site. Next.js (App Router) + TypeScript + Tailwind CSS v4, deployed to Vercel (`*.vercel.app`). Backend: Server Action → Supabase Postgres (Drizzle) + Resend email.
 
@@ -33,7 +33,7 @@ If a request conflicts with BRIEF.md or DESIGN.md, stop and say so before writin
 
 See `docs/adr/0002-move-to-vercel.md` for why.
 
-- **Hosting:** Vercel Git integration. Push to `main` → Production, PR → Preview. Production waits for GitHub checks. GitHub Pages only serves a redirect page to the Vercel URL.
+- **Hosting:** Vercel Git integration. Push to `main` → Production, PR → Preview. Production is meant to wait for GitHub checks (Vercel Deployment Checks), but that is not set up yet, so CI on the PR is the gate. GitHub Pages only serves a redirect page to the Vercel URL.
 - **`next.config.ts`:** no `output: 'export'`. Keep `images: { unoptimized: true }`. Keep `cacheComponents` and `partialPrefetching` off (ADR-0001, reason updated in ADR-0002). Pages without changing data must stay static.
 - **Server code:** the Contact form uses one Server Action with `useActionState`. No Route Handlers, middleware or ISR in v1.1 unless a new ADR says so.
 - **Validation:** one Zod schema (`lib/contact-schema.ts`), used for the server check and the per-field errors.
@@ -66,6 +66,7 @@ public/         resume.pdf, images
 - `npm run dev` — local dev server
 - `npm run build` — production build into `.next/`
 - `bash scripts/check-output.sh [url]` — after a build: start `next start` and check the pages (or check a running site at `url`)
+- `bash scripts/check-no-todo.sh` — after a build: fail if a `[[TODO` Placeholder is in `.next/server/app` or `.next/static` (CI runs it on pushes to `main` and PRs into `main`)
 - `npm run lint`
 - `npm test` — run tests once (Vitest, not watch mode)
 
