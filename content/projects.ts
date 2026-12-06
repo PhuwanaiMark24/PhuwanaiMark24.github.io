@@ -6,7 +6,7 @@ export type ProjectType = "Code/Web" | "AI/Agent" | "Design";
 
 export type Project = {
   name: string;
-  // One to two lines.
+  // One to three sentences.
   description: string;
   type: ProjectType;
   stack: string[];
@@ -24,9 +24,9 @@ export const projects: Project[] = [
   {
     name: "Personal portfolio",
     description:
-      "This site. A static Next.js portfolio built on a token-based design system, planned as a spec and small tickets, and built with Claude Code one reviewed diff at a time.",
+      "This site. A Next.js portfolio with a contact form: a Server Action validates input with Zod, saves messages to PostgreSQL (Supabase) with Drizzle, and emails me through Resend. Built from a written spec and small tickets with Claude Code, and checked by automated tests and GitHub Actions CI.",
     type: "Code/Web",
-    stack: ["Next.js", "TypeScript", "Tailwind CSS"],
+    stack: ["Next.js", "TypeScript", "Tailwind CSS", "PostgreSQL", "Drizzle", "Zod", "Resend"],
     status: "In progress",
     links: {
       demo: "https://phuwanaimark24.github.io",
