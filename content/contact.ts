@@ -7,5 +7,5 @@ export const contactCopy = {
   failed: "Something went wrong. Please email me directly at",
   // More than 3 sends from one IP in an hour. Followed by a mailto link.
   rateLimited:
-    "[[TODO: rate-limit message — draft: \"Too many messages. Please try again later or email me directly.\"]]",
+    "Too many messages. Please try again later or email me directly at",
 };
