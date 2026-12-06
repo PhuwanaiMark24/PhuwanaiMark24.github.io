@@ -3,7 +3,7 @@
 // not supplied yet; never invent it.
 export const site = {
   name: "Phuwanai Mark",
-  role: "Frontend Developer",
+  role: "Full-Stack Developer (student)",
   tagline:
     "Building with AI agents — and still reading every line of the diff.",
   email: "phuwanaimark.work@gmail.com",
