@@ -179,7 +179,7 @@ Move hosting to Vercel and add a Contact form to the Contact Section. A Visitor 
 ## Out of Scope
 
 - A custom domain, and auto-replies to Visitors (Resend needs a verified domain)
-- An Owner admin page for reading or deleting Messages, and automatic deletion after 12 months (v2)
+- An Owner admin page for reading or deleting Messages (v2). Automatic deletion after 12 months is in v1.1 (ticket 10, pg_cron)
 - CAPTCHA or Turnstile (add only if real spam gets through the honeypot and the rate limit)
 - Turning on Cache Components or Partial Prefetching
 - Route Handlers, middleware and ISR
