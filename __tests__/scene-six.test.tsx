@@ -285,10 +285,10 @@ test("the letter shows the confirmed words, the epigraph and the links, and noth
   expect(resume.hasAttribute("download")).toBe(true);
   expect(existsSync("public/resume.pdf")).toBe(true);
 
-  // Content rules: no phone number, no LinkedIn, no back-to-the-door link,
-  // and no form yet (ticket 12).
+  // Content rules: no phone number, no LinkedIn, no back-to-the-door link.
+  // (The form in the letter is tested in scene-six-form.test.tsx.)
   expect(letter.textContent).not.toMatch(/linkedin|\+?\d[\d\s-]{8,}|back to the door/i);
-  expect(letter.querySelector("form, input, textarea")).toBeNull();
+  expect(letter.querySelectorAll("form")).toHaveLength(1);
   expect(letter.textContent).not.toContain("[[TODO");
 });
 

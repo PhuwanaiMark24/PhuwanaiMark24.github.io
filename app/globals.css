@@ -183,6 +183,9 @@
   --spacing-resume-w: 170px;
   --spacing-resume-h: 48px;
   --color-lamp-glow: #fde28e;
+  /* The Send button is a postage stamp, 130x60 (Figma S6, the letter). */
+  --spacing-stamp-w: 130px;
+  --spacing-stamp-h: 60px;
 
   /* Eyelids (Figma S0B): each lid ends in a wide ellipse. */
   --radius-ellipse: 50%;
@@ -238,6 +241,15 @@
 @utility transition-lift {
   transition-property: top, box-shadow;
   transition-duration: var(--duration-base);
+  transition-timing-function: var(--ease-story-out);
+}
+
+/* The Send stamp squashes when pressed: only `scale` changes, by CSS. The stamp
+   is not controlled by GSAP (only the letter around it is), so this does not
+   clash. Never use it on an element GSAP animates. */
+@utility transition-press {
+  transition-property: scale;
+  transition-duration: var(--duration-fast);
   transition-timing-function: var(--ease-story-out);
 }
 

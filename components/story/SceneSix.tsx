@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { chapters } from "@/components/story/chapters";
+import LetterForm from "@/components/story/LetterForm";
 import { gsap } from "@/components/story/gsap-setup";
 import { lamp, lampCameraShift, lampPhoto } from "@/components/story/motion";
 import { site } from "@/content/site";
@@ -372,6 +373,7 @@ export default function SceneSix({ reducedMotion }: SceneSixProps) {
           >
             {resumeLabel}
           </a>
+          <LetterForm />
         </article>
       </div>
     </div>

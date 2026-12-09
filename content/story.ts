@@ -154,3 +154,18 @@ export const lampHint = "click the lamp";
 export const lampImageAlt =
   "The home office at night with the desk lamp switched on: a warm light falls on the desk, the laptop and the headphones.";
 export const resumeLabel = "resume.pdf ↓";
+
+// Scene 6: the form in the letter (content draft §5, confirmed by the Owner).
+// The labels are hand-lettered above the ink lines. The consent text is
+// "I accept the privacy notice"; the link is on the last two words. The arrow
+// on the stamp is an icon, not text. What comes back after a send (success,
+// failure, too many) is in content/contact.ts, shared with the /skip form.
+export const letterForm = {
+  nameLabel: "your name",
+  emailLabel: "your email",
+  messageLabel: "say something…",
+  consentBefore: "I accept the ",
+  consentLink: "privacy notice",
+  send: "Send",
+  sending: "Sending…",
+};
