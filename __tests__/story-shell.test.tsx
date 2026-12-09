@@ -960,6 +960,13 @@ function webpWidth(path: string) {
   throw new Error(`unexpected WebP type ${kind}`);
 }
 
+// Width and height of a lossy WebP file, from its header.
+function webpSize(path: string) {
+  const file = readFileSync(path);
+  if (file.toString("ascii", 12, 16) !== "VP8 ") throw new Error(`unexpected WebP type in ${path}`);
+  return { width: file.readUInt16LE(26) & 0x3fff, height: file.readUInt16LE(28) & 0x3fff };
+}
+
 test("scene 1 shows the desk, the chapter card with the Owner's name as the one h1, and the hint", () => {
   render(<StoryShell />);
   const scene = within(sceneOne());
@@ -1235,7 +1242,7 @@ test("the three Polaroids are real text in the DOM: exact titles and lines from 
   expect(within(sceneOne()).queryByText("Projects")).toBeNull();
 });
 
-test("each Polaroid is a blank paper frame with a piece of tape, tilted like Figma, built from tokens", () => {
+test("each Polaroid is a paper frame with a piece of tape, tilted like Figma, built from tokens", () => {
   render(<StoryShell />);
 
   const items = within(polaroidList()).getAllByRole("listitem");
@@ -1246,7 +1253,7 @@ test("each Polaroid is a blank paper frame with a piece of tape, tilted like Fig
     expect(card.className).toContain("bg-paper");
     expect(card.className).toContain(tilts[index]);
     expect(card.querySelector(`[class*='${tapes[index]}']`)).toBeTruthy();
-    expect(card.querySelector("img")).toBeNull(); // no screenshots in round 1
+    expect(card.querySelectorAll("img")).toHaveLength(1); // one screenshot per Polaroid
   });
   const css = readFileSync("app/globals.css", "utf8");
   expect(css).toMatch(/--color-screen:\s*#f7f0de/);
@@ -1284,6 +1291,78 @@ test("the Polaroids are all hidden first (set), then fly in one after another (t
   expect(flight[1].scrollTrigger.start()).toMatch(/^top\+=\d+ top$/);
   // Before they fly in they are only at opacity 0 (set by GSAP), never removed.
   expect(within(polaroidList()).getAllByRole("heading", { level: 3 })).toHaveLength(3);
+});
+
+test("each Polaroid shows its screenshot: real file, true size, a description of what is in it, cropped to fit the frame", () => {
+  render(<StoryShell />);
+
+  let total = 0;
+  const items = within(polaroidList()).getAllByRole("listitem");
+  storyProjects.forEach((project, index) => {
+    const { src, alt, width, height } = project.image;
+    // The file exists in public/ and the numbers in the content are its real size.
+    expect(src).toMatch(/^\/story\/projects\/[a-z0-9-]+\.webp$/);
+    const path = `public${src}`;
+    expect(webpSize(path)).toEqual({ width, height });
+    total += statSync(path).size;
+    // The description is written from what the picture shows: no name, no placeholder.
+    expect(alt.length).toBeGreaterThan(40);
+    expect(alt).not.toContain(site.name);
+    expect(alt).not.toContain("[[TODO");
+    // The photo is in the DOM, inside its Polaroid, with that description.
+    const photo = within(items[index]).getByRole("img", { name: alt }) as HTMLImageElement;
+    expect(photo.getAttribute("src")).toBe(src);
+    // Cut to fill the frame, never stretched; the picture is wide, the frame is tall.
+    expect(photo.className).toContain("object-cover");
+    expect(photo.className).toMatch(/object-(left|right|center)(\s|$)/);
+    expect(photo.className).not.toMatch(/\[[^\]]*\]/); // no arbitrary values
+    expect(width / height).toBeGreaterThanOrEqual(1.3);
+    expect(width / height).toBeLessThanOrEqual(1.95);
+    // The frame clips the picture and keeps its tall shape.
+    expect(photo.parentElement!.className).toContain("overflow-hidden");
+    expect(photo.parentElement!.className).toContain("aspect-3/4");
+    // The title and the line stay as text under the picture.
+    expect(within(items[index]).getByRole("heading", { level: 3 }).textContent).toBe(project.title);
+    expect(within(items[index]).getByText(project.text)).toBeTruthy();
+  });
+  // The three files together stay under the budget the Owner set.
+  expect(total).toBeLessThan(230 * 1024);
+  // The three descriptions are different, and each names what it shows.
+  expect(new Set(storyProjects.map((project) => project.image.alt)).size).toBe(3);
+});
+
+test("the Polaroid pictures are not forced to load early: lazy is enough, the stage is in view long before the zoom ends", () => {
+  const source = readFileSync("components/story/LaptopScreen.tsx", "utf8");
+  expect(source).not.toContain("priority");
+  expect(source).not.toContain('loading="eager"');
+  // They sit in the sticky stage, so they start loading when the scene comes
+  // near; the screen only fades in at fadeStart of a 500vh track.
+  expect(deskScreen.fadeStart).toBeGreaterThan(0);
+});
+
+test("every numbered spacing class in scene 1 exists in the theme (the theme has no p-3, w-20, -top-3, ...)", () => {
+  // globals.css resets Tailwind's spacing, so a class like `p-3` or `w-20`
+  // builds no CSS at all and does nothing, with no error.
+  const css = readFileSync("app/globals.css", "utf8");
+  const defined = new Set([...css.matchAll(/--spacing-(\d+):/g)].map((match) => match[1]));
+  expect([...defined].sort()).toEqual(expect.arrayContaining(["0", "1", "2", "4", "8"]));
+  for (const file of ["components/story/LaptopScreen.tsx", "components/story/SceneOne.tsx"]) {
+    const source = readFileSync(file, "utf8");
+    const used = [
+      ...source.matchAll(/(?:^|[\s"'`:])-?(?:p|px|py|pt|pb|pl|pr|m|mt|mb|ml|mr|mx|my|gap|w|h|top|left|right|bottom|inset|inset-x|inset-y)-(\d+)(?=[\s"'`])/g),
+    ].map((match) => match[1]);
+    expect(used.length, file).toBeGreaterThan(5);
+    for (const number of used) expect(defined.has(number), `${file}: spacing ${number}`).toBe(true);
+  }
+});
+
+test("the tape on the chapter card sits half above the card, not on its text (-top-2, since the theme has no -top-3)", () => {
+  render(<StoryShell />);
+
+  const card = sceneOne().querySelector("h2")!.parentElement as HTMLElement;
+  const tape = card.querySelector("[class*='bg-tape']") as HTMLElement;
+  expect(tape.className.split(/\s+/)).toContain("-top-2");
+  expect(tape.className).not.toContain("-top-3");
 });
 
 test("a Polaroid has no CSS transition on what GSAP controls (opacity, transform, rotate): no transition-all", () => {
@@ -1413,6 +1492,10 @@ test("with reduced motion all three Polaroids are shown, still, on the screen ov
   expect(scrolled("to")).toHaveLength(0);
   expect(scrolled("from")).toHaveLength(0);
   expect(gsapMock.set).not.toHaveBeenCalled();
+  // All three screenshots are there too, with their descriptions.
+  for (const project of storyProjects) {
+    expect(within(sceneOne()).getByRole("img", { name: project.image.alt })).toBeTruthy();
+  }
   // The still desk behind the screen is decoration: no second image name.
   expect(within(sceneOne()).getAllByRole("img", { name: deskImageAlt })).toHaveLength(1);
 });

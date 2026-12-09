@@ -57,19 +57,40 @@ export const stillCards = [
   },
 ];
 
-// Scene 1: the three project Polaroids (content draft §2).
+// Scene 1: the three project Polaroids (content draft §2). `image` is the
+// screenshot or photo in public/story/projects/ (`width` and `height` are the
+// file's real size in px). `alt` says what the picture shows, written from the
+// picture itself: no names of people.
 export const storyProjects = [
   {
     title: "Portfolio",
     text: "Built from zero: a simple v1, a scroll-story v2, and a 3D v3 next.",
+    image: {
+      src: "/story/projects/portfolio.webp",
+      alt: "Screenshot of the portfolio home page: a dark page with a navigation bar (About, Projects, Contact), a large headline, a one-line tagline, Download resume and View projects buttons, and the start of an About section.",
+      width: 1482,
+      height: 890,
+    },
   },
   {
     title: "AI Hackathon",
     text: "Truck-dispatch solver. 30 finalists out of 264 teams. Honorable Mention.",
+    image: {
+      src: "/story/projects/ai-route-optimization-2026.webp",
+      alt: "Photo from the AI Hackathon: a large dark hall with a screen showing the Hackathon logo, people at tables with their faces blurred, an open laptop with code in the foreground, and a young man in a white shirt looking toward the camera.",
+      width: 1477,
+      height: 1108,
+    },
   },
   {
     title: "CEDT Capstone",
     text: "A live platform used by students, professors and TAs.",
+    image: {
+      src: "/story/projects/capstone.webp",
+      alt: "Screenshot of the CEDT Capstone web app: a project page with Overview, Milestones and Bi-Weekly Grading tabs, a timeline view, and milestone cards with due dates, status tags and View Details buttons.",
+      width: 1747,
+      height: 907,
+    },
   },
 ];
 
