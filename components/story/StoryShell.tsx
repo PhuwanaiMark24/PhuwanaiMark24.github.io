@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import ChapterNav from "@/components/story/ChapterNav";
 import { chapters } from "@/components/story/chapters";
 import { gsap, ScrollTrigger, setupGsap } from "@/components/story/gsap-setup";
 
@@ -39,6 +40,8 @@ export default function StoryShell() {
   // Ref: a handle to the real <div> in the page. It does not trigger a
   // re-render when it changes. GSAP uses it to find only elements inside it.
   const rootRef = useRef<HTMLDivElement>(null);
+  // Ref to the thin progress line at the top.
+  const progressRef = useRef<HTMLDivElement>(null);
 
   // Effect: code that runs in the browser after the component is on screen.
   // The function it returns is the cleanup: React runs it before the effect
@@ -50,6 +53,21 @@ export default function StoryShell() {
     // so ctx.revert() can remove them all in one call. It only looks for
     // elements inside rootRef.
     const ctx = gsap.context(() => {
+      // Progress line: stretch it as the Visitor scrolls the whole story.
+      // It sets the style directly (no re-render, no tween), so it is also
+      // used when motion is reduced.
+      ScrollTrigger.create({
+        trigger: rootRef.current,
+        start: "top top",
+        end: "bottom bottom",
+        onUpdate: (self) => {
+          if (progressRef.current) {
+            // `scale` is x then y: stretch along x only.
+            progressRef.current.style.setProperty("scale", `${self.progress} 1`);
+          }
+        },
+      });
+
       chapters.forEach((chapter, index) => {
         // ScrollTrigger only watches the scroll here. It does not animate
         // anything, so it is also used when motion is reduced.
@@ -67,13 +85,32 @@ export default function StoryShell() {
     return () => ctx.revert();
   }, []);
 
+  // A tab was chosen: scroll to its scene. With reduced motion the page jumps
+  // at once instead of gliding.
+  function handleSelect(index: number) {
+    document.getElementById(chapters[index].id)?.scrollIntoView({
+      behavior: reducedMotion ? "auto" : "smooth",
+    });
+  }
+
   return (
     <div
       ref={rootRef}
       data-reduced-motion={reducedMotion}
       data-current-chapter={currentChapter}
     >
-      <a href="/skip">skip the tour →</a>
+      <div
+        ref={progressRef}
+        aria-hidden="true"
+        className="fixed left-0 top-0 z-10 h-1 w-full origin-left scale-x-0 bg-sticky-yellow"
+      />
+      <ChapterNav current={currentChapter} onSelect={handleSelect} />
+      <a
+        href="/skip"
+        className="fixed bottom-4 left-8 z-10 font-handwriting text-hand text-light text-shadow-image hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      >
+        skip the tour →
+      </a>
       {chapters.map((chapter) => (
         <section
           key={chapter.id}

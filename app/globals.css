@@ -104,6 +104,7 @@
   --color-void: #121212;
   --color-void-mono: #171717; /* dark scenes / monochrome world */
   --color-rule: #9ec7ebb3; /* 70% */
+  --color-light: #ffffff; /* text on dark room images */
 
   /* Two shadow levels: paper objects (shadow-paper) and text on images (text-shadow-image) */
   --shadow-paper: 0 10px 22px -2px rgb(0 0 0 / 0.3);
@@ -116,6 +117,21 @@
   --tilt-right-sm: 1deg;
   --tilt-right: 2deg;
   --tilt-right-lg: 3deg;
+
+  /* Hand-lettered labels (Figma: 28px). Font is Caveat until the Owner's SVG. */
+  --text-hand: 28px;
+  --text-hand--line-height: 1.2;
+  --text-hand--font-weight: 400;
+
+  /* Chapter tabs (Figma 1280x720): 70x50 Post-its, 12px apart, starting at
+     y=140. Only 32px peek in from the right edge (38px hidden); the active
+     tab peeks 50px (20px hidden). */
+  --spacing-tab-w: 70px;
+  --spacing-tab-h: 50px;
+  --spacing-tab-gap: 12px;
+  --spacing-tab-top: 140px;
+  --spacing-tab-hidden: 38px;
+  --spacing-tab-hidden-active: 20px;
 
   /* Motion: durations (read by CSS and by GSAP) and two easings */
   --duration-fast: 150ms;
@@ -132,6 +148,7 @@
   /* Story layer only: set by app/(story)/layout.tsx */
   --font-display: var(--font-instrument-serif);
   --font-typewriter: var(--font-special-elite);
+  --font-handwriting: var(--font-caveat);
 }
 
 /* Duration utilities: Tailwind has no theme namespace for durations. */
