@@ -494,3 +494,47 @@ test("the zoom numbers are sane: a push-in, the letter after the camera starts, 
   expect(lamp.letter.at).toBeLessThan(lamp.zoom.at + lamp.zoom.duration);
   expect(lamp.letter.from).toBeLessThan(1);
 });
+
+// The layout: the room is one screen and sticks to the top; the letter flows
+// over it in the same grid cell. Cut to one screen until it appears, then as
+// tall as it is. Nothing above the sticky room may clip (overflow), or it stops
+// sticking; the room itself clips the grown picture.
+test("the room sticks and the letter flows: sticky one-screen room, letter in the same cell, no overflow above the room", () => {
+  render(<SceneSix reducedMotion={false} />);
+
+  const stage = document.querySelector("[data-lamp-stage]") as HTMLElement;
+  const room = document.querySelector("[data-lamp-room]") as HTMLElement;
+  expect(stage.className).toContain("grid");
+  expect(stage.className).not.toMatch(/overflow/);
+  for (let el = stage.parentElement; el; el = el.parentElement) {
+    expect(el.className ?? "", el.tagName).not.toMatch(/overflow-(hidden|auto|scroll|clip)/);
+  }
+  expect(room.className).toMatch(/(^| )sticky( |$)/);
+  expect(room.className).toContain("top-0");
+  expect(room.className).toContain("h-screen");
+  expect(room.className).toContain("overflow-hidden");
+  expect(room.contains(document.querySelector("[data-lamp-camera]"))).toBe(true);
+  expect(room.contains(letterWrap())).toBe(false);
+  expect(room.className).toContain("col-start-1");
+  expect(letterWrap().className).toContain("col-start-1");
+  expect(letterWrap().className).toContain("row-start-1");
+});
+
+test("the dark scene is one screen tall; the letter's box grows to its own height when it can be reached", () => {
+  render(<SceneSix reducedMotion={false} />);
+  expect(letterWrap().className).toContain("h-screen");
+  expect(letterWrap().className).toContain("overflow-hidden");
+  expect(letterWrap().className).not.toContain("min-h-screen");
+
+  lightLamp();
+  letterAppears();
+  expect(letterWrap().className).toContain("min-h-screen");
+  expect(letterWrap().className).not.toMatch(/(^| )h-screen( |$)/);
+  expect(letterWrap().className).not.toContain("overflow-hidden");
+});
+
+test("reduced motion: the letter's box has its own height from the start", () => {
+  render(<SceneSix reducedMotion={true} />);
+  expect(letterWrap().className).toContain("min-h-screen");
+  expect(letterWrap().className).not.toContain("overflow-hidden");
+});

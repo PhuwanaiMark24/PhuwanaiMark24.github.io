@@ -200,115 +200,125 @@ export default function SceneSix({ reducedMotion }: SceneSixProps) {
   const githubLabel = site.githubUrl.replace("https://", "");
 
   return (
-    <div
-      ref={stageRef}
-      data-lamp-stage
-      className="relative min-h-screen w-full overflow-hidden bg-void"
-    >
-      {/* The room. This layer fills the scene, is the size reference for the
-          photo's box, and is the camera: GSAP grows it around the lamp. The
-          letter is NOT inside it, so the letter's text keeps its size. */}
+    // The scene is a one-cell grid: the room and the letter sit in the same
+    // cell. The cell is as tall as the taller of the two, so a long letter makes
+    // the scene tall. Nothing here may have overflow hidden/auto/scroll, or the
+    // sticky room stops sticking.
+    <div ref={stageRef} data-lamp-stage className="relative grid w-full bg-void">
+      {/* The room: always one screen tall and stuck to the top while the letter
+          scrolls over it, so the lamp never moves. It clips the grown picture
+          (overflow hidden is fine HERE: it is the sticky element itself). */}
       <div
-        ref={cameraRef}
-        data-lamp-camera
-        className="absolute inset-0"
-        style={{ containerType: "size" }}
+        data-lamp-room
+        className="sticky top-0 col-start-1 row-start-1 h-screen self-start overflow-hidden"
       >
-        <div ref={boxRef} className="absolute" style={photoBox}>
-          {/* Dark room: the night photo (lamp off). With reduced motion it is not
-              needed. The same room as the lit one, so only the lit one has an alt. */}
-          {!reducedMotion && (
-            <Image
-              src="/story/rooms/room-4-night.webp"
-              alt=""
-              fill
-              sizes="100vw"
-              loading="lazy"
-              className="object-cover"
-            />
-          )}
-          {/* Lit room. It is in the page from the start (lazy) so it is loaded
-              by the time the Visitor presses the lamp. */}
-          <div
-            ref={photoRef}
-            data-lamp-photo
-            className={`absolute inset-0 ${reducedMotion ? "" : "opacity-0"}`}
-          >
-            <Image
-              src="/story/rooms/room-5-lamp.webp"
-              alt={lampImageAlt}
-              fill
-              sizes="100vw"
-              loading="lazy"
-              className="object-cover"
-            />
-          </div>
-          {/* The black layer that makes the room dark. */}
-          {!reducedMotion && (
+        {/* The camera. This layer fills the room, is the size reference for the
+            photo's box, and is what GSAP grows around the lamp. The letter is NOT
+            inside it, so the letter's text keeps its size. */}
+        <div
+          ref={cameraRef}
+          data-lamp-camera
+          className="absolute inset-0"
+          style={{ containerType: "size" }}
+        >
+          <div ref={boxRef} className="absolute" style={photoBox}>
+            {/* Dark room: the night photo (lamp off). With reduced motion it is not
+                needed. The same room as the lit one, so only the lit one has an alt. */}
+            {!reducedMotion && (
+              <Image
+                src="/story/rooms/room-4-night.webp"
+                alt=""
+                fill
+                sizes="100vw"
+                loading="lazy"
+                className="object-cover"
+              />
+            )}
+            {/* Lit room. It is in the page from the start (lazy) so it is loaded
+                by the time the Visitor presses the lamp. */}
             <div
-              ref={dimRef}
-              data-lamp-dim
-              className="absolute inset-0 bg-void"
-              style={{ opacity: lamp.offDim }}
-            />
-          )}
-          {/* The light blooming from the lamp (gradient exception E4). The outer
-              box places and centres it; the inner one is what GSAP grows. */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute aspect-square -translate-x-1/2 -translate-y-1/2"
-            style={{ ...lampSpot, width: `${lamp.bloom.size}%` }}
-          >
-            <div
-              ref={bloomRef}
-              data-lamp-bloom
-              className={`lamp-bloom h-full w-full rounded-full ${reducedMotion ? "" : "opacity-0"}`}
-            />
-          </div>
-          {/* The lamp button: a ring over the lamp, with a hand-lettered hint.
-              Before the light it breathes; after, it fades and is out of reach. */}
-          {!reducedMotion && (
-            <div
-              ref={lampWrapRef}
-              data-lamp-wrap
-              inert={lit}
-              className="absolute z-20 -translate-x-1/2 -translate-y-1/2"
-              style={lampSpot}
+              ref={photoRef}
+              data-lamp-photo
+              className={`absolute inset-0 ${reducedMotion ? "" : "opacity-0"}`}
             >
-              <button
-                type="button"
-                aria-label={lampLabel}
-                onClick={handlePress}
-                className="relative block h-lamp-target w-lamp-target cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
-              >
-                <span
-                  ref={ringRef}
-                  aria-hidden="true"
-                  data-lamp-ring
-                  className="absolute inset-0 rounded-full border-2 border-paper"
-                />
-              </button>
-              <p
-                aria-hidden="true"
-                className="tilt-left-sm pointer-events-none absolute left-1/2 top-full mt-2 -translate-x-1/2 whitespace-nowrap font-handwriting text-hand text-paper text-shadow-image"
-              >
-                {lampHint}
-              </p>
+              <Image
+                src="/story/rooms/room-5-lamp.webp"
+                alt={lampImageAlt}
+                fill
+                sizes="100vw"
+                loading="lazy"
+                className="object-cover"
+              />
             </div>
-          )}
+            {/* The black layer that makes the room dark. */}
+            {!reducedMotion && (
+              <div
+                ref={dimRef}
+                data-lamp-dim
+                className="absolute inset-0 bg-void"
+                style={{ opacity: lamp.offDim }}
+              />
+            )}
+            {/* The light blooming from the lamp (gradient exception E4). The outer
+                box places and centres it; the inner one is what GSAP grows. */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute aspect-square -translate-x-1/2 -translate-y-1/2"
+              style={{ ...lampSpot, width: `${lamp.bloom.size}%` }}
+            >
+              <div
+                ref={bloomRef}
+                data-lamp-bloom
+                className={`lamp-bloom h-full w-full rounded-full ${reducedMotion ? "" : "opacity-0"}`}
+              />
+            </div>
+            {/* The lamp button: a ring over the lamp, with a hand-lettered hint.
+                Before the light it breathes; after, it fades and is out of reach. */}
+            {!reducedMotion && (
+              <div
+                ref={lampWrapRef}
+                data-lamp-wrap
+                inert={lit}
+                className="absolute z-20 -translate-x-1/2 -translate-y-1/2"
+                style={lampSpot}
+              >
+                <button
+                  type="button"
+                  aria-label={lampLabel}
+                  onClick={handlePress}
+                  className="relative block h-lamp-target w-lamp-target cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+                >
+                  <span
+                    ref={ringRef}
+                    aria-hidden="true"
+                    data-lamp-ring
+                    className="absolute inset-0 rounded-full border-2 border-paper"
+                  />
+                </button>
+                <p
+                  aria-hidden="true"
+                  className="tilt-left-sm pointer-events-none absolute left-1/2 top-full mt-2 -translate-x-1/2 whitespace-nowrap font-handwriting text-hand text-paper text-shadow-image"
+                >
+                  {lampHint}
+                </p>
+              </div>
+            )}
+          </div>
         </div>
-      </div>
 
-      <div className="vignette pointer-events-none absolute inset-0" />
+        <div className="vignette pointer-events-none absolute inset-0" />
+      </div>
 
       {/* The letter, in the middle of the scene: after the camera has pushed
           in, that is where the lamp is. `inert` until it starts to appear:
-          nothing in it can be reached by Tab or a screen reader before. The
-          scene grows with it when it is taller than one screen. */}
+          nothing in it can be reached by Tab or a screen reader before. Until
+          then it is cut to one screen (it is invisible anyway), so the dark
+          scene is one screen tall; then it grows to its own height and the
+          scene with it. It flows over the room (the room is sticky). */}
       <div
         data-letter-wrap
         inert={!openNow}
-        className="pointer-events-none relative z-10 flex min-h-screen items-center justify-center pb-24 pl-4 pr-12 pt-16 md:px-16"
+        className={`pointer-events-none relative z-10 col-start-1 row-start-1 flex items-center justify-center pb-24 pl-4 pr-12 pt-16 md:px-16 ${openNow ? "min-h-screen" : "h-screen overflow-hidden"}`}
       >
         <article
           ref={letterRef}
