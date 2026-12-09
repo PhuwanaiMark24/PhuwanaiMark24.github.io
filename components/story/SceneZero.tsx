@@ -12,6 +12,7 @@ import {
   door,
   doorAway,
   doorPhoto,
+  doorRightJamb,
   duration,
   eyes,
   eyesBlurPx,
@@ -371,8 +372,10 @@ export default function SceneZero({
       )}
 
       {/* The door, from a photo. It is on the page (invisible) from the start,
-          so the photo loads while the loader is shown. The box keeps the photo's
-          shape and covers the screen. Inside, the same photo is used twice: the
+          so the photo loads while the loader is shown. The box is as wide as the
+          screen and much taller (the photo is taller than a 16:9 screen), centred
+          up and down, so when the free edge shrinks in perspective the photo
+          still reaches past the top and bottom of the screen. Inside, the same photo is used twice: the
           still jambs (left and right) and the door, which turns around the
           hinge. Where the door was, the cream light shows. */}
       {!reducedMotion && !eyesDone && (
@@ -385,7 +388,7 @@ export default function SceneZero({
         >
           <div
             data-door-box
-            className="absolute left-1/2 top-1/2 aspect-door h-full min-w-full -translate-x-1/2 -translate-y-1/2"
+            className="absolute left-0 top-1/2 aspect-door min-h-full w-full -translate-y-1/2"
           >
             {/* Depth (perspective) for the turning door. Flip: for a left hinge
                 the picture is mirrored (the photo has the hinge on the right). */}
@@ -402,7 +405,7 @@ export default function SceneZero({
               >
                 {!doorFailed && (
                   <Image
-                    src="/story/door-closeup.webp"
+                    src="/story/door-tall.webp"
                     alt=""
                     fill
                     sizes="100vw"
@@ -417,13 +420,13 @@ export default function SceneZero({
                 data-door-leaf
                 className="absolute inset-0 bg-wood-dark"
                 style={{
-                  clipPath: `inset(0 ${100 - doorPhoto.hingeAt}% 0 ${doorPhoto.doorLeft}%)`,
+                  clipPath: `inset(0 ${doorRightJamb}% 0 ${doorPhoto.doorLeft}%)`,
                   transformOrigin: `${doorPhoto.hingeAt}% 50%`,
                 }}
               >
                 {!doorFailed && (
                   <Image
-                    src="/story/door-closeup.webp"
+                    src="/story/door-tall.webp"
                     alt={doorImageAlt}
                     fill
                     sizes="100vw"

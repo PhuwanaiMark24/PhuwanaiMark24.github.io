@@ -2,6 +2,7 @@
 // sees and what the shell asks GSAP to do. No real scrolling or animation.
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { forwardRef, type Ref, type SyntheticEvent } from "react";
+import { readFileSync } from "node:fs";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import StoryShell from "@/components/story/StoryShell";
 import {
@@ -11,6 +12,7 @@ import {
   door,
   doorAway,
   doorPhoto,
+  doorRightJamb,
   lightAt,
   swingAt,
   eyes,
@@ -624,7 +626,7 @@ test("the door is a photo, on the page (invisible) from the start so it can load
   const photos = doorEl()!.querySelectorAll("img");
   expect(photos).toHaveLength(2); // still jambs + the turning door
   photos.forEach((photo) => {
-    expect(photo.getAttribute("src")).toBe("/story/door-closeup.webp");
+    expect(photo.getAttribute("src")).toBe("/story/door-tall.webp");
   });
   // Hidden from screen readers until the door opens; the leaf has the alt text.
   expect(doorEl()!.getAttribute("aria-hidden")).toBe("true");
@@ -644,6 +646,31 @@ test("pressing the button shows the door in front of cream light, neither takes 
   expect((lightEl() as HTMLElement).style.opacity).toBe("0");
 });
 
+test("the door photo box is as wide as the screen, taller than it, and centred up and down", () => {
+  render(<StoryShell />);
+
+  const box = doorEl()!.querySelector("[data-door-box]") as HTMLElement;
+  for (const name of ["w-full", "min-h-full", "aspect-door", "top-1/2", "-translate-y-1/2"]) {
+    expect(box.className).toContain(name);
+  }
+});
+
+test("while the door swings, the shrinking free edge of the photo still covers the screen top and bottom", () => {
+  // The numbers come from the real files: the photo's shape and the perspective.
+  const css = readFileSync("app/globals.css", "utf8");
+  const perspective = Number(/--perspective-door:\s*(\d+)px/.exec(css)![1]);
+  const [aspectW, aspectH] = /--aspect-door:\s*(\d+)\s*\/\s*(\d+)/.exec(css)!.slice(1).map(Number);
+
+  for (const [width, height] of [[1920, 1080], [1280, 720], [2560, 1440], [1440, 900]]) {
+    const boxHeight = Math.max(height, (width * aspectH) / aspectW);
+    // The free edge is this far from the hinge, and moves away from the viewer.
+    const reach = (width * (doorPhoto.hingeAt - doorPhoto.doorLeft)) / 100;
+    const away = reach * Math.sin((door.swingDegrees * Math.PI) / 180);
+    const edgeHeight = (boxHeight * perspective) / (perspective + away);
+    expect(edgeHeight, `${width}x${height}`).toBeGreaterThanOrEqual(height);
+  }
+});
+
 test("the jambs stay still and the door turns around the hinge, both cut from the same photo", () => {
   render(<StoryShell />);
 
@@ -651,7 +678,7 @@ test("the jambs stay still and the door turns around the hinge, both cut from th
   const leaf = doorEl()!.querySelector("[data-door-leaf]") as HTMLElement;
   // The leaf is the middle of the photo; the hinge is at its right edge.
   expect(leaf.style.clipPath).toBe(
-    `inset(0px ${100 - doorPhoto.hingeAt}% 0px ${doorPhoto.doorLeft}%)`, // jsdom writes 0 as 0px
+    `inset(0px ${doorRightJamb}% 0px ${doorPhoto.doorLeft}%)`, // jsdom writes 0 as 0px
   );
   expect(leaf.style.transformOrigin).toBe(`${doorPhoto.hingeAt}% 50%`);
   // The jambs are the two sides of the photo, without the middle.
@@ -741,6 +768,31 @@ test("the light is full as soon as the door is shown, the door gets darker as it
   expect(fade.target).toContain(doorEl());
   // The wake-up (first lid step) starts at the same moment.
   expect(upperLidSteps()[0].at).toBe(fade.at);
+});
+
+test("after the swing the screen stays white for door.whiteHold seconds, then the fade and the wake-up start", () => {
+  keepEyesRunning();
+  render(<StoryShell />);
+  openTheDoor();
+
+  const [, swing] = doorTurns();
+  const swingEnd = (swing.at as number) + (swing.vars.duration as number);
+  expect(door.whiteHold).toBe(1.2);
+  expect(wakeStart).toBeCloseTo(swingEnd + door.whiteHold);
+  // Nothing touches the light between the end of the swing and the fade: it
+  // stays at full brightness (the door is fully open).
+  const lightTweens = wakeSteps.filter(
+    (step) =>
+      step.target === lightEl() ||
+      (Array.isArray(step.target) && step.target.includes(lightEl())),
+  );
+  const between = lightTweens.filter((step) => step.at > swingEnd && step.at < wakeStart);
+  expect(between).toHaveLength(0);
+  // The fade and the first lid step start together, after the hold.
+  expect(upperLidSteps()[0].at).toBeCloseTo(wakeStart);
+  // Total: swing end (2.7) + hold (1.2) + the 5 second wake-up = 8.9 seconds.
+  const total = wakeStart + eyes.full.at + eyes.full.duration;
+  expect(total).toBeCloseTo(8.9);
 });
 
 test("the subtitle starts with the creak, so it can be read over the door", () => {

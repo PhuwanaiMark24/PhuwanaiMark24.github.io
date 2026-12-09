@@ -33,6 +33,7 @@ export const door = {
   ajarShade: 0.2, // black layer on the door while ajar
   pauseDuration: 0.15,
   swingDuration: 0.9, // fast: swings wide
+  whiteHold: 1.2, // the screen stays white (door fully open) before the fade
   swingDegrees: 110,
   swingShade: 0.6,
   fadeDuration: 0.5, // light and door fade out as the wake-up starts
@@ -40,12 +41,16 @@ export const door = {
 // When the light turns on: the door has just finished appearing.
 export const lightAt = door.appearAt + door.appearDuration;
 export const swingAt = door.ajarAt + door.ajarDuration + door.pauseDuration;
-export const wakeStart = swingAt + door.swingDuration;
-// The photo (public/story/door-closeup.webp), as % of its width. The left
+// The wake-up (and the fade of door and light) starts after the swing and the
+// white hold.
+export const wakeStart = swingAt + door.swingDuration + door.whiteHold;
+// The photo (public/story/door-tall.webp), as % of its width. The left
 // jamb is 0 to `doorLeft`, the door is `doorLeft` to `hingeAt`, the right jamb is
 // `hingeAt` to 100. The hinge turns around `hingeAt`. The photo has its hinge on
 // the right; for hinge "left" the whole picture is flipped (scaleX(-1)).
-export const doorPhoto = { doorLeft: 7.4, hingeAt: 93.5 };
+export const doorPhoto = { doorLeft: 7.7, hingeAt: 92.8 };
+// The right jamb as % of the width (rounded, so no 7.200000000000003).
+export const doorRightJamb = Number((100 - doorPhoto.hingeAt).toFixed(2));
 // The free edge swings away from the viewer: rotationY is negative.
 export const doorAway = -1;
 

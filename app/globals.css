@@ -130,8 +130,8 @@
 
   /* Scene 0 door: how strongly the door looks 3D when it swings. */
   --perspective-door: 3600px;
-  /* The door photo is 1269x768. */
-  --aspect-door: 1269 / 768;
+  /* The door photo (door-tall.webp) is 938x1024: taller than the screen. */
+  --aspect-door: 938 / 1024;
 
   /* Eyelids (Figma S0B): each lid ends in a wide ellipse. */
   --radius-ellipse: 50%;
