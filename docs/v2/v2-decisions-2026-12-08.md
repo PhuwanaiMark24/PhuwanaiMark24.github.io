@@ -66,6 +66,10 @@
 
 **อัปเดต 9 ธ.ค. (หลัง /code-review):** (1) ซับไตเติล "[ a door creaks open ]" ซ่อนใน reduced-motion (เปลี่ยนจากการตัดสินใจเดิมที่ให้แสดง เพราะไม่มีประตูให้ได้ยิน) (2) แท็บบทแสดงเมื่อ `reducedMotion || awake || released` (3) หน้า story เริ่มที่บนสุดเสมอ: `history.scrollRestoration = "manual"` + `scrollTo(0,0)` ตอน mount และคืนค่าเดิมตอนออกจากหน้า (ไม่กระทบ /skip /privacy) (4) `html { scrollbar-gutter: stable }` ใน globals.css กันความกว้างเปลี่ยนตอนปลดล็อก จึงไม่ต้องเรียก `ScrollTrigger.refresh()` (5) ลิงก์ skip ใน StoryShell เป็น `next/link` (noscript ยังเป็น `<a>`)
 
+**อัปเดต 9 ธ.ค. (ticket 08, ฉาก 1):** ฉากโต๊ะสูง 250vh (`--spacing-desk-scroll`) มีเวทีที่ค้างบนจอด้วย CSS `sticky` (ไม่ใช้ pin ของ ScrollTrigger) กล้องเดินเข้าโต๊ะเป็น scrub ผูกกับการเลื่อน ขยายภาพ 1→1.2 รอบโน้ตบุ๊ก (`deskCamera`) การ์ดบทตกเข้าครั้งเดียวแล้วติดเทป ตามด้วยลายมือและลูกศร · `<h1>` (ชื่อเจ้าของเว็บ) ย้ายจาก sr-only ไปอยู่บนการ์ดบท · การ์ดเอียง +2° ตาม Figma (ticket เดิมเขียน −2°) · token ใหม่: `--text-card-title`, `--text-hand-lg`, `--tracking-label`, `--tilt-right-xl`, `--spacing-chapter-card-w`, `--spacing-tape-w/h`, `@utility vignette` · ซูมเข้าโน้ตบุ๊กและโพลารอยด์เป็นของ ticket 09 (ต้องภาพ 3840 px) · reduced-motion: โต๊ะนิ่งสูงหนึ่งจอ เห็นการ์ดกับลายมือทันที
+
+**อัปเดต 9 ธ.ค. (ticket 08, ซูมเพิ่ม):** ใช้ `room-desk-3840.webp` (152 KB) แทน `room-desk.webp` · `deskCamera.scale` = 1.8 (ค่าเดียวใน `motion.ts`) · ราง `--spacing-desk-scroll` = 300vh · ลายมือกับลูกศรอยู่ในชั้นกล้องและจางหายภายใน 30% แรกของการเลื่อน (`deskCamera.hintFadeEnd`) เพราะที่ซูม 1.8 ลายมือจะหลุดจอ · `room-desk.webp` เดิมไม่มีที่ใช้แล้ว รอ Owner ตัดสินเรื่องลบ
+
 **หลักการคุม scope:** ฉากละ 1 เด่น · เครื่องปรุงเลือกทำตามเวลา · ลำดับ: ฉาก 0, 1, 5, 6 ก่อน → 2, 3, 4 → โลกขาวดำ → เครื่องปรุงที่เหลือ
 **งบประสิทธิภาพ:** ภาพห้อง WebP ≤ ~300 KB (2560 px) · loop พื้นหลัง (ถ้ามี) สั้น 2–4 วินาที มีภาพนิ่งสำรอง · มือถือลด motion เสริม · ทดสอบ reduced-motion ทุกฉาก
 

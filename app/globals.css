@@ -124,6 +124,12 @@
   --text-hand--font-weight: 400;
 
   /* Loader quote (Figma S0A: Instrument Serif Italic 56px, line 66px). */
+  --text-card-title: 40px; /* chapter card title (Figma S1A) */
+  --text-card-title--line-height: 1.1;
+  --text-card-title--font-weight: 400;
+  --text-hand-lg: 34px; /* "come closer" (Caveat Bold) */
+  --text-hand-lg--line-height: 1.2;
+  --text-hand-lg--font-weight: 700;
   --text-quote: 56px;
   --text-quote--line-height: 1.18;
   --text-quote--font-weight: 400;
@@ -132,6 +138,15 @@
   --perspective-door: 3600px;
   /* The door photo (door-tall.webp) is 938x1024: taller than the screen. */
   --aspect-door: 938 / 1024;
+
+  /* Scene 1 (Figma S1A): the scene is 300vh tall so the camera has room to
+     walk; the chapter card is 300px wide; the tape on it is 84x26. */
+  --spacing-desk-scroll: 300vh;
+  --spacing-chapter-card-w: 300px;
+  --spacing-tape-w: 84px;
+  --spacing-tape-h: 26px;
+  --tracking-label: 1.5px; /* "CHAPTER 01" */
+  --tilt-right-xl: 6deg; /* the "come closer" hint */
 
   /* Eyelids (Figma S0B): each lid ends in a wide ellipse. */
   --radius-ellipse: 50%;
@@ -193,6 +208,19 @@
 }
 @utility tilt-right-lg {
   rotate: var(--tilt-right-lg);
+}
+@utility tilt-right-xl {
+  rotate: var(--tilt-right-xl);
+}
+
+/* Gradient exception E4 (DESIGN-v2): a soft dark edge on room images. Clear
+   until 55% of the way out, then up to 50% black at the corners. */
+@utility vignette {
+  background-image: radial-gradient(
+    ellipse at center,
+    rgb(0 0 0 / 0) 55%,
+    rgb(0 0 0 / 0.5) 100%
+  );
 }
 
 /* Dark only: native controls and scrollbars use dark styling too. */

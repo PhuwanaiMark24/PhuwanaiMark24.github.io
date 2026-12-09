@@ -5,8 +5,10 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import ChapterNav from "@/components/story/ChapterNav";
 import { chapters } from "@/components/story/chapters";
 import { gsap, ScrollTrigger, setupGsap } from "@/components/story/gsap-setup";
+import SceneOne from "@/components/story/SceneOne";
 import SceneZero from "@/components/story/SceneZero";
 import StillCard from "@/components/story/StillCard";
+import { site } from "@/content/site";
 import { comingSoon, stillCards } from "@/content/story";
 
 const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
@@ -165,7 +167,11 @@ export default function StoryShell() {
             key={chapter.id}
             id={chapter.id}
             aria-label={chapter.name}
-            className="flex min-h-screen items-center justify-center"
+            className={
+              chapter.id === "scene-1"
+                ? undefined // a tall scene: it has its own height
+                : "flex min-h-screen items-center justify-center"
+            }
           >
             {chapter.id === "scene-0" ? (
               <SceneZero
@@ -175,6 +181,8 @@ export default function StoryShell() {
                 onRelease={() => setReleased(true)}
                 onWakeEnd={() => setAwake(true)}
               />
+            ) : chapter.id === "scene-1" ? (
+              <SceneOne reducedMotion={reducedMotion} ownerName={site.name} />
             ) : card ? (
               <StillCard
                 title={card.title}

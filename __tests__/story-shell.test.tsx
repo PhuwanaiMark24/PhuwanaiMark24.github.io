@@ -2,9 +2,10 @@
 // sees and what the shell asks GSAP to do. No real scrolling or animation.
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { forwardRef, type Ref, type SyntheticEvent } from "react";
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import StoryShell from "@/components/story/StoryShell";
+import { site } from "@/content/site";
 import {
   blurSteps,
   buttonPulse,
@@ -12,6 +13,9 @@ import {
   door,
   doorAway,
   doorPhoto,
+  deskCamera,
+  deskEntrance,
+  deskLayout,
   doorRightJamb,
   lightAt,
   swingAt,
@@ -24,6 +28,9 @@ import { chapters } from "@/components/story/chapters";
 import {
   comingSoon,
   loaderImageAlt,
+  chapterLabel,
+  comeCloserHint,
+  deskImageAlt,
   doorCaption,
   doorImageAlt,
   loaderQuote,
@@ -921,4 +928,174 @@ test("leaving in the middle of the eyes opening reverts everything and leaves no
   expect(eyelids()).toHaveLength(0);
   expect(document.documentElement.style.overflow).toBe("");
   expect(vi.getTimerCount()).toBe(0);
+});
+
+// ---- Scene 1: the desk ----
+
+const sceneOne = () => document.getElementById("scene-1")!;
+const deskTrack = () => sceneOne().querySelector("[data-desk-track]") as HTMLElement;
+const deskStage = () => sceneOne().querySelector("[data-desk-stage]") as HTMLElement;
+// Every tween that has a scrollTrigger setting (the camera and the entrance).
+const scrolled = (method: "to" | "from") =>
+  gsapMock[method].mock.calls.filter((call) => call[1]?.scrollTrigger);
+
+// Width of a WebP file, from its header (no image library needed).
+function webpWidth(path: string) {
+  const file = readFileSync(path);
+  const kind = file.toString("ascii", 12, 16);
+  if (kind === "VP8 ") return file.readUInt16LE(26) & 0x3fff;
+  if (kind === "VP8X") return 1 + file.readUIntLE(24, 3);
+  throw new Error(`unexpected WebP type ${kind}`);
+}
+
+test("scene 1 shows the desk, the chapter card with the Owner's name as the one h1, and the hint", () => {
+  render(<StoryShell />);
+  const scene = within(sceneOne());
+
+  const h1 = scene.getAllByRole("heading", { level: 1 });
+  expect(h1).toHaveLength(1);
+  expect(h1[0].textContent).toBe(site.name);
+  expect(document.querySelectorAll("h1")).toHaveLength(1); // one on the whole page
+  expect(scene.getByText(`${chapterLabel} 01`)).toBeTruthy();
+  expect(scene.getByRole("heading", { level: 2 }).textContent).toBe("What I've built");
+  expect(scene.getByText(comeCloserHint)).toBeTruthy();
+  // The photo has alt text, without any name, and the quote is not shown.
+  const photo = scene.getByRole("img", { name: deskImageAlt });
+  expect(photo.getAttribute("alt")).not.toContain(site.name);
+});
+
+test("the card is tilted +2 degrees like Figma, taped, and made of paper tokens", () => {
+  render(<StoryShell />);
+
+  const card = sceneOne().querySelector("h2")!.parentElement as HTMLElement;
+  expect(card.className).toContain("tilt-right");
+  expect(card.className).not.toContain("tilt-left");
+  const css = readFileSync("app/globals.css", "utf8");
+  expect(css).toMatch(/--tilt-right:\s*2deg/);
+  expect(card.className).toContain("bg-paper");
+  expect(card.querySelector("[class*='bg-tape']")).toBeTruthy();
+});
+
+test("the camera is scrubbed by the scroll and grows the picture around the laptop", () => {
+  render(<StoryShell />);
+
+  const camera = scrolled("to").find((call) => call[1].scale !== undefined)!;
+  expect(camera[0]).toBe(sceneOne().querySelector("[data-desk-camera]"));
+  expect(camera[1].scale).toBe(deskCamera.scale);
+  expect(camera[1].transformOrigin).toBe(`${deskCamera.originX}% ${deskCamera.originY}%`);
+  const trigger = camera[1].scrollTrigger;
+  expect(trigger.trigger === deskTrack()).toBe(true); // (not toEqual: it would walk the whole page)
+  expect(trigger.start).toBe("top top");
+  expect(trigger.end).toBe("bottom bottom");
+  expect(trigger.scrub).toBe(deskCamera.scrub);
+});
+
+test("the entrance plays once: the card falls, then the tape, then the hint and the arrow", () => {
+  render(<StoryShell />);
+
+  const entrance = scrolled("from");
+  expect(entrance).toHaveLength(4);
+  for (const call of entrance) {
+    expect(call[1].scrollTrigger).toMatchObject({ once: true, start: deskEntrance.start });
+  }
+  const [card, tape, hint, arrow] = entrance;
+  expect(card[1].y).toBe(-deskEntrance.fall);
+  expect(tape[1].delay).toBe(deskEntrance.cardDuration); // after the card landed
+  expect(hint[1].delay).toBeGreaterThan(tape[1].delay + tape[1].duration);
+  expect(arrow[1].delay).toBeGreaterThan(hint[1].delay);
+});
+
+test("the camera never shows an edge of the picture, and the picture is sharp enough", () => {
+  // Growing a picture around a point inside it keeps it covering the screen.
+  expect(deskCamera.scale).toBeGreaterThanOrEqual(1);
+  for (const origin of [deskCamera.originX, deskCamera.originY]) {
+    expect(origin).toBeGreaterThanOrEqual(0);
+    expect(origin).toBeLessThanOrEqual(100);
+  }
+  for (const size of [1000, 1920, 2560]) {
+    const left = -(deskCamera.scale - 1) * (deskCamera.originX / 100) * size;
+    const right = size + (deskCamera.scale - 1) * (1 - deskCamera.originX / 100) * size;
+    expect(left).toBeLessThanOrEqual(0);
+    expect(right).toBeGreaterThanOrEqual(size);
+  }
+  // At full zoom a 1920 px screen needs 1920 x scale pixels of picture (the
+  // 3840 px photo is sharp up to scale 2 on a 1920 px screen).
+  const width = webpWidth("public/story/rooms/room-desk-3840.webp");
+  expect(width).toBeGreaterThanOrEqual(1920 * deskCamera.scale);
+});
+
+test("the zoom is 1.8, with the hint and the arrow fading out before the zoom pushes them off the screen", () => {
+  render(<StoryShell />);
+
+  expect(deskCamera.scale).toBe(1.8);
+  // The hint and arrow are in the camera layer (they pan and zoom with the
+  // photo, so the arrow keeps pointing at the laptop) inside a fading wrapper.
+  const hints = sceneOne().querySelector("[data-desk-hints]") as HTMLElement;
+  expect(hints.closest("[data-desk-camera]")).toBeTruthy();
+  const fade = scrolled("to").find((call) => call[0] === hints)!;
+  expect(fade[1].opacity).toBe(0);
+  expect(fade[1].scrollTrigger.scrub).toBe(deskCamera.scrub);
+  // Not faded at the start of the scroll, gone at hintFadeEnd, still gone after.
+  const ease = fade[1].ease as (progress: number) => number;
+  expect(ease(0)).toBe(0);
+  expect(ease(deskCamera.hintFadeEnd)).toBe(1);
+  expect(ease(1)).toBe(1);
+
+  // Where things are on the screen (% of the screen) when the fade is done.
+  const zoomed = (x: number, origin: number, progress: number) =>
+    origin + (1 + (deskCamera.scale - 1) * progress) * (x - origin);
+  const at = deskCamera.hintFadeEnd;
+  // The hint's left edge is still on the screen...
+  expect(zoomed(deskLayout.hint.left, deskCamera.originX, at)).toBeGreaterThanOrEqual(0);
+  // ...and the arrow is wholly on the screen (left, right and bottom ends).
+  const arrowRight = deskLayout.arrow.left + deskLayout.arrow.width;
+  const arrowHeight = (deskLayout.arrow.width * 1280 * (98 / 238)) / 720;
+  expect(zoomed(deskLayout.arrow.left, deskCamera.originX, at)).toBeGreaterThanOrEqual(0);
+  expect(zoomed(arrowRight, deskCamera.originX, at)).toBeLessThanOrEqual(100);
+  expect(zoomed(deskLayout.arrow.top + arrowHeight, deskCamera.originY, at)).toBeLessThanOrEqual(100);
+  // At full zoom the hint would be off the screen: that is why it fades.
+  expect(zoomed(deskLayout.hint.left, deskCamera.originX, 1)).toBeLessThan(0);
+});
+
+test("the desk photo is within the size budget and is loaded eagerly, without priority", () => {
+  expect(statSync("public/story/rooms/room-desk-3840.webp").size).toBeLessThanOrEqual(300 * 1024);
+  const source = readFileSync("components/story/SceneOne.tsx", "utf8");
+  expect(source).toContain('loading="eager"');
+  expect(source).not.toContain("priority");
+});
+
+test("the scene is 300vh tall with a sticky stage, and no parent clips it (sticky would stop working)", () => {
+  render(<StoryShell />);
+
+  expect(deskTrack().className).toContain("h-desk-scroll");
+  expect(readFileSync("app/globals.css", "utf8")).toMatch(/--spacing-desk-scroll:\s*300vh/);
+  for (const name of ["sticky", "top-0", "h-screen"]) {
+    expect(deskStage().className).toContain(name);
+  }
+  // From the track up to <body>: no overflow class and no overflow style.
+  for (let el = deskTrack().parentElement; el && el !== document.documentElement; el = el.parentElement) {
+    expect(el.className, el.tagName).not.toMatch(/overflow-(hidden|auto|scroll|clip)/);
+    expect(el.style.overflow, el.tagName).toBe("");
+  }
+});
+
+test("with reduced motion scene 1 is still: one screen tall, card and hint visible, nothing animated", () => {
+  setReducedMotion(true);
+  render(<StoryShell />);
+
+  expect(deskTrack().className).toContain("h-screen");
+  expect(deskTrack().className).not.toContain("h-desk-scroll");
+  expect(within(sceneOne()).getByText(comeCloserHint)).toBeTruthy();
+  expect(within(sceneOne()).getByRole("heading", { level: 1 })).toBeTruthy();
+  expect(scrolled("to")).toHaveLength(0);
+  expect(scrolled("from")).toHaveLength(0);
+});
+
+test("leaving the page reverts what scene 1 made", () => {
+  const { unmount } = render(<StoryShell />);
+  gsapMock.revert.mockClear();
+
+  unmount();
+
+  expect(gsapMock.revert).toHaveBeenCalled();
 });

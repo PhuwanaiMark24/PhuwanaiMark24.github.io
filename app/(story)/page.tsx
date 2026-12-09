@@ -6,9 +6,8 @@ import { site } from "@/content/site";
 export default function Home() {
   return (
     <main>
-      {/* Plain text for search engines, screen readers and people without
-          scripts. Hidden by sr-only, because Scene 0 shows the quote. */}
-      <h1 className="sr-only">{site.name}</h1>
+      {/* Plain text for search engines and screen readers. The page's one <h1>
+          (the Owner's name) is on the chapter card in Scene 1. */}
       <p className="sr-only">
         {site.role}. {site.tagline}
       </p>

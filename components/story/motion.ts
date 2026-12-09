@@ -86,3 +86,38 @@ export const blurSteps = { wide: 12, narrow: 6 };
 // `captionType` seconds.
 export const captionDelay = door.ajarAt; // with the creak
 export const captionType = 1.0;
+
+// Scene 1: the camera walks to the desk while the Visitor scrolls (scrub).
+// The picture grows from 1 to `scale` around the laptop (`originX`/`originY`
+// are % of the picture). Scaling around a point inside the picture never shows
+// an edge, as long as `scale` is 1 or more. The photo is 3840 px wide: sharp
+// on a 1920 px screen up to scale 2 (3840 / 1920). `scrub` is how many seconds the
+// picture takes to catch up with the scroll (a soft follow).
+export const deskCamera = {
+  scale: 1.8, // the one number to change to zoom more or less
+  originX: 52.5,
+  originY: 62,
+  scrub: 0.6,
+  // The hint and the arrow fade out over the first part of the scroll (0.3 =
+  // 30%), before the zoom pushes the hint off the screen.
+  hintFadeEnd: 0.3,
+};
+
+// Scene 1: the entrance plays once, when the scene's top reaches this line.
+// The card falls in, then the tape is added, then the hint and the arrow fade
+// in. Times in seconds; `fall` is how far above its place the card starts (px).
+export const deskEntrance = {
+  start: "top 60%",
+  fall: 120,
+  cardDuration: duration.slow,
+  tapeDuration: duration.fast,
+  hintDelay: duration.slow + duration.fast + 0.2,
+  arrowDelay: duration.slow + duration.fast + 0.6,
+};
+
+// Scene 1: where the hint and the arrow sit, as % of the picture (Figma S1A,
+// 1280x720). They move with the camera, so they keep pointing at the laptop.
+export const deskLayout = {
+  hint: { left: 11.4, top: 59.7 },
+  arrow: { left: 23.1, top: 62.8, width: 18.6 },
+};

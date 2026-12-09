@@ -17,6 +17,13 @@ export const skipNavLinks = [
 export const loaderQuote =
   "\"Great code won't save you if you can't work with AI.\"";
 export const openDoorLabel = "Open the door";
+// Scene 1: the small label above the chapter name ("CHAPTER 01"; the number
+// comes from components/story/chapters.ts), the hand-lettered hint and the alt
+// text of the desk photo (no names).
+export const chapterLabel = "CHAPTER";
+export const comeCloserHint = "come closer";
+export const deskImageAlt =
+  "A sunlit desk in front of a big window, with an open laptop, a pink alarm clock, a cactus, headphones and a desk lamp.";
 // Subtitle for the door sound (Figma S0B). Round 1 has no sound file yet.
 // Alt text for the door photo.
 export const doorImageAlt =
