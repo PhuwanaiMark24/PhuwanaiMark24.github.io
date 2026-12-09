@@ -12,6 +12,31 @@ export const skipNavLinks = [
   { label: "Contact", href: "/skip#contact" },
 ];
 
+// Scenes 2–4 are built in round 2. Until then each shows a still card with the
+// chapter name, its epigraph (content draft §1) and this note. The belief
+// texts, the game line and the book are the Owner's: do not add them here
+// until they are supplied.
+export const comingSoon = "coming soon";
+
+export const stillCards = [
+  {
+    id: "scene-2",
+    title: "I believe",
+    quote: "Anyone can build a website now. Thinking it through is different.",
+  },
+  {
+    id: "scene-3",
+    title: "What I'm into",
+    quote: "The only hope in code: never stop thinking new.",
+  },
+  {
+    id: "scene-4",
+    title: "How I work",
+    quote:
+      "Good ideas are everywhere. Few survive unless you dare to be different.",
+  },
+];
+
 // Scene 1: the three project Polaroids (content draft §2).
 export const storyProjects = [
   {

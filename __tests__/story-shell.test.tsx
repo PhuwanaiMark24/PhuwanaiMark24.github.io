@@ -4,6 +4,7 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import StoryShell from "@/components/story/StoryShell";
 import { chapters } from "@/components/story/chapters";
+import { comingSoon, stillCards } from "@/content/story";
 
 // vi.hoisted makes these fakes available inside vi.mock, which runs first.
 const gsapMock = vi.hoisted(() => ({
@@ -60,6 +61,34 @@ test("the story has one scene per chapter, in order, named by chapter", () => {
   expect(scenes.map((scene) => scene.id)).toEqual(
     chapters.map((chapter) => chapter.id),
   );
+});
+
+test("chapters 02, 03 and 04 each show a still card: name, quote and coming soon", () => {
+  render(<StoryShell />);
+
+  expect(stillCards.map((card) => card.id)).toEqual([
+    "scene-2",
+    "scene-3",
+    "scene-4",
+  ]);
+  for (const card of stillCards) {
+    const scene = document.getElementById(card.id) as HTMLElement;
+    // The card name is the chapter name, so the tab and the card agree.
+    const chapter = chapters.find((item) => item.id === card.id);
+    expect(card.title).toBe(chapter?.name);
+    expect(
+      within(scene).getByRole("heading", { level: 2 }).textContent,
+    ).toBe(card.title);
+    expect(within(scene).getByText(card.quote)).toBeTruthy();
+    expect(within(scene).getByText(comingSoon)).toBeTruthy();
+  }
+});
+
+test("the still cards hold no placeholder and no text from the Owner's TODO list", () => {
+  render(<StoryShell />);
+
+  const text = document.body.textContent ?? "";
+  expect(text).not.toContain("[[TODO");
 });
 
 test("a skip the tour link leads to /skip", () => {

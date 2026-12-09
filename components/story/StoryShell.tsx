@@ -4,6 +4,8 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import ChapterNav from "@/components/story/ChapterNav";
 import { chapters } from "@/components/story/chapters";
 import { gsap, ScrollTrigger, setupGsap } from "@/components/story/gsap-setup";
+import StillCard from "@/components/story/StillCard";
+import { comingSoon, stillCards } from "@/content/story";
 
 const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
 
@@ -111,18 +113,30 @@ export default function StoryShell() {
       >
         skip the tour →
       </a>
-      {chapters.map((chapter) => (
-        <section
-          key={chapter.id}
-          id={chapter.id}
-          aria-label={chapter.name}
-          className="flex min-h-screen items-center justify-center"
-        >
-          <h2 className="text-h1">
-            {chapter.number} {chapter.name}
-          </h2>
-        </section>
-      ))}
+      {chapters.map((chapter) => {
+        // Chapters 02–04 show a still card until round 2 builds them.
+        const card = stillCards.find((item) => item.id === chapter.id);
+        return (
+          <section
+            key={chapter.id}
+            id={chapter.id}
+            aria-label={chapter.name}
+            className="flex min-h-screen items-center justify-center"
+          >
+            {card ? (
+              <StillCard
+                title={card.title}
+                quote={card.quote}
+                note={comingSoon}
+              />
+            ) : (
+              <h2 className="text-h1">
+                {chapter.number} {chapter.name}
+              </h2>
+            )}
+          </section>
+        );
+      })}
     </div>
   );
 }
