@@ -134,6 +134,17 @@
   --font-typewriter: var(--font-special-elite);
 }
 
+/* Duration utilities: Tailwind has no theme namespace for durations. */
+@utility duration-fast {
+  transition-duration: var(--duration-fast);
+}
+@utility duration-base {
+  transition-duration: var(--duration-base);
+}
+@utility duration-slow {
+  transition-duration: var(--duration-slow);
+}
+
 /* Tilt utilities: one class per step of the tilt scale. */
 @utility tilt-left-lg {
   rotate: var(--tilt-left-lg);
