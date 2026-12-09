@@ -6,11 +6,13 @@ import { Circle } from "lucide-react";
 import { gsap } from "@/components/story/gsap-setup";
 import {
   blurMinWidth,
+  blurSteps,
   captionDelay,
   captionType,
   duration,
-  eyesBlur,
-  eyesOpen,
+  eyes,
+  eyesBlurPx,
+  lidTravelFull,
   loaderTimeoutMs,
   stitchCreep,
   stitchCreepTo,
@@ -131,45 +133,65 @@ export default function SceneZero({
     return () => ctx.revert();
   }, [loaded]);
 
-  // The door opened: fade the loader, open the eyelids while the room goes from
-  // blurred to sharp, and type the subtitle. Everything is in one gsap.context,
-  // so leaving the page at any moment reverts it all (including the blur).
+  // The door opened: fade the loader, then the character wakes up (see `eyes`
+  // in motion.ts): the lids rise half way, sink, blink and open fully while the
+  // room goes from very blurry to sharp. The subtitle types in meanwhile.
+  // Everything is in one gsap.context, so leaving the page at any moment
+  // reverts it all, including the blur filter and will-change.
   useEffect(() => {
     if (!opened || reducedMotion) return;
-    const blurOn = window.matchMedia(blurMinWidth).matches;
-    const start = duration.fast; // the eyes open after the loader has faded
+    const narrow = !window.matchMedia(blurMinWidth).matches;
+    const blurPx = narrow ? eyesBlurPx.narrow : eyesBlurPx.wide;
+    const blurJumps = narrow ? blurSteps.narrow : blurSteps.wide;
     const ctx = gsap.context(() => {
       gsap.to(loaderRef.current, {
         opacity: 0,
         duration: duration.fast,
         onComplete: () => setLoaderGone(true),
       });
-      gsap.to(upperLidRef.current, {
-        yPercent: -100,
-        duration: eyesOpen,
-        delay: start,
-        ease: "power2.inOut",
+
+      // Blurry from the start. will-change is set only while this plays.
+      gsap.set(imgRef.current, {
+        filter: `blur(${blurPx}px)`,
+        willChange: "filter",
       });
-      gsap.to(lowerLidRef.current, {
-        yPercent: 100,
-        duration: eyesOpen,
-        delay: start,
-        ease: "power2.inOut",
-        onComplete: () => setEyesDone(true),
-      });
-      if (blurOn) {
-        gsap.fromTo(
-          imgRef.current,
-          { filter: eyesBlur },
-          {
-            filter: "blur(0px)",
-            duration: eyesOpen,
-            delay: start,
-            ease: "power2.inOut",
-            clearProps: "filter", // leave no inline filter behind
-          },
+
+      // One timeline for the whole wake-up. Its end removes the eyelids.
+      const wake = gsap.timeline({ onComplete: () => setEyesDone(true) });
+      // Moves both lids to `openness`: the upper one up, the lower one down.
+      const moveLids = (
+        step: { at: number; duration: number; openness: number },
+        ease: string,
+      ) => {
+        const travel = step.openness * lidTravelFull;
+        wake.to(
+          upperLidRef.current,
+          { yPercent: 0 - travel, duration: step.duration, ease },
+          step.at,
         );
-      }
+        wake.to(
+          lowerLidRef.current,
+          { yPercent: travel, duration: step.duration, ease },
+          step.at,
+        );
+      };
+      moveLids(eyes.wake, "power2.out");
+      moveLids(eyes.droop, "power1.inOut");
+      moveLids(eyes.blink, "power2.in");
+      moveLids(eyes.reopen, "power2.out");
+      moveLids(eyes.full, "power2.inOut");
+      // Blur to sharp while the eyes open fully, in jumps (cheaper to draw).
+      wake.to(
+        imgRef.current,
+        {
+          filter: "blur(0px)",
+          duration: eyes.full.duration,
+          ease: `steps(${blurJumps})`,
+          clearProps: "filter,willChange", // leave nothing inline behind
+        },
+        eyes.full.at,
+      );
+
       gsap.to(captionBoxRef.current, {
         opacity: 1,
         duration: duration.fast,
@@ -274,17 +296,17 @@ export default function SceneZero({
         <>
           <div
             ref={upperLidRef}
-            data-eyelid
+            data-eyelid="upper"
             className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-void"
           >
-            <div className="absolute left-0 top-full h-lid-curve w-full -translate-y-1/2 scale-x-120 rounded-ellipse bg-void" />
+            <div className="absolute left-0 top-full h-1/2 w-full -translate-y-1/2 scale-x-120 rounded-ellipse bg-void" />
           </div>
           <div
             ref={lowerLidRef}
-            data-eyelid
+            data-eyelid="lower"
             className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-void"
           >
-            <div className="absolute bottom-full left-0 h-lid-curve w-full translate-y-1/2 scale-x-120 rounded-ellipse bg-void" />
+            <div className="absolute bottom-full left-0 h-1/2 w-full translate-y-1/2 scale-x-120 rounded-ellipse bg-void" />
           </div>
         </>
       )}

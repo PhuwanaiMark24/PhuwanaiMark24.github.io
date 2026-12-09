@@ -4,6 +4,12 @@ import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { forwardRef, type Ref, type SyntheticEvent } from "react";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import StoryShell from "@/components/story/StoryShell";
+import {
+  blurSteps,
+  eyes,
+  eyesBlurPx,
+  lidTravelFull,
+} from "@/components/story/motion";
 import { chapters } from "@/components/story/chapters";
 import {
   comingSoon,
@@ -21,7 +27,7 @@ const gsapMock = vi.hoisted(() => ({
   registerPlugin: vi.fn(),
   to: vi.fn(),
   from: vi.fn(),
-  fromTo: vi.fn(),
+  set: vi.fn(),
   timeline: vi.fn(),
 }));
 
@@ -35,7 +41,7 @@ vi.mock("gsap", () => ({
     },
     to: gsapMock.to,
     from: gsapMock.from,
-    fromTo: gsapMock.fromTo,
+    set: gsapMock.set,
     timeline: gsapMock.timeline,
   },
 }));
@@ -89,6 +95,23 @@ function openTheDoor() {
   fireEvent.click(screen.getByRole("button", { name: openDoorLabel }));
 }
 
+// The wake-up timeline is faked: it records every tween that is added to it
+// (target, values and start time). `finishWakeUp(true)` makes it end at once,
+// `false` keeps it running.
+const wakeSteps: { target: unknown; vars: Record<string, unknown>; at: number }[] = [];
+function finishWakeUp(finishes: boolean) {
+  gsapMock.timeline.mockImplementation((config?: { onComplete?: () => void }) => {
+    const wake = {
+      to: (target: unknown, vars: Record<string, unknown>, at: number) => {
+        wakeSteps.push({ target, vars, at });
+        return wake;
+      },
+    };
+    if (finishes) config?.onComplete?.();
+    return wake;
+  });
+}
+
 // jsdom has no matchMedia, so each test sets what the Visitor "prefers".
 // `wide` says whether the screen is at least as wide as the md breakpoint.
 function setReducedMotion(matches: boolean, wide = true) {
@@ -112,8 +135,9 @@ beforeEach(() => {
   gsapMock.create.mockClear();
   gsapMock.to.mockClear();
   gsapMock.from.mockClear();
-  gsapMock.fromTo.mockClear();
-  gsapMock.timeline.mockClear();
+  gsapMock.set.mockClear();
+  wakeSteps.length = 0;
+  finishWakeUp(true);
   setReducedMotion(false);
 });
 
@@ -417,6 +441,7 @@ test("with reduced motion: the room and quote 1 on a card, no button, no lock, t
 // The stitch line still finishes (so the button appears), but the eyes tweens
 // never end, so the eyelids stay on the page.
 function keepEyesRunning() {
+  finishWakeUp(false);
   gsapMock.to.mockImplementation(
     (_target: unknown, vars?: { clipPath?: string; onComplete?: () => void }) => {
       if (vars?.clipPath) vars.onComplete?.();
@@ -427,9 +452,16 @@ function keepEyesRunning() {
 const eyelids = () => document.querySelectorAll("[data-eyelid]");
 // Every value that GSAP was asked to animate, from all to() calls.
 const toVars = () => gsapMock.to.mock.calls.map((call) => call[1]);
+// The wake-up tweens that moved one lid, in time order.
+const lidSteps = (which: "upper" | "lower") =>
+  wakeSteps.filter(
+    (step) => (step.target as HTMLElement)?.dataset?.eyelid === which,
+  );
+const upperLidSteps = () => lidSteps("upper");
+const lowerLidSteps = () => lidSteps("lower");
+const travel = (openness: number) => openness * lidTravelFull;
 
-test("pressing the button fades the loader, opens both eyelids and types the subtitle", () => {
-  // Keep the eyes tweens "running" so the eyelids are still there to look at.
+test("pressing the button fades the loader, then runs the wake-up and types the subtitle", () => {
   keepEyesRunning();
   render(<StoryShell />);
   openTheDoor();
@@ -437,13 +469,70 @@ test("pressing the button fades the loader, opens both eyelids and types the sub
   expect(eyelids()).toHaveLength(2);
   const vars = toVars();
   expect(vars.some((v) => v.opacity === 0)).toBe(true); // loader fade
-  expect(vars.some((v) => v.yPercent === -100)).toBe(true); // upper lid
-  expect(vars.some((v) => v.yPercent === 100)).toBe(true); // lower lid
   expect(vars.some((v) => v.letters === doorCaption.length)).toBe(true); // typing
-  // The room goes from blurred to sharp, and the filter is cleared at the end.
-  expect(gsapMock.fromTo).toHaveBeenCalledTimes(1);
-  expect(gsapMock.fromTo.mock.calls[0][1]).toEqual({ filter: "blur(5px)" });
-  expect(gsapMock.fromTo.mock.calls[0][2].clearProps).toBe("filter");
+  // The room is blurry from the start, and will-change is set only now.
+  expect(gsapMock.set).toHaveBeenCalledWith(expect.anything(), {
+    filter: `blur(${eyesBlurPx.wide}px)`,
+    willChange: "filter",
+  });
+});
+
+test("the wake-up goes: half open, sink, blink, open again, wide open (numbers from motion.ts)", () => {
+  keepEyesRunning();
+  render(<StoryShell />);
+  openTheDoor();
+
+  const order = [eyes.wake, eyes.droop, eyes.blink, eyes.reopen, eyes.full];
+  const upper = upperLidSteps();
+  const lower = lowerLidSteps();
+  expect(upper.map((step) => step.at)).toEqual(order.map((step) => step.at));
+  expect(upper.map((step) => step.vars.yPercent)).toEqual(
+    order.map((step) => 0 - travel(step.openness)),
+  );
+  expect(upper.map((step) => step.vars.duration)).toEqual(
+    order.map((step) => step.duration),
+  );
+  // The lower lid mirrors the upper one.
+  expect(lower.map((step) => step.at)).toEqual(order.map((step) => step.at));
+  expect(lower.map((step) => step.vars.yPercent)).toEqual(
+    order.map((step) => travel(step.openness)),
+  );
+  // Fully open means 125%: the ellipse at the lid's edge leaves the screen too.
+  expect(travel(eyes.full.openness)).toBe(125);
+  // The blink really shuts both lids.
+  expect(upper[2].vars.yPercent).toBe(0);
+  // The five steps follow each other without a gap or an overlap.
+  order.slice(1).forEach((step, index) => {
+    expect(step.at).toBeCloseTo(order[index].at + order[index].duration);
+  });
+});
+
+test("the blur goes to sharp in jumps while the eyes open fully, and leaves nothing inline", () => {
+  keepEyesRunning();
+  render(<StoryShell />);
+  openTheDoor();
+
+  const blur = wakeSteps.find((step) => step.vars.filter !== undefined)!;
+  expect(blur.at).toBe(eyes.full.at);
+  expect(blur.vars.filter).toBe("blur(0px)");
+  expect(blur.vars.duration).toBe(eyes.full.duration);
+  expect(blur.vars.ease).toBe(`steps(${blurSteps.wide})`);
+  expect(blur.vars.clearProps).toBe("filter,willChange");
+});
+
+test("on a narrow screen the room is still blurry, with a smaller blur and fewer jumps", () => {
+  setReducedMotion(false, false);
+  keepEyesRunning();
+  render(<StoryShell />);
+  openTheDoor();
+
+  expect(gsapMock.set).toHaveBeenCalledWith(expect.anything(), {
+    filter: `blur(${eyesBlurPx.narrow}px)`,
+    willChange: "filter",
+  });
+  const blur = wakeSteps.find((step) => step.vars.filter !== undefined)!;
+  expect(blur.vars.ease).toBe(`steps(${blurSteps.narrow})`);
+  expect(eyelids()).toHaveLength(2);
 });
 
 test("the eyelids never take clicks while they are open or closing", () => {
@@ -456,22 +545,11 @@ test("the eyelids never take clicks while they are open or closing", () => {
   }
 });
 
-test("once the eyes are open, the eyelids are removed from the page", () => {
-  render(<StoryShell />); // the default mock finishes every tween at once
+test("once the wake-up ends, the eyelids are removed from the page", () => {
+  render(<StoryShell />); // the default mock ends the wake-up at once
   openTheDoor();
 
   expect(eyelids()).toHaveLength(0);
-});
-
-test("on a narrow screen the room is not blurred, but the eyelids still open", () => {
-  setReducedMotion(false, false);
-  keepEyesRunning();
-  render(<StoryShell />);
-  openTheDoor();
-
-  expect(gsapMock.fromTo).not.toHaveBeenCalled();
-  expect(toVars().some((v) => v.yPercent === -100)).toBe(true);
-  expect(eyelids()).toHaveLength(2);
 });
 
 test("screen readers get the whole subtitle at once", () => {
@@ -493,7 +571,8 @@ test("with reduced motion the subtitle is shown at once, with no eyelids or blur
   const shown = screen.getAllByText(doorCaption);
   expect(shown.length).toBeGreaterThan(0);
   expect(eyelids()).toHaveLength(0);
-  expect(gsapMock.fromTo).not.toHaveBeenCalled();
+  expect(gsapMock.timeline).not.toHaveBeenCalled();
+  expect(gsapMock.set).not.toHaveBeenCalled();
   expect(gsapMock.to).not.toHaveBeenCalled();
 });
 

@@ -12,15 +12,35 @@ export const stitchCreep = 2;
 // Scene 0: if the image has not loaded after this long, stop waiting.
 export const loaderTimeoutMs = 8000;
 
-// Scene 0, eyes opening. These numbers are used by GSAP only, so there is no
-// CSS token for them. Lids and the blur-to-sharp run for `eyesOpen` seconds
-// (longer than duration.slow: waking up should feel slow). The subtitle starts
-// `captionDelay` seconds after pressing and types for `captionType` seconds.
-export const eyesOpen = 1.4;
+// Scene 0: waking up. This is the one place to tune the whole 5-second wake-up.
+// These numbers are used by GSAP only, so there is no CSS token for them.
+//
+// `openness` is how far the eyelids have moved: 0 is shut, 1 is fully open.
+// The lids move `openness * lidTravelFull` percent of their own height. Full
+// open is 125, not 100: each lid ends in an ellipse that sticks out a quarter of
+// the lid's height, and that must leave the screen too.
+export const lidTravelFull = 125;
+
+// Times are in seconds from the moment the door opens. Each step runs from `at`
+// for `duration`.
+export const eyes = {
+  wake: { at: 0, duration: 1.6, openness: 0.4 }, // eyes half open, room very blurry
+  droop: { at: 1.6, duration: 1.0, openness: 0.25 }, // sleepy: the lids sink
+  blink: { at: 2.6, duration: 0.15, openness: 0 }, // shut tight, fast
+  reopen: { at: 2.75, duration: 0.25, openness: 0.4 }, // and open again
+  full: { at: 3.0, duration: 2.0, openness: 1 }, // wide awake: blur goes to sharp
+};
+
+// Blur while sleepy. A narrow screen (below `blurMinWidth`, Tailwind's md
+// breakpoint) shows the picture smaller, so it gets a smaller blur.
+export const eyesBlurPx = { wide: 10, narrow: 5 };
+export const blurMinWidth = "(min-width: 768px)";
+
+// The blur radius changes in this many jumps, not on every frame, because each
+// new radius is expensive to draw. The lids still move smoothly.
+export const blurSteps = { wide: 12, narrow: 6 };
+
+// The door subtitle: starts `captionDelay` seconds after pressing and types for
+// `captionType` seconds.
 export const captionDelay = 0.5;
 export const captionType = 1.0;
-export const eyesBlur = "blur(5px)"; // Figma S0B
-
-// The blur is skipped below this width (Tailwind's md breakpoint): blurring a
-// full-screen 2560px image is heavy for phones. The eyelids still open.
-export const blurMinWidth = "(min-width: 768px)";

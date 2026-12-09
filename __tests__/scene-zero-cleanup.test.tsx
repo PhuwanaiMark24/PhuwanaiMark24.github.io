@@ -1,9 +1,11 @@
-// Real GSAP (not mocked): leaving the page while the eyes are opening must
-// clear the blur filter that GSAP put on the room image.
+// Real GSAP (not mocked): the wake-up must leave nothing behind, both when it
+// ends and when the Visitor leaves in the middle of it.
 import { expect, test, vi } from "vitest";
 import { forwardRef, type Ref } from "react";
-import { render } from "@testing-library/react";
+import { act, render } from "@testing-library/react";
+import { gsap } from "gsap";
 import SceneZero from "@/components/story/SceneZero";
+import { eyes } from "@/components/story/motion";
 import { loaderImageAlt } from "@/content/story";
 
 // next/image needs a Next.js server. Here it is a plain <img>.
@@ -19,23 +21,66 @@ vi.mock("next/image", () => ({
   }),
 }));
 
-test("leaving mid-way clears the blur filter on the room image", () => {
-  // A wide screen, so the blur is used.
+function startWakeUp() {
+  // A wide screen.
   window.matchMedia = vi.fn().mockReturnValue({
     matches: true,
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
   });
-
-  const { container, unmount } = render(
+  const view = render(
     <SceneZero reducedMotion={false} opened onOpen={vi.fn()} onRelease={vi.fn()} />,
   );
-  const img = container.querySelector(`img[alt="${loaderImageAlt}"]`) as HTMLImageElement;
+  const img = view.container.querySelector(
+    `img[alt="${loaderImageAlt}"]`,
+  ) as HTMLImageElement;
+  return { ...view, img };
+}
 
-  // The effect started: the room is blurred right away.
+// The wake-up is the GSAP timeline that lasts as long as the whole sequence.
+function findWakeUp() {
+  const total = eyes.full.at + eyes.full.duration;
+  return gsap.globalTimeline
+    .getChildren(false, false, true)
+    .find((timeline) => timeline.duration() === total);
+}
+
+test("while the wake-up plays, the room is blurry and the eyelids are on the page", () => {
+  const { img, container, unmount } = startWakeUp();
+
+  expect(img.style.filter).toContain("blur");
+  expect(container.querySelectorAll("[data-eyelid]")).toHaveLength(2);
+  expect(findWakeUp()).toBeTruthy();
+  unmount();
+});
+
+test("when the wake-up ends, the filter is cleared and the eyelids are removed", () => {
+  const { img, container, unmount } = startWakeUp();
+  const wakeUp = findWakeUp()!;
+
+  // Jump to the end and fire its onComplete.
+  act(() => {
+    wakeUp.progress(1, false);
+  });
+
+  expect(img.style.filter).toBe("");
+  expect(img.style.getPropertyValue("will-change")).toBe("");
+  expect(container.querySelectorAll("[data-eyelid]")).toHaveLength(0);
+  unmount();
+});
+
+test("leaving in the middle clears the filter and stops the wake-up", () => {
+  const { img, unmount } = startWakeUp();
+  const wakeUp = findWakeUp()!;
+  act(() => {
+    wakeUp.progress(0.5, true);
+  });
   expect(img.style.filter).toContain("blur");
 
   unmount();
-  // After unmount the element is detached, but GSAP must have reverted it.
+
   expect(img.style.filter).toBe("");
+  expect(img.style.getPropertyValue("will-change")).toBe("");
+  // GSAP no longer runs it.
+  expect(wakeUp.isActive()).toBe(false);
 });
