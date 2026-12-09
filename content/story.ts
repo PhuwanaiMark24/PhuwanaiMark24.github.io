@@ -1,0 +1,50 @@
+// Round-1 content of the v2 "Room story" (docs/v2/v2-content-draft.md).
+// Used by the Skip the tour page now and by the story scenes later, so the
+// words live in one place. Do not add text here that the Owner has not
+// confirmed; use a `[[TODO: ...]]` Placeholder instead. Never state a rank
+// for the Hackathon: the organizer did not publish one.
+
+// Scene 1: the three project Polaroids (content draft §2).
+export const storyProjects = [
+  {
+    title: "Portfolio",
+    text: "Built from zero: a simple v1, a scroll-story v2, and a 3D v3 next.",
+  },
+  {
+    title: "AI Hackathon",
+    text: "Truck-dispatch solver. 30 finalists out of 264 teams. Honorable Mention.",
+  },
+  {
+    title: "CEDT Capstone",
+    text: "A live platform used by students, professors and TAs.",
+  },
+];
+
+// Scene 5: "Where I've been" (content draft §4). `line` is the one line on the
+// card, `long` opens when a Visitor asks for more.
+export const timeline = [
+  {
+    date: "17 Oct 2026",
+    title: "AI Hackathon",
+    line: "Honorable Mention, 30 finalists from 264 teams. My dispatch solver hit the target 4 of 4 days (baseline: 0).",
+    long: "At the AI Hackathon Route Optimization 2026, hosted by Bangkok University, 264 teams competed and 30 reached the final. We earned an Honorable Mention. My part: I collected the data, studied routing algorithms and chose how to adapt them, then briefed AI to write the code. I read that code to check it was correct. The solver hit the service target on 4 of 4 days (baseline: 0), raised contribution by 26.4%, and wasted no concrete.",
+  },
+  {
+    date: "Nov 2026 – present",
+    title: "CEDT Solution : Capstone",
+    line: "UX/UI and frontend on a live platform, working with backend, DevOps and PM.",
+    long: "CEDT Solution is the student developer club that works like the department's software house. Students design, solve problems and build real products that the department uses, and the platform keeps growing. On the Capstone platform I work as the UX/UI designer and frontend developer, together with backend, DevOps and a project manager. Every two weeks we report progress to the TAs and professors.",
+  },
+  {
+    date: "Nov 2026 – present",
+    title: "Website (this portfolio)",
+    line: "Built from zero. Simple v1, scroll-story v2, and a 3D v3 on the way.",
+    long: "I built this site from zero to show real progress. Version 1 was simple, with a few small features. Version 2 turns the page into a story you scroll through, scene by scene. Version 3 is planned: 3D, with a full backend connected so visitors can interact.",
+  },
+];
+
+// Scene 6: Contact (content draft §5, confirmed by the Owner).
+export const storyContact = {
+  title: "Let's talk.",
+  text: "I'm looking for a frontend or full-stack internship. Send me a note. I'd love to hear from you.",
+};

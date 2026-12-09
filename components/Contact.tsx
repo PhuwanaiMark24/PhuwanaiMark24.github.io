@@ -7,9 +7,16 @@ import { site } from "@/content/site";
 // Contact Section: the Contact form, then email (opens the Visitor's mail
 // app), GitHub and Resume. Large screen: form left, buttons stacked right.
 // Mobile: form first, then the buttons.
-export default function Contact() {
+// Optional props let the Skip the tour page use its own heading and intro.
+type ContactProps = {
+  title?: string;
+  intro?: string;
+};
+
+export default function Contact({ title = "Contact", intro }: ContactProps) {
   return (
-    <Section id="contact" title="Contact">
+    <Section id="contact" title={title}>
+      {intro && <p className="mb-8 max-w-prose text-body text-text-muted">{intro}</p>}
       <div className="grid gap-8 md:grid-cols-2">
         <ContactForm />
         <div className="flex flex-wrap gap-4 md:flex-col md:items-start">

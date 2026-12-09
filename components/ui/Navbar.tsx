@@ -4,7 +4,9 @@ import { site } from "@/content/site";
 // Hrefs must match the Section ids in app/page.tsx (checked by Seam A tests).
 // The Hero is not a Section, so it has no link here.
 // "/#about" (not "#about") so the links also work from the Privacy page.
-const links = [
+type NavLink = { label: string; href: string };
+
+const defaultLinks: NavLink[] = [
   { label: "About", href: "/#about" },
   { label: "Projects", href: "/#projects" },
   { label: "Contact", href: "/#contact" },
@@ -12,7 +14,8 @@ const links = [
 
 // Sticky, solid top bar (DESIGN.md §8). Server Component: no hamburger,
 // no client state. The Owner's name shows from md up; links are always one row.
-export default function Navbar() {
+// `links` lets a page with other Sections (the Skip the tour page) use its own.
+export default function Navbar({ links = defaultLinks }: { links?: NavLink[] }) {
   return (
     <header className="sticky top-0 z-10 border-b border-border bg-bg">
       <Container>

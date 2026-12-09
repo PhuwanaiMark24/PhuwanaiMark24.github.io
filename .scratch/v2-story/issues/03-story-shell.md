@@ -16,6 +16,7 @@ Spec: v2 round 1 (`../spec.md`). Design: `docs/v2/DESIGN-v2.md`.
 - [ ] Shell exposes current chapter and `reducedMotion` to scenes as props.
 - [ ] Reduced motion: no ScrollTrigger created; final-state content visible.
 - [ ] `<noscript>` link to `/skip` present in the server HTML.
+- [ ] Fix the `/privacy` Navbar: once `/` is the story, its default links (`/#about`, `/#projects`, `/#contact`) point to nothing. Pass links to `/skip#built`, `/skip#been` and `/skip#contact` instead (labels Projects / Timeline / Contact, same as `/skip`), and update `__tests__/privacy.test.tsx` (it expects the old `/#...` hrefs) so it checks the new links. Then check no page still uses the default Navbar links and remove the default.
 - [ ] Seam C test: matchMedia reduced vs normal, GSAP mocked with `vi.mock`.
 - [ ] Image lazy-load behavior covered by a simple test or manual note.
 - [ ] Thai explanation: client component, state/refs, `useEffect` cleanup with GSAP.
