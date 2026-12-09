@@ -7,7 +7,10 @@ import StoryShell from "@/components/story/StoryShell";
 import {
   blurSteps,
   buttonPulse,
-  doorLight,
+  captionDelay,
+  door,
+  hingeSign,
+  swingAt,
   eyes,
   eyesBlurPx,
   lidTravelFull,
@@ -554,40 +557,97 @@ test("once the wake-up ends, the eyelids are removed from the page", () => {
 });
 
 const lightEl = () => document.querySelector("[data-door-light]");
+const doorEl = () => document.querySelector("[data-door]");
+// The tweens of the door sequence, found by what they move.
+const stepsOn = (selector: string) =>
+  wakeSteps.filter((step) => (step.target as HTMLElement | null)?.matches?.(selector));
+const doorTurns = () =>
+  wakeSteps.filter((step) => step.vars.rotationY !== undefined);
 
-test("pressing the button opens a bar of light that widens, then fades as the wake-up starts", () => {
+test("pressing the button shows a wooden door in front of cream light, neither takes clicks", () => {
   keepEyesRunning();
   render(<StoryShell />);
   openTheDoor();
 
-  const light = lightEl() as HTMLElement;
-  expect(light).toBeTruthy();
-  // It starts as a thin bar in the middle, and never takes clicks.
-  expect(light.style.transform).toBe(`scaleX(${doorLight.startScale})`);
-  expect(light.className).toContain("pointer-events-none");
-  const lightSteps = wakeSteps.filter((step) => step.target === light);
-  const widen = lightSteps.find((step) => step.vars.scaleX === 1)!;
-  const fade = lightSteps.find((step) => step.vars.opacity === 0)!;
-  expect(widen.at).toBe(doorLight.slitAt);
-  expect(widen.vars.duration).toBe(doorLight.slitDuration);
-  // The fade starts exactly when the wake-up starts (the first lid step).
+  expect(lightEl()!.className).toContain("pointer-events-none");
+  expect(doorEl()!.className).toContain("pointer-events-none");
+  // The door has panels, brass hinges and a knob, and starts hidden.
+  expect(doorEl()!.querySelectorAll("[data-hinge]")).toHaveLength(3);
+  expect(doorEl()!.querySelector("[data-knob]")!.className).toContain("rounded-full");
+  expect((doorEl() as HTMLElement).style.opacity).toBe("0");
+  expect((lightEl() as HTMLElement).style.opacity).toBe("0");
+});
+
+test("the door sequence: appear, knob, creak open slowly, pause, swing fast (numbers from motion.ts)", () => {
+  keepEyesRunning();
+  render(<StoryShell />);
+  openTheDoor();
+
+  const appear = stepsOn("[data-door]").find((step) => step.vars.opacity === 1)!;
+  expect(appear.at).toBe(door.appearAt);
+  const knob = stepsOn("[data-knob]")[0];
+  expect(knob.at).toBe(door.knobAt);
+  expect(knob.vars.rotation).toBe(door.knobDegrees);
+
+  const [ajar, swing] = doorTurns();
+  expect(ajar.at).toBe(door.ajarAt);
+  expect(ajar.vars.duration).toBe(door.ajarDuration);
+  expect(ajar.vars.rotationY).toBe(hingeSign * door.ajarDegrees);
+  expect(swing.at).toBe(swingAt);
+  expect(swing.vars.duration).toBe(door.swingDuration);
+  expect(swing.vars.rotationY).toBe(hingeSign * door.swingDegrees);
+  // Slow then fast, with the pause in between.
+  expect(ajar.vars.duration).toBeGreaterThanOrEqual(swing.vars.duration as number);
+  expect(swing.at).toBeCloseTo(ajar.at + (ajar.vars.duration as number) + door.pauseDuration);
+  // The hinge is on the right: the free (left) edge swings away from the viewer.
+  expect(door.hinge).toBe("right");
+  expect(hingeSign).toBe(-1);
+  expect(doorEl()!.firstElementChild!.getAttribute("style")).toContain("right center");
+});
+
+test("the light grows and the door gets darker as it opens, then both fade as the wake-up starts", () => {
+  keepEyesRunning();
+  render(<StoryShell />);
+  openTheDoor();
+
+  const light = stepsOn("[data-door-light]");
+  expect(light.map((step) => step.vars.opacity)).toEqual([door.ajarLight, 1]);
+  const shade = stepsOn("[data-shade]");
+  expect(shade.map((step) => step.vars.opacity)).toEqual([door.ajarShade, door.swingShade]);
+  const fade = wakeSteps.find(
+    (step) => Array.isArray(step.target) && step.vars.opacity === 0,
+  )!;
   expect(fade.at).toBe(wakeStart);
-  expect(fade.vars.duration).toBe(doorLight.fadeDuration);
+  expect(fade.vars.duration).toBe(door.fadeDuration);
+  expect(fade.target).toContain(lightEl());
+  expect(fade.target).toContain(doorEl());
+  // The wake-up (first lid step) starts at the same moment.
   expect(upperLidSteps()[0].at).toBe(fade.at);
 });
 
-test("once the wake-up ends, the door light is removed too", () => {
+test("the subtitle starts with the creak, so it can be read over the door", () => {
+  render(<StoryShell />);
+  openTheDoor();
+
+  expect(captionDelay).toBe(door.ajarAt);
+  const typing = gsapMock.to.mock.calls.find((call) => call[1].letters !== undefined)!;
+  expect(typing[1].delay).toBe(captionDelay);
+});
+
+test("once the wake-up ends, the door and the light are removed too", () => {
   render(<StoryShell />);
   openTheDoor();
 
   expect(lightEl()).toBeNull();
+  expect(doorEl()).toBeNull();
 });
 
-test("the door light is not used with reduced motion", () => {
+test("the door and the light are not used with reduced motion", () => {
   setReducedMotion(true);
   render(<StoryShell />);
 
   expect(lightEl()).toBeNull();
+  expect(doorEl()).toBeNull();
 });
 
 test("the button is plain text (no frame, no icon) that fades in and out until pressed", () => {
