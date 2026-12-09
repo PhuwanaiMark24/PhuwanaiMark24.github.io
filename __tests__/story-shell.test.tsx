@@ -6,9 +6,12 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import StoryShell from "@/components/story/StoryShell";
 import {
   blurSteps,
+  buttonPulse,
+  doorLight,
   eyes,
   eyesBlurPx,
   lidTravelFull,
+  wakeStart,
 } from "@/components/story/motion";
 import { chapters } from "@/components/story/chapters";
 import {
@@ -438,15 +441,9 @@ test("with reduced motion: the room and quote 1 on a card, no button, no lock, t
 
 // ---- Scene 0: the eyes open ----
 
-// The stitch line still finishes (so the button appears), but the eyes tweens
-// never end, so the eyelids stay on the page.
+// The wake-up timeline never ends, so the eyelids and the light stay on the page.
 function keepEyesRunning() {
   finishWakeUp(false);
-  gsapMock.to.mockImplementation(
-    (_target: unknown, vars?: { clipPath?: string; onComplete?: () => void }) => {
-      if (vars?.clipPath) vars.onComplete?.();
-    },
-  );
 }
 
 const eyelids = () => document.querySelectorAll("[data-eyelid]");
@@ -485,7 +482,9 @@ test("the wake-up goes: half open, sink, blink, open again, wide open (numbers f
   const order = [eyes.wake, eyes.droop, eyes.blink, eyes.reopen, eyes.full];
   const upper = upperLidSteps();
   const lower = lowerLidSteps();
-  expect(upper.map((step) => step.at)).toEqual(order.map((step) => step.at));
+  expect(upper.map((step) => step.at)).toEqual(
+    order.map((step) => wakeStart + step.at),
+  );
   expect(upper.map((step) => step.vars.yPercent)).toEqual(
     order.map((step) => 0 - travel(step.openness)),
   );
@@ -493,7 +492,9 @@ test("the wake-up goes: half open, sink, blink, open again, wide open (numbers f
     order.map((step) => step.duration),
   );
   // The lower lid mirrors the upper one.
-  expect(lower.map((step) => step.at)).toEqual(order.map((step) => step.at));
+  expect(lower.map((step) => step.at)).toEqual(
+    order.map((step) => wakeStart + step.at),
+  );
   expect(lower.map((step) => step.vars.yPercent)).toEqual(
     order.map((step) => travel(step.openness)),
   );
@@ -513,7 +514,7 @@ test("the blur goes to sharp in jumps while the eyes open fully, and leaves noth
   openTheDoor();
 
   const blur = wakeSteps.find((step) => step.vars.filter !== undefined)!;
-  expect(blur.at).toBe(eyes.full.at);
+  expect(blur.at).toBe(wakeStart + eyes.full.at);
   expect(blur.vars.filter).toBe("blur(0px)");
   expect(blur.vars.duration).toBe(eyes.full.duration);
   expect(blur.vars.ease).toBe(`steps(${blurSteps.wide})`);
@@ -550,6 +551,73 @@ test("once the wake-up ends, the eyelids are removed from the page", () => {
   openTheDoor();
 
   expect(eyelids()).toHaveLength(0);
+});
+
+const lightEl = () => document.querySelector("[data-door-light]");
+
+test("pressing the button opens a bar of light that widens, then fades as the wake-up starts", () => {
+  keepEyesRunning();
+  render(<StoryShell />);
+  openTheDoor();
+
+  const light = lightEl() as HTMLElement;
+  expect(light).toBeTruthy();
+  // It starts as a thin bar in the middle, and never takes clicks.
+  expect(light.style.transform).toBe(`scaleX(${doorLight.startScale})`);
+  expect(light.className).toContain("pointer-events-none");
+  const lightSteps = wakeSteps.filter((step) => step.target === light);
+  const widen = lightSteps.find((step) => step.vars.scaleX === 1)!;
+  const fade = lightSteps.find((step) => step.vars.opacity === 0)!;
+  expect(widen.at).toBe(doorLight.slitAt);
+  expect(widen.vars.duration).toBe(doorLight.slitDuration);
+  // The fade starts exactly when the wake-up starts (the first lid step).
+  expect(fade.at).toBe(wakeStart);
+  expect(fade.vars.duration).toBe(doorLight.fadeDuration);
+  expect(upperLidSteps()[0].at).toBe(fade.at);
+});
+
+test("once the wake-up ends, the door light is removed too", () => {
+  render(<StoryShell />);
+  openTheDoor();
+
+  expect(lightEl()).toBeNull();
+});
+
+test("the door light is not used with reduced motion", () => {
+  setReducedMotion(true);
+  render(<StoryShell />);
+
+  expect(lightEl()).toBeNull();
+});
+
+test("the button is plain text (no frame, no icon) that fades in and out until pressed", () => {
+  render(<StoryShell />);
+  fireEvent.load(screen.getByRole("img", { name: loaderImageAlt }));
+
+  const button = openButton()!;
+  expect(button.className).not.toContain("rounded-full");
+  expect(button.className).not.toContain("bg-paper");
+  expect(button.className).toContain("focus-visible:outline-2");
+  expect(button.querySelector("svg")).toBeNull();
+  const pulse = gsapMock.to.mock.calls.find(
+    (call) => call[0] === button && call[1].repeat === -1,
+  );
+  expect(pulse![1]).toMatchObject({
+    opacity: buttonPulse.low,
+    duration: buttonPulse.seconds,
+    yoyo: true,
+  });
+});
+
+test("pressing the button stops the blinking", () => {
+  render(<StoryShell />);
+  fireEvent.load(screen.getByRole("img", { name: loaderImageAlt }));
+  const callsBefore = gsapMock.revert.mock.calls.length;
+
+  fireEvent.click(openButton()!);
+
+  // The context that held the blinking was reverted (it ends the repeat).
+  expect(gsapMock.revert.mock.calls.length).toBeGreaterThan(callsBefore);
 });
 
 test("screen readers get the whole subtitle at once", () => {

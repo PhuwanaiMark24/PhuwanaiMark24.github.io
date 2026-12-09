@@ -4,13 +4,25 @@
 //   slow = --duration-slow (900ms).
 export const duration = { fast: 0.15, base: 0.4, slow: 0.9 };
 
-// Scene 0: while the image loads, the stitch line creeps to this share
-// (90%) over `stitchCreep` seconds, then finishes when the image is ready.
-export const stitchCreepTo = 0.9;
-export const stitchCreep = 2;
+// Scene 0: the "Open the door" text fades in and out slowly until it is
+// pressed. `buttonPulse.low` is the faintest opacity, `seconds` one way.
+export const buttonPulse = { low: 0.35, seconds: 1.2 };
 
 // Scene 0: if the image has not loaded after this long, stop waiting.
 export const loaderTimeoutMs = 8000;
+
+// Scene 0: the door light. After the loader has faded, a thin bar of light
+// opens in the middle of the black screen and widens until the whole screen is
+// bright (`slitDuration`). Then the light fades away (`fadeDuration`) and the
+// wake-up below starts at the same moment. `startScale` is how wide the bar is
+// at the start (0.02 is 2% of the screen). GSAP only, so no CSS token.
+export const doorLight = {
+  slitAt: duration.fast, // after the loader fade
+  slitDuration: 1.5,
+  fadeDuration: 0.5,
+  startScale: 0.02,
+};
+export const wakeStart = doorLight.slitAt + doorLight.slitDuration;
 
 // Scene 0: waking up. This is the one place to tune the whole 5-second wake-up.
 // These numbers are used by GSAP only, so there is no CSS token for them.
@@ -21,8 +33,8 @@ export const loaderTimeoutMs = 8000;
 // the lid's height, and that must leave the screen too.
 export const lidTravelFull = 125;
 
-// Times are in seconds from the moment the door opens. Each step runs from `at`
-// for `duration`.
+// Times are in seconds from the moment the wake-up starts (that is `wakeStart`,
+// when the door light is full). Each step runs from `at` for `duration`.
 export const eyes = {
   wake: { at: 0, duration: 1.6, openness: 0.4 }, // eyes half open, room very blurry
   droop: { at: 1.6, duration: 1.0, openness: 0.25 }, // sleepy: the lids sink

@@ -5,7 +5,7 @@ import { forwardRef, type Ref } from "react";
 import { act, render } from "@testing-library/react";
 import { gsap } from "gsap";
 import SceneZero from "@/components/story/SceneZero";
-import { eyes } from "@/components/story/motion";
+import { eyes, wakeStart } from "@/components/story/motion";
 import { loaderImageAlt } from "@/content/story";
 
 // next/image needs a Next.js server. Here it is a plain <img>.
@@ -39,7 +39,7 @@ function startWakeUp() {
 
 // The wake-up is the GSAP timeline that lasts as long as the whole sequence.
 function findWakeUp() {
-  const total = eyes.full.at + eyes.full.duration;
+  const total = wakeStart + eyes.full.at + eyes.full.duration;
   return gsap.globalTimeline
     .getChildren(false, false, true)
     .find((timeline) => timeline.duration() === total);
@@ -50,6 +50,7 @@ test("while the wake-up plays, the room is blurry and the eyelids are on the pag
 
   expect(img.style.filter).toContain("blur");
   expect(container.querySelectorAll("[data-eyelid]")).toHaveLength(2);
+  expect(container.querySelector("[data-door-light]")).toBeTruthy();
   expect(findWakeUp()).toBeTruthy();
   unmount();
 });
@@ -66,6 +67,7 @@ test("when the wake-up ends, the filter is cleared and the eyelids are removed",
   expect(img.style.filter).toBe("");
   expect(img.style.getPropertyValue("will-change")).toBe("");
   expect(container.querySelectorAll("[data-eyelid]")).toHaveLength(0);
+  expect(container.querySelector("[data-door-light]")).toBeNull();
   unmount();
 });
 

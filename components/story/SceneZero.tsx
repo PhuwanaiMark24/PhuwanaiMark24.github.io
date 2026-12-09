@@ -2,20 +2,20 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { Circle } from "lucide-react";
 import { gsap } from "@/components/story/gsap-setup";
 import {
   blurMinWidth,
   blurSteps,
   captionDelay,
   captionType,
+  buttonPulse,
+  doorLight,
   duration,
   eyes,
   eyesBlurPx,
   lidTravelFull,
   loaderTimeoutMs,
-  stitchCreep,
-  stitchCreepTo,
+  wakeStart,
 } from "@/components/story/motion";
 import {
   doorCaption,
@@ -23,19 +23,6 @@ import {
   loaderQuote,
   openDoorLabel,
 } from "@/content/story";
-
-const stitchCount = 30;
-
-// A row of dashes. Drawn twice: dim underneath, bright on top (the fill).
-function Stitches({ className }: { className: string }) {
-  return (
-    <div className="flex h-stitch-h w-stitch-w justify-between">
-      {Array.from({ length: stitchCount }, (_, i) => (
-        <span key={i} className={`h-stitch-h w-2 ${className}`} />
-      ))}
-    </div>
-  );
-}
 
 type SceneZeroProps = {
   reducedMotion: boolean;
@@ -46,9 +33,11 @@ type SceneZeroProps = {
   onRelease: () => void;
 };
 
-// Scene 0: the loader. Shows quote 1, a stitch line that fills while the room
-// image loads, and the "Open the door" button. With reduced motion it shows the
-// room and the quote on a paper card instead (no button, nothing moves).
+// Scene 0: the loader. Shows quote 1 while the room image loads, then a plain
+// blinking "Open the door" text. Pressing it fades the loader, a bar of light
+// opens in the black screen until it fills it, and the light fades into the
+// sleepy wake-up. With reduced motion it shows the room and the quote on a
+// paper card instead (no button, nothing moves).
 export default function SceneZero({
   reducedMotion,
   opened,
@@ -57,7 +46,7 @@ export default function SceneZero({
 }: SceneZeroProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const quoteRef = useRef<HTMLParagraphElement>(null);
-  const fillRef = useRef<HTMLDivElement>(null);
+  const lightRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
   const loaderRef = useRef<HTMLDivElement>(null);
@@ -66,11 +55,10 @@ export default function SceneZero({
   const captionBoxRef = useRef<HTMLDivElement>(null);
   const captionRef = useRef<HTMLSpanElement>(null);
 
-  // loaded: the image arrived. ready: the button may be shown.
-  const [loaded, setLoaded] = useState(false);
+  // ready: the image arrived (or failed), so the button may be shown.
   const [ready, setReady] = useState(false);
   // loaderGone: the loader finished fading after the door opened.
-  // eyesDone: the eyelids finished opening, so they are removed from the page.
+  // eyesDone: the wake-up ended, so the eyelids and the light are removed.
   const [loaderGone, setLoaderGone] = useState(false);
   const [eyesDone, setEyesDone] = useState(false);
   // Makes sure "done" runs only once, whichever of load, error or timeout wins.
@@ -84,12 +72,8 @@ export default function SceneZero({
   function finish(ok: boolean) {
     if (doneRef.current) return;
     doneRef.current = true;
-    if (ok) {
-      setLoaded(true);
-    } else {
-      setReady(true);
-      onRelease();
-    }
+    setReady(true);
+    if (!ok) onRelease();
   }
 
   // Wait for the image. Three ways to finish: onLoad / onError (props on
@@ -105,36 +89,18 @@ export default function SceneZero({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showLoader]);
 
-  // Quote fades in and the stitch line creeps forward while we wait.
+  // The quote fades in while we wait.
   useEffect(() => {
     if (!showLoader) return;
     const ctx = gsap.context(() => {
       gsap.from(quoteRef.current, { opacity: 0, duration: duration.slow });
-      gsap.to(fillRef.current, {
-        clipPath: `inset(0 ${(1 - stitchCreepTo) * 100}% 0 0)`,
-        duration: stitchCreep,
-        ease: "power1.out",
-      });
     }, rootRef);
     return () => ctx.revert();
   }, [showLoader]);
 
-  // The image arrived: finish the line, then show the button.
-  useEffect(() => {
-    if (!loaded) return;
-    const ctx = gsap.context(() => {
-      gsap.to(fillRef.current, {
-        clipPath: "inset(0 0% 0 0)",
-        duration: duration.base,
-        overwrite: true,
-        onComplete: () => setReady(true),
-      });
-    }, rootRef);
-    return () => ctx.revert();
-  }, [loaded]);
-
-  // The door opened: fade the loader, then the character wakes up (see `eyes`
-  // in motion.ts): the lids rise half way, sink, blink and open fully while the
+  // The door opened: fade the loader, open a bar of light until the screen is
+  // bright, then fade it while the character wakes up (see `eyes` in
+  // motion.ts): the lids rise half way, sink, blink and open fully while the
   // room goes from very blurry to sharp. The subtitle types in meanwhile.
   // Everything is in one gsap.context, so leaving the page at any moment
   // reverts it all, including the blur filter and will-change.
@@ -156,8 +122,19 @@ export default function SceneZero({
         willChange: "filter",
       });
 
-      // One timeline for the whole wake-up. Its end removes the eyelids.
+      // One timeline for the light and the wake-up. Its end removes the
+      // eyelids and the light.
       const wake = gsap.timeline({ onComplete: () => setEyesDone(true) });
+      wake.to(
+        lightRef.current,
+        { scaleX: 1, duration: doorLight.slitDuration, ease: "power2.in" },
+        doorLight.slitAt,
+      );
+      wake.to(
+        lightRef.current,
+        { opacity: 0, duration: doorLight.fadeDuration },
+        wakeStart,
+      );
       // Moves both lids to `openness`: the upper one up, the lower one down.
       const moveLids = (
         step: { at: number; duration: number; openness: number },
@@ -167,12 +144,12 @@ export default function SceneZero({
         wake.to(
           upperLidRef.current,
           { yPercent: 0 - travel, duration: step.duration, ease },
-          step.at,
+          wakeStart + step.at,
         );
         wake.to(
           lowerLidRef.current,
           { yPercent: travel, duration: step.duration, ease },
-          step.at,
+          wakeStart + step.at,
         );
       };
       moveLids(eyes.wake, "power2.out");
@@ -189,7 +166,7 @@ export default function SceneZero({
           ease: `steps(${blurJumps})`,
           clearProps: "filter,willChange", // leave nothing inline behind
         },
-        eyes.full.at,
+        wakeStart + eyes.full.at,
       );
 
       gsap.to(captionBoxRef.current, {
@@ -218,19 +195,21 @@ export default function SceneZero({
     return () => ctx.revert();
   }, [opened, reducedMotion]);
 
-  // The button pops in once.
+  // The button fades in and out slowly until it is pressed. Once pressed
+  // (opened), the blinking stops. Reduced motion never shows the button.
   useEffect(() => {
-    if (!ready || !buttonRef.current) return;
+    if (!ready || opened || !buttonRef.current) return;
     const ctx = gsap.context(() => {
-      gsap.from(buttonRef.current, {
-        opacity: 0,
-        scale: 0.9,
-        duration: duration.base,
-        ease: "back.out(1.7)",
+      gsap.to(buttonRef.current, {
+        opacity: buttonPulse.low,
+        duration: buttonPulse.seconds,
+        ease: "sine.inOut",
+        yoyo: true,
+        repeat: -1,
       });
     }, rootRef);
     return () => ctx.revert();
-  }, [ready]);
+  }, [ready, opened]);
 
   return (
     <div
@@ -261,27 +240,23 @@ export default function SceneZero({
           >
             {loaderQuote}
           </p>
-          {/* Decorative: the button is what the Visitor acts on. */}
-          <div aria-hidden="true" className="relative mt-12">
-            <Stitches className="bg-paper/25" />
-            <div
-              ref={fillRef}
-              className="absolute inset-0"
-              style={{ clipPath: "inset(0 100% 0 0)" }}
+          {/* The text is reserved (invisible) before the button appears, so the
+              page does not jump. No frame: only the text, so the focus ring
+              must be easy to see. */}
+          <div className="mt-12 grid">
+            <span
+              aria-hidden="true"
+              className="invisible col-start-1 row-start-1 font-display text-h1 italic"
             >
-              <Stitches className="bg-paper/90" />
-            </div>
-          </div>
-          {/* Fixed height, so the page does not jump when the button appears. */}
-          <div className="mt-8 h-door-h w-door-w">
+              {openDoorLabel}
+            </span>
             {ready && (
               <button
                 ref={buttonRef}
                 type="button"
                 onClick={onOpen}
-                className="flex h-door-h w-door-w items-center gap-2 rounded-full bg-paper pl-6 font-display text-h3 text-ink shadow-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="col-start-1 row-start-1 rounded-sm font-display text-h1 italic text-paper focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-paper"
               >
-                <Circle size={16} aria-hidden="true" />
                 {openDoorLabel}
               </button>
             )}
@@ -311,13 +286,24 @@ export default function SceneZero({
         </>
       )}
 
+      {/* The door light: a bright bar that starts thin in the middle and widens
+          until it fills the screen, then fades. It never takes clicks. */}
+      {opened && !reducedMotion && !eyesDone && (
+        <div
+          ref={lightRef}
+          data-door-light
+          className="pointer-events-none absolute inset-0 z-10 bg-paper"
+          style={{ transform: `scaleX(${doorLight.startScale})` }}
+        />
+      )}
+
       {/* Subtitle for the door sound. Screen readers get the whole sentence at
           once (sr-only); the typed copy is hidden from them. The invisible
           copy keeps the box the same size while the letters appear. */}
       {(opened || reducedMotion) && (
         <div
           ref={captionBoxRef}
-          className={`absolute bottom-12 left-1/2 z-10 grid -translate-x-1/2 rounded-sm bg-void/80 px-6 py-2 font-typewriter text-body text-paper shadow-paper ${reducedMotion ? "opacity-100" : "opacity-0"}`}
+          className={`absolute bottom-12 left-1/2 z-20 grid -translate-x-1/2 rounded-sm bg-void/80 px-6 py-2 font-typewriter text-body text-paper shadow-paper ${reducedMotion ? "opacity-100" : "opacity-0"}`}
         >
           <span className="sr-only">{doorCaption}</span>
           <span aria-hidden="true" className="invisible col-start-1 row-start-1">
