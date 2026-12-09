@@ -12,6 +12,14 @@ export const skipNavLinks = [
   { label: "Contact", href: "/skip#contact" },
 ];
 
+// Scene 0: the loader (content draft §1: the loader shows quote 1 only). The
+// straight quotation marks come from the Figma mockup (frame S0A).
+export const loaderQuote =
+  "\"Great code won't save you if you can't work with AI.\"";
+export const openDoorLabel = "Open the door";
+export const loaderImageAlt =
+  "A bright home office: a white desk under a bay window with a laptop, a desk lamp and a pink notebook, a dark bookshelf on the left and a cork board on the right.";
+
 // Scenes 2–4 are built in round 2. Until then each shows a still card with the
 // chapter name, its epigraph (content draft §1) and this note. The belief
 // texts, the game line and the book are the Owner's: do not add them here

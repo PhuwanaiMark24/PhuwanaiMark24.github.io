@@ -122,6 +122,18 @@
   --text-hand--line-height: 1.2;
   --text-hand--font-weight: 400;
 
+  /* Loader quote (Figma S0A: Instrument Serif Italic 56px, line 66px). */
+  --text-quote: 56px;
+  --text-quote--line-height: 1.18;
+  --text-quote--font-weight: 400;
+
+  /* Scene 0 (Figma S0A): the stitch line is 30 dashes of 8x2px over 397px,
+     and the Open the door button is 240x58. */
+  --spacing-stitch-w: 397px;
+  --spacing-stitch-h: 2px;
+  --spacing-door-w: 240px;
+  --spacing-door-h: 58px;
+
   /* Chapter tabs (Figma 1280x720): 70x50 Post-its, 12px apart, starting at
      y=140. Only 32px peek in from the right edge (38px hidden); the active
      tab peeks 50px (20px hidden). */

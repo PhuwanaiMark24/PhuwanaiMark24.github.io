@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import ChapterNav from "@/components/story/ChapterNav";
 import { chapters } from "@/components/story/chapters";
 import { gsap, ScrollTrigger, setupGsap } from "@/components/story/gsap-setup";
+import SceneZero from "@/components/story/SceneZero";
 import StillCard from "@/components/story/StillCard";
 import { comingSoon, stillCards } from "@/content/story";
 
@@ -39,6 +40,14 @@ export default function StoryShell() {
   // re-renders the parts that show it.
   const [currentChapter, setCurrentChapter] = useState(0);
 
+  // opened: the Visitor pressed "Open the door". released: the loader gave up
+  // waiting for the image. While neither is true (and motion is allowed), the
+  // page cannot be scrolled. Reduced motion never locks, and counts as opened.
+  const [opened, setOpened] = useState(false);
+  const [released, setReleased] = useState(false);
+  const isOpen = opened || reducedMotion;
+  const locked = !isOpen && !released;
+
   // Ref: a handle to the real <div> in the page. It does not trigger a
   // re-render when it changes. GSAP uses it to find only elements inside it.
   const rootRef = useRef<HTMLDivElement>(null);
@@ -48,6 +57,18 @@ export default function StoryShell() {
   // Effect: code that runs in the browser after the component is on screen.
   // The function it returns is the cleanup: React runs it before the effect
   // runs again and when the component is removed.
+  // Lock the page scroll while `locked`. The cleanup gives the old value back
+  // whenever the lock ends or the shell goes away, so scroll is never stuck.
+  useEffect(() => {
+    if (!locked) return;
+    const html = document.documentElement;
+    const before = html.style.overflow;
+    html.style.overflow = "hidden";
+    return () => {
+      html.style.overflow = before;
+    };
+  }, [locked]);
+
   useEffect(() => {
     setupGsap();
 
@@ -106,7 +127,9 @@ export default function StoryShell() {
         aria-hidden="true"
         className="fixed left-0 top-0 z-10 h-1 w-full origin-left scale-x-0 bg-sticky-yellow"
       />
-      <ChapterNav current={currentChapter} onSelect={handleSelect} />
+      {isOpen && (
+        <ChapterNav current={currentChapter} onSelect={handleSelect} />
+      )}
       <a
         href="/skip"
         className="fixed bottom-4 left-8 z-10 font-handwriting text-hand text-paper/80 text-shadow-image hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
@@ -123,7 +146,14 @@ export default function StoryShell() {
             aria-label={chapter.name}
             className="flex min-h-screen items-center justify-center"
           >
-            {card ? (
+            {chapter.id === "scene-0" ? (
+              <SceneZero
+                reducedMotion={reducedMotion}
+                opened={opened}
+                onOpen={() => setOpened(true)}
+                onRelease={() => setReleased(true)}
+              />
+            ) : card ? (
               <StillCard
                 title={card.title}
                 quote={card.quote}

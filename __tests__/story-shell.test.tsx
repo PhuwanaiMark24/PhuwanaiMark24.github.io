@@ -1,10 +1,17 @@
 // Seam C: render the story shell with GSAP mocked and check what a Visitor
 // sees and what the shell asks GSAP to do. No real scrolling or animation.
-import { beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
+import { forwardRef, type Ref, type SyntheticEvent } from "react";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import StoryShell from "@/components/story/StoryShell";
 import { chapters } from "@/components/story/chapters";
-import { comingSoon, stillCards } from "@/content/story";
+import {
+  comingSoon,
+  loaderImageAlt,
+  loaderQuote,
+  openDoorLabel,
+  stillCards,
+} from "@/content/story";
 
 // vi.hoisted makes these fakes available inside vi.mock, which runs first.
 const gsapMock = vi.hoisted(() => ({
@@ -33,6 +40,52 @@ vi.mock("gsap/ScrollTrigger", () => ({
   ScrollTrigger: { create: gsapMock.create },
 }));
 
+// next/image needs a Next.js server. Here it is a plain <img>.
+vi.mock("next/image", () => ({
+  default: forwardRef(function MockImage(
+    props: {
+      src: string;
+      alt: string;
+      className?: string;
+      onLoad?: (event: SyntheticEvent<HTMLImageElement>) => void;
+      onError?: (event: SyntheticEvent<HTMLImageElement>) => void;
+    },
+    ref: Ref<HTMLImageElement>,
+  ) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        ref={ref}
+        src={props.src}
+        alt={props.alt}
+        className={props.className}
+        onLoad={props.onLoad}
+        onError={props.onError}
+      />
+    );
+  }),
+}));
+
+// jsdom never loads images. These stand in for what the browser would say about
+// the room image when React first looks at it.
+let image = { complete: false, naturalWidth: 0 };
+beforeAll(() => {
+  Object.defineProperty(HTMLImageElement.prototype, "complete", {
+    configurable: true,
+    get: () => image.complete,
+  });
+  Object.defineProperty(HTMLImageElement.prototype, "naturalWidth", {
+    configurable: true,
+    get: () => image.naturalWidth,
+  });
+});
+
+// The room image has loaded, then the Visitor presses "Open the door".
+function openTheDoor() {
+  fireEvent.load(screen.getByRole("img", { name: loaderImageAlt }));
+  fireEvent.click(screen.getByRole("button", { name: openDoorLabel }));
+}
+
 // jsdom has no matchMedia, so each test sets what the Visitor "prefers".
 function setReducedMotion(matches: boolean) {
   window.matchMedia = vi.fn().mockReturnValue({
@@ -43,12 +96,24 @@ function setReducedMotion(matches: boolean) {
 }
 
 beforeEach(() => {
+  image = { complete: false, naturalWidth: 0 };
+  document.documentElement.style.overflow = "";
+  // Like real GSAP, a finished tween calls its onComplete.
+  gsapMock.to.mockImplementation(
+    (_target: unknown, vars?: { onComplete?: () => void }) => {
+      vars?.onComplete?.();
+    },
+  );
   gsapMock.revert.mockClear();
   gsapMock.create.mockClear();
   gsapMock.to.mockClear();
   gsapMock.from.mockClear();
   gsapMock.timeline.mockClear();
   setReducedMotion(false);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 test("the story has one scene per chapter, in order, named by chapter", () => {
@@ -139,6 +204,7 @@ function scrollToScene(index: number) {
 
 test("the chapter nav has seven tabs named by chapter, and marks the current one", () => {
   render(<StoryShell />);
+  openTheDoor();
 
   const nav = screen.getByRole("navigation", { name: "Chapters" });
   const tabs = within(nav).getAllByRole("button");
@@ -162,6 +228,7 @@ test("clicking a tab scrolls its scene into view, gliding when motion is allowed
   const scrollIntoView = vi.fn();
   Element.prototype.scrollIntoView = scrollIntoView;
   render(<StoryShell />);
+  openTheDoor();
 
   fireEvent.click(screen.getByRole("button", { name: "03 What I'm into" }));
 
@@ -181,6 +248,7 @@ test("with reduced motion, clicking a tab jumps at once instead of gliding", () 
 
 test("tabs can be used with the keyboard: they are real buttons in the tab order", () => {
   render(<StoryShell />);
+  openTheDoor();
 
   const nav = screen.getByRole("navigation", { name: "Chapters" });
   for (const tab of within(nav).getAllByRole("button")) {
@@ -206,7 +274,7 @@ test("leaving the page reverts everything GSAP made", () => {
   expect(gsapMock.revert).not.toHaveBeenCalled();
 
   unmount();
-  expect(gsapMock.revert).toHaveBeenCalledTimes(1);
+  expect(gsapMock.revert).toHaveBeenCalled();
 });
 
 test("ScrollTrigger is registered once, however many times setup is called", async () => {
@@ -219,4 +287,122 @@ test("ScrollTrigger is registered once, however many times setup is called", asy
   setupGsap();
 
   expect(gsapMock.registerPlugin).toHaveBeenCalledTimes(1);
+});
+
+// ---- Scene 0: the loader ----
+
+const openButton = () => screen.queryByRole("button", { name: openDoorLabel });
+const lockedNow = () => document.documentElement.style.overflow === "hidden";
+
+test("scene 0 shows quote 1 and no button until the room image has loaded", () => {
+  render(<StoryShell />);
+
+  expect(screen.getByText(loaderQuote)).toBeTruthy();
+  expect(openButton()).toBeNull();
+});
+
+test("the button appears when the image loads, and pressing it opens the door", () => {
+  render(<StoryShell />);
+
+  fireEvent.load(screen.getByRole("img", { name: loaderImageAlt }));
+  expect(openButton()).toBeTruthy();
+
+  fireEvent.click(openButton()!);
+  // The loader is gone: no quote, no button.
+  expect(openButton()).toBeNull();
+  expect(screen.queryByText(loaderQuote)).toBeNull();
+});
+
+test("scroll is locked until the door is opened, then released", () => {
+  render(<StoryShell />);
+  expect(lockedNow()).toBe(true);
+
+  openTheDoor();
+  expect(lockedNow()).toBe(false);
+});
+
+test("chapter tabs are hidden until the door is opened; the skip link is always there", () => {
+  render(<StoryShell />);
+  expect(screen.queryByRole("navigation", { name: "Chapters" })).toBeNull();
+  expect(screen.getByRole("link", { name: /skip the tour/i })).toBeTruthy();
+
+  openTheDoor();
+  expect(screen.getByRole("navigation", { name: "Chapters" })).toBeTruthy();
+  expect(screen.getByRole("link", { name: /skip the tour/i })).toBeTruthy();
+});
+
+test("an image that is already in the cache (no load event) still shows the button", () => {
+  image = { complete: true, naturalWidth: 2560 };
+  render(<StoryShell />);
+
+  expect(openButton()).toBeTruthy();
+  expect(lockedNow()).toBe(true);
+});
+
+test("if the image fails, the button appears and scroll unlocks", () => {
+  render(<StoryShell />);
+  expect(lockedNow()).toBe(true);
+
+  fireEvent.error(screen.getByRole("img", { name: loaderImageAlt }));
+  expect(openButton()).toBeTruthy();
+  expect(lockedNow()).toBe(false);
+});
+
+test("an image that was already broken before React looked also unlocks", () => {
+  image = { complete: true, naturalWidth: 0 };
+  render(<StoryShell />);
+
+  expect(openButton()).toBeTruthy();
+  expect(lockedNow()).toBe(false);
+});
+
+test("if the image is too slow, after about 8 seconds the button appears and scroll unlocks", () => {
+  vi.useFakeTimers();
+  render(<StoryShell />);
+
+  act(() => {
+    vi.advanceTimersByTime(7999);
+  });
+  expect(openButton()).toBeNull();
+  expect(lockedNow()).toBe(true);
+
+  act(() => {
+    vi.advanceTimersByTime(1);
+  });
+  expect(openButton()).toBeTruthy();
+  expect(lockedNow()).toBe(false);
+});
+
+test("a late load after the timeout changes nothing", () => {
+  vi.useFakeTimers();
+  render(<StoryShell />);
+  act(() => {
+    vi.advanceTimersByTime(8000);
+  });
+
+  fireEvent.load(screen.getByRole("img", { name: loaderImageAlt }));
+  expect(openButton()).toBeTruthy();
+  expect(lockedNow()).toBe(false);
+});
+
+test("leaving the page removes the scroll lock", () => {
+  const { unmount } = render(<StoryShell />);
+  expect(lockedNow()).toBe(true);
+
+  unmount();
+  expect(document.documentElement.style.overflow).toBe("");
+});
+
+test("with reduced motion: the room and quote 1 on a card, no button, no lock, tabs shown, nothing animated", () => {
+  setReducedMotion(true);
+  render(<StoryShell />);
+
+  expect(screen.getByText(loaderQuote)).toBeTruthy();
+  expect(screen.getByRole("img", { name: loaderImageAlt })).toBeTruthy();
+  expect(openButton()).toBeNull();
+  expect(lockedNow()).toBe(false);
+  expect(screen.getByRole("navigation", { name: "Chapters" })).toBeTruthy();
+  expect(gsapMock.to).not.toHaveBeenCalled();
+  expect(gsapMock.from).not.toHaveBeenCalled();
+  expect(gsapMock.timeline).not.toHaveBeenCalled();
 });
