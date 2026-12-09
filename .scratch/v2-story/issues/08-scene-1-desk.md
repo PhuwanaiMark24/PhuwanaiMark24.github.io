@@ -1,0 +1,18 @@
+# 08: Scene 1: camera to the desk, chapter card, hint
+
+**What to build:** Scene 1 uses `room-desk`. A chapter card "What I've built" (CHAPTER 01, taped, tilt −2°) falls in with the tape added after; a hand-lettered "come closer" hint (Caveat for now). Scrolling moves the camera toward the desk (scale/translate, ScrollTrigger scrub). No epigraph on this scene. Mobile crop via `object-position`.
+
+Spec: v2 round 1 (`../spec.md`). Design: `docs/v2/DESIGN-v2.md`.
+
+**Blocked by:** 03, 04, 07
+
+**Status:** ready-for-agent
+
+- [ ] Chapter card text matches the draft; no quote shown.
+- [ ] Camera motion is scroll-scrubbed and cleaned up on unmount.
+- [ ] Reduced motion: still desk with card and hint.
+- [ ] Contrast on dark image uses the paper card.
+- [ ] Alt text without names.
+- [ ] Only story or v1 tokens used; no arbitrary values.
+- [ ] `npm run lint`, `npm test` and `npm run build` pass locally.
+- [ ] Explanation (in Thai) of each new or changed component, its props and the React concept used.
