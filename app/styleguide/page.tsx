@@ -70,6 +70,31 @@ const radii = [
   { name: "full", value: "9999px", className: "rounded-full" },
 ];
 
+// Story tokens (docs/v2/DESIGN-v2.md). Swatches only: the story fonts are not
+// loaded here, so this page does not download them.
+const storyColors = [
+  { name: "paper", value: "#fbf6e8", className: "bg-paper" },
+  { name: "ink", value: "#1f2433", className: "bg-ink" },
+  { name: "tape", value: "#f2b04c / 75%", className: "bg-tape" },
+  { name: "sticky-yellow", value: "#ffe88a", className: "bg-sticky-yellow" },
+  { name: "sticky-blue", value: "#a8d6f5", className: "bg-sticky-blue" },
+  { name: "sticky-pink", value: "#f5b8c9", className: "bg-sticky-pink" },
+  { name: "sticky-green", value: "#bfe3b5", className: "bg-sticky-green" },
+  { name: "stamp", value: "#b82438", className: "bg-stamp" },
+  { name: "void", value: "#121212", className: "bg-void" },
+  { name: "void-mono", value: "#171717", className: "bg-void-mono" },
+  { name: "rule", value: "#9ec7eb / 70%", className: "bg-rule" },
+];
+
+const storyTilts = [
+  { name: "tilt-left-lg", value: "-3deg", className: "tilt-left-lg" },
+  { name: "tilt-left", value: "-2deg", className: "tilt-left" },
+  { name: "tilt-left-sm", value: "-1deg", className: "tilt-left-sm" },
+  { name: "tilt-right-sm", value: "1deg", className: "tilt-right-sm" },
+  { name: "tilt-right", value: "2deg", className: "tilt-right" },
+  { name: "tilt-right-lg", value: "3deg", className: "tilt-right-lg" },
+];
+
 const buttonVariants: ButtonVariant[] = ["primary", "secondary", "ghost"];
 
 // Real Stack of this site plus the In progress status (spec: Content model).
@@ -105,6 +130,38 @@ export default function StyleguidePage() {
                 />
                 <div className="mt-2">
                   <TokenLabel name={color.name} value={color.value} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Section>
+
+        <Section id="story-tokens" title="Story tokens">
+          <ul className="grid grid-cols-2 gap-6 md:grid-cols-4">
+            {storyColors.map((color) => (
+              <li key={color.name}>
+                <div
+                  className={`h-16 rounded-md border border-border ${color.className}`}
+                />
+                <div className="mt-2">
+                  <TokenLabel name={color.name} value={color.value} />
+                </div>
+              </li>
+            ))}
+          </ul>
+          <h3 className="mt-12 text-h3">Shadow and tilt</h3>
+          <ul className="mt-6 grid grid-cols-2 gap-8 md:grid-cols-4">
+            <li>
+              <div className="h-16 rounded-sm bg-paper shadow-paper" />
+              <div className="mt-2">
+                <TokenLabel name="shadow-paper" value="y10 blur22 -2 / 30%" />
+              </div>
+            </li>
+            {storyTilts.map((tilt) => (
+              <li key={tilt.name}>
+                <div className={`h-16 rounded-sm bg-paper ${tilt.className}`} />
+                <div className="mt-2">
+                  <TokenLabel name={tilt.name} value={tilt.value} />
                 </div>
               </li>
             ))}

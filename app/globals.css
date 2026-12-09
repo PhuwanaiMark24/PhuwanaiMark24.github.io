@@ -87,12 +87,71 @@
 
   /* Layout (DESIGN.md §4) */
   --container-page: 1120px;
+
+  /*
+   * Story tokens (docs/v2/DESIGN-v2.md §3, exceptions E3/E4).
+   * Use ONLY inside components/story/ and app/(story)/. Values come from
+   * docs/v2/figma-and-assets.md. Hex with 8 digits = colour + opacity.
+   */
+  --color-paper: #fbf6e8;
+  --color-ink: #1f2433;
+  --color-tape: #f2b04cbf; /* 75% */
+  --color-sticky-yellow: #ffe88a;
+  --color-sticky-blue: #a8d6f5;
+  --color-sticky-pink: #f5b8c9;
+  --color-sticky-green: #bfe3b5;
+  --color-stamp: #b82438;
+  --color-void: #121212;
+  --color-void-mono: #171717; /* dark scenes / monochrome world */
+  --color-rule: #9ec7ebb3; /* 70% */
+
+  /* Two shadow levels: paper objects (shadow-paper) and text on images (text-shadow-image) */
+  --shadow-paper: 0 10px 22px -2px rgb(0 0 0 / 0.3);
+  --text-shadow-image: 0 2px 6px rgb(0 0 0 / 0.55);
+
+  /* Tilt scale (−3°…+3°), used through the tilt-* utilities below */
+  --tilt-left-lg: -3deg;
+  --tilt-left: -2deg;
+  --tilt-left-sm: -1deg;
+  --tilt-right-sm: 1deg;
+  --tilt-right: 2deg;
+  --tilt-right-lg: 3deg;
+
+  /* Motion: durations (read by CSS and by GSAP) and two easings */
+  --duration-fast: 150ms;
+  --duration-base: 400ms;
+  --duration-slow: 900ms;
+  --ease-story-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-story-inout: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 /* Fonts come from next/font CSS variables set on <html> in layout.tsx. */
 @theme inline {
   --font-sans: var(--font-inter);
   --font-mono: var(--font-jetbrains-mono);
+  /* Story layer only: set by app/(story)/layout.tsx */
+  --font-display: var(--font-instrument-serif);
+  --font-typewriter: var(--font-special-elite);
+}
+
+/* Tilt utilities: one class per step of the tilt scale. */
+@utility tilt-left-lg {
+  rotate: var(--tilt-left-lg);
+}
+@utility tilt-left {
+  rotate: var(--tilt-left);
+}
+@utility tilt-left-sm {
+  rotate: var(--tilt-left-sm);
+}
+@utility tilt-right-sm {
+  rotate: var(--tilt-right-sm);
+}
+@utility tilt-right {
+  rotate: var(--tilt-right);
+}
+@utility tilt-right-lg {
+  rotate: var(--tilt-right-lg);
 }
 
 /* Dark only: native controls and scrollbars use dark styling too. */
