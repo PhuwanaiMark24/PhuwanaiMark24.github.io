@@ -104,7 +104,6 @@
   --color-void: #121212;
   --color-void-mono: #171717; /* dark scenes / monochrome world */
   --color-rule: #9ec7ebb3; /* 70% */
-  --color-light: #ffffff; /* text on dark room images */
 
   /* Two shadow levels: paper objects (shadow-paper) and text on images (text-shadow-image) */
   --shadow-paper: 0 10px 22px -2px rgb(0 0 0 / 0.3);

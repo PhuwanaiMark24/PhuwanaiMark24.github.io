@@ -109,7 +109,7 @@ export default function StoryShell() {
       <ChapterNav current={currentChapter} onSelect={handleSelect} />
       <a
         href="/skip"
-        className="fixed bottom-4 left-8 z-10 font-handwriting text-hand text-light text-shadow-image hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="fixed bottom-4 left-8 z-10 font-handwriting text-hand text-paper/80 text-shadow-image hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         skip the tour →
       </a>
