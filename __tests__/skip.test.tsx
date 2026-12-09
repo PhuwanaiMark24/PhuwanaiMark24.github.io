@@ -63,7 +63,7 @@ test("the timeline shows each entry with its date and long text", () => {
 
   const section = screen.getByRole("region", { name: "Where I've been" });
   for (const item of timeline) {
-    // Two entries share "Nov 2026 – present", so check that the date appears.
+    // A date can be shared by entries, so check that it appears at least once.
     expect(within(section).getAllByText(item.date).length).toBeGreaterThan(0);
     expect(within(section).getByText(item.long)).toBeTruthy();
   }

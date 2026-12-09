@@ -1508,3 +1508,14 @@ test("leaving the page reverts what scene 1 made", () => {
 
   expect(gsapMock.revert).toHaveBeenCalled();
 });
+
+test("scene 5 is the real Where I've been scene: its quote, three entry buttons, and a section with its own height", () => {
+  render(<StoryShell />);
+
+  const scene = document.getElementById("scene-5")!;
+  expect(within(scene).getByRole("heading", { level: 2, name: chapters[5].name })).toBeTruthy();
+  expect(within(scene).getByText("Everything moves so fast, you forget who you are.")).toBeTruthy();
+  expect(within(scene).getAllByRole("list")[0].querySelectorAll("button")).toHaveLength(3);
+  // A tall scene (like scene 1): not centred in one screen.
+  expect(scene.className).not.toContain("min-h-screen");
+});

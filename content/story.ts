@@ -104,7 +104,7 @@ export const timeline = [
     long: "At the AI Hackathon Route Optimization 2026, hosted by Bangkok University, 264 teams competed and 30 reached the final. We earned an Honorable Mention. My part: I collected the data, studied routing algorithms and chose how to adapt them, then briefed AI to write the code. I read that code to check it was correct. The solver hit the service target on 4 of 4 days (baseline: 0), raised contribution by 26.4%, and wasted no concrete.",
   },
   {
-    date: "Nov 2026 – present",
+    date: "Oct 2026 – present",
     title: "CEDT Solution : Capstone",
     line: "UX/UI and frontend on a live platform, working with backend, DevOps and PM.",
     long: "CEDT Solution is the student developer club that works like the department's software house. Students design, solve problems and build real products that the department uses, and the platform keeps growing. On the Capstone platform I work as the UX/UI designer and frontend developer, together with backend, DevOps and a project manager. Every two weeks we report progress to the TAs and professors.",
@@ -116,6 +116,26 @@ export const timeline = [
     long: "I built this site from zero to show real progress. Version 1 was simple, with a few small features. Version 2 turns the page into a story you scroll through, scene by scene. Version 3 is planned: 3D, with a full backend connected so visitors can interact.",
   },
 ];
+
+// Scene 5: the quote on the chapter card (content draft §1), the three times of
+// day on the badge, the three photos of the sky and their alt texts, and the
+// label of the dialog's button. The same room is shown three times, so only the
+// first photo has an alt: a screen reader hears the room once. With reduced
+// motion only the night photo is shown, with its own alt.
+export const whereIveBeenQuote =
+  "Everything moves so fast, you forget who you are.";
+export const timePhases = ["sunset", "dusk", "night"] as const;
+export const skyImages = [
+  {
+    src: "/story/rooms/room-2-sunset.webp",
+    alt: "The home office again, with the sky in the bay window going from sunset to dusk to night.",
+  },
+  { src: "/story/rooms/room-3-dusk.webp", alt: "" },
+  { src: "/story/rooms/room-4-night.webp", alt: "" },
+];
+export const skyNightAlt =
+  "The home office at night, with city lights in the distance through the bay window.";
+export const closeLabel = "Close";
 
 // Scene 6: Contact (content draft §5, confirmed by the Owner).
 export const storyContact = {

@@ -207,3 +207,34 @@ export const deskLayout = {
   hint: { left: 11.4, top: 59.7 },
   arrow: { left: 23.1, top: 62.8, width: 18.6 },
 };
+
+// Scene 5: the sky changes from sunset to dusk to night while the Visitor
+// scrolls through a 400vh track. Every number below is a share of the track
+// (0 = the scene reaches the top, 1 = the end). Tune by eye here.
+// - dusk / night: when each photo fades in over the one below it.
+// - entries: when each timeline card appears (the first with the sunset, the
+//   second as the sky turns to dusk, the third as it turns to night).
+// - fly: how many px a card rises while it appears.
+export const sky = {
+  scrub: 0.6,
+  fly: 40,
+  dusk: { at: 0.3, duration: 0.15 },
+  night: { at: 0.65, duration: 0.15 },
+  entries: [
+    { at: 0.04, duration: 0.08 },
+    { at: 0.4, duration: 0.07 },
+    { at: 0.74, duration: 0.07 },
+  ],
+};
+
+// 0 = sunset, 1 = dusk, 2 = night: the badge changes half way through each fade.
+export const skyPhaseAt = (progress: number) =>
+  progress >= sky.night.at + sky.night.duration / 2
+    ? 2
+    : progress >= sky.dusk.at + sky.dusk.duration / 2
+      ? 1
+      : 0;
+
+// How many cards have started to appear (they can be reached with Tab then).
+export const entriesShownAt = (progress: number) =>
+  sky.entries.filter((entry) => progress >= entry.at).length;

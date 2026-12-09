@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import ChapterNav from "@/components/story/ChapterNav";
 import { chapters } from "@/components/story/chapters";
 import { gsap, ScrollTrigger, setupGsap } from "@/components/story/gsap-setup";
+import SceneFive from "@/components/story/SceneFive";
 import SceneOne from "@/components/story/SceneOne";
 import SceneZero from "@/components/story/SceneZero";
 import StillCard from "@/components/story/StillCard";
@@ -168,7 +169,7 @@ export default function StoryShell() {
             id={chapter.id}
             aria-label={chapter.name}
             className={
-              chapter.id === "scene-1"
+              chapter.id === "scene-1" || chapter.id === "scene-5"
                 ? undefined // a tall scene: it has its own height
                 : "flex min-h-screen items-center justify-center"
             }
@@ -183,6 +184,8 @@ export default function StoryShell() {
               />
             ) : chapter.id === "scene-1" ? (
               <SceneOne reducedMotion={reducedMotion} ownerName={site.name} />
+            ) : chapter.id === "scene-5" ? (
+              <SceneFive reducedMotion={reducedMotion} />
             ) : card ? (
               <StillCard
                 title={card.title}

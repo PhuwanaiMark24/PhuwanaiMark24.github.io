@@ -118,6 +118,9 @@
   --tilt-right-sm: 1deg;
   --tilt-right: 2deg;
   --tilt-right-lg: 3deg;
+  /* Scene 5 cards turn 1.5 degrees (Figma S5: chapter card and entries) */
+  --tilt-left-md: -1.5deg;
+  --tilt-right-md: 1.5deg;
 
   /* Hand-lettered labels (Figma: 28px). Font is Caveat until the Owner's SVG. */
   --text-hand: 28px;
@@ -159,6 +162,19 @@
   --spacing-laptop-w: calc(max(100%, 100vh * 3840 / 2143) * 0.5746);
   --aspect-laptop: 1.5065;
 
+  /* Scene 5 (Figma S5A-C): the track is 400vh so the sky has room to change
+     while the Visitor reads; an entry card is 340px wide and at least 112px
+     tall (it grows with its text); the time badge is 150x34; the entry title
+     is Instrument Serif 28px. */
+  --spacing-sky-scroll: 400vh;
+  --spacing-entry-w: 340px;
+  --spacing-entry-h: 112px;
+  --spacing-badge-w: 150px;
+  --spacing-badge-h: 34px;
+  --text-entry-title: 28px;
+  --text-entry-title--line-height: 1.2;
+  --text-entry-title--font-weight: 400;
+
   /* Eyelids (Figma S0B): each lid ends in a wide ellipse. */
   --radius-ellipse: 50%;
 
@@ -189,6 +205,12 @@
   --font-typewriter: var(--font-special-elite);
   --font-handwriting: var(--font-caveat);
 }
+
+/* A window that is not tall (a laptop browser is about 650px tall; Figma's
+   frame is 720). Scene 5 uses `short:` to use less height: the column starts
+   higher and the one-line summary on a card is kept for screen readers only
+   (the long text is one click away). The same height as in motion.ts: none. */
+@custom-variant short (@media (max-height: 800px));
 
 /* Duration utilities: Tailwind has no theme namespace for durations. */
 @utility duration-fast {
@@ -228,6 +250,12 @@
 }
 @utility tilt-right-lg {
   rotate: var(--tilt-right-lg);
+}
+@utility tilt-left-md {
+  rotate: var(--tilt-left-md);
+}
+@utility tilt-right-md {
+  rotate: var(--tilt-right-md);
 }
 @utility tilt-right-xl {
   rotate: var(--tilt-right-xl);
