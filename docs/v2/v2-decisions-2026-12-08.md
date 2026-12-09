@@ -74,6 +74,7 @@
 **งบประสิทธิภาพ:** ภาพห้อง WebP ≤ ~300 KB (2560 px) · loop พื้นหลัง (ถ้ามี) สั้น 2–4 วินาที มีภาพนิ่งสำรอง · มือถือลด motion เสริม · ทดสอบ reduced-motion ทุกฉาก
 
 ## เช็กลิสต์ Capstone — ก่อนวางภาพจริง (ก่อนรอบ 3)
+> 9 ธ.ค.: Owner สั่งใส่รูปในโพลารอยด์ฉาก 1 ตั้งแต่รอบ 1 (ticket 09) · `capstone.webp` ตรวจด้วยตาแล้ว เป็นข้อมูลทดสอบ (`demo2`, `demo po ta`) ไม่มีอีเมล รูปโปรไฟล์ หรือชื่อจริง · ไฟล์ทั้ง 3 ไม่มี EXIF · รูป AI Hackathon เป็นภาพถ่ายในงานที่มีใบหน้าคนอื่นอยู่ด้านหลัง → Owner เบลอแล้ว (`ai-route-optimization-2026-blurred.webp`, ใช้แทนไฟล์เดิมในโปรเจกต์) · Capstone Owner ตัดสินว่าไม่ต้องเบลอ · รายการด้านล่างยังใช้กับภาพของรอบ 3
 - [ ] เบลอ/แทนที่ชื่อ-นามสกุล, รหัสนิสิต, อีเมล, เบอร์, เกรดรายบุคคล, รูปโปรไฟล์
 - [ ] ดูแถบเบราว์เซอร์/URL/แท็บอื่น/การแจ้งเตือน ไม่ให้หลุดเข้าภาพ
 - [ ] ใช้ข้อมูลทดสอบ (seed) แทนข้อมูลจริงถ้าถ่ายใหม่ได้
@@ -82,3 +83,15 @@
 
 ## ไฟล์ภาพใน `D:\Projects\V2Pic` (WebP 2560 px ทั้งหมด)
 base1–5.webp (เช้า/sunset/dusk/night/ไฟเปิด) · room-b-shelf.webp (ฉาก 3) · room-c-board.webp (ฉาก 4) · room-d-desk.webp (ฉาก 1; เวอร์ชัน 3840 px ใช้ใน Figma เท่านั้น ไม่เข้า repo) · room-n-notebook.webp (ฉาก 2)
+
+## จด: การคลิกโพลารอยด์ → โลกขาวดำ S1D (รอบ 3, 9 ธ.ค.)
+- ticket 09 ทำโพลารอยด์เป็น `<article>` ที่คลิกไม่ได้ (hover แค่ยกขึ้นนิดและเงาเข้มขึ้น ไม่มี cursor pointer)
+- ตอนทำการคลิกไปฉากขาวดำ **โพลารอยด์ต้องกลายเป็นปุ่มหรือลิงก์ที่ใช้คีย์บอร์ดได้** (โฟกัสได้ด้วย Tab, กด Enter/Space เปิด, มีสถานะ `focus-visible` ชัดเจน, ชื่อที่ screen reader อ่านบอกว่าเปิดอะไร) และเมื่อนั้นค่อยใส่ cursor pointer · reduced motion: เปิดโดยไม่มีการซูม/เคลื่อนไหว
+- ยังไม่ได้สร้าง ticket สำหรับเรื่องนี้ (รอ Owner สั่ง)
+
+
+## กฎ: ห้าม `transition-all` (หรือ transition ที่ครอบ opacity/transform/rotate/translate/scale) กับ element ที่ GSAP คุม (9 ธ.ค.)
+- เหตุการณ์ ticket 09: ใส่ `transition-all` ที่โพลารอยด์เพื่อทำ hover แล้ว GSAP (`from` + `invalidateOnRefresh`) อ่านค่า computed ระหว่าง transition ยังไม่จบ ได้โพลารอยด์ 1 ใบ opacity 0 ตลอด และการเอียงของทั้ง 3 ใบหาย เทสต์ที่ mock GSAP ผ่านทั้งที่ของจริงพัง
+- ใช้ `transition-lift` (เฉพาะ `top` + `box-shadow`) สำหรับ hover ของกระดาษที่ GSAP ก็ขยับ · ยกด้วย `top` ไม่ใช่ `translate` · ห้ามใช้ `transition-all`, `transition`, `transition-opacity`, `transition-transform` กับ element ที่ GSAP คุม
+- เวลาซ่อนแล้วโชว์ด้วย GSAP ให้ใช้ `gsap.set` (ซ่อน) + `gsap.to` (ค่าปลายทางเป็นตัวเลขระบุเอง) แทน `gsap.from` เมื่อ element มี CSS ที่เปลี่ยนค่าได้ (hover/transition) เพราะ `from` อ่านค่าปลายทางกลับจากหน้า
+- เทสต์ล็อกกฎนี้ไว้ใน `__tests__/story-shell.test.tsx` (โพลารอยด์) · ตรวจในเบราว์เซอร์จริงอยู่ในรายการ ticket 13

@@ -134,7 +134,7 @@ Scenes 2, 3, 4 (round 2) and the monochrome project world and admin (round 3) ar
 
 - Scenes 2, 3, 4 (round 2); monochrome project world, motion extras, `/admin`, Quotes table and Messages admin (round 3, ADR-0003).
 - The Owner's handwriting SVG (round 2); Caveat only as a temporary stand-in.
-- Capstone screenshots (need blurring first; round 3).
+- Capstone screenshots in the black-and-white world (need blurring first; round 3). The scene 1 Polaroids got their pictures in round 1 (Owner's decision, 9 Dec).
 - Custom domain, analytics, CMS, i18n, a v3 3D room.
 - Any change to `components/ui/` visuals, to `DESIGN.md`, or to the v1.1 backend.
 - Serving v1 (it stays on Vercel `portfolio-v1`, branch `v1`).
