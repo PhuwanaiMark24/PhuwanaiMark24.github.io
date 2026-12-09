@@ -37,7 +37,7 @@
 | # | วันที่ | ชื่อ | บรรทัดเดียวบนการ์ด |
 |---|---|---|---|
 | 1 | 17 Oct 2026 | AI Hackathon | Honorable Mention, 30 finalists from 264 teams. My dispatch solver hit the target 4 of 4 days (baseline: 0). |
-| 2 | Nov 2026 – present | CEDT Solution : Capstone | UX/UI and frontend on a live platform, working with backend, DevOps and PM. |
+| 2 | Oct 2026 – present | CEDT Solution : Capstone | UX/UI and frontend on a live platform, working with backend, DevOps and PM. |
 | 3 | Nov 2026 – present | Website (this portfolio) | Built from zero. Simple v1, scroll-story v2, and a 3D v3 on the way. |
 
 ### ข้อความยาวของแต่ละรายการ (เปิดเมื่อคลิกการ์ด / ใช้ในหน้า Skip the tour)
