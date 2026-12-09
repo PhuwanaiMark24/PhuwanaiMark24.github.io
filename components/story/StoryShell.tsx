@@ -1,0 +1,91 @@
+"use client";
+
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { chapters } from "@/components/story/chapters";
+import { gsap, ScrollTrigger, setupGsap } from "@/components/story/gsap-setup";
+
+const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
+
+// Tells React how to read and watch the browser's "reduce motion" setting.
+// These run in the browser only. The server always uses `false` (see below).
+function subscribe(onChange: () => void) {
+  const query = window.matchMedia(reducedMotionQuery);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+function getSnapshot() {
+  return window.matchMedia(reducedMotionQuery).matches;
+}
+function getServerSnapshot() {
+  return false;
+}
+
+// The story: scenes 0–6 stacked in scroll order. Owns two things scenes
+// need: `reducedMotion` (is the Visitor asking for less motion?) and
+// `currentChapter` (which scene is on screen). Scenes are stubs for now.
+export default function StoryShell() {
+  // true when the Visitor's system asks for reduced motion. Re-renders when
+  // they change the setting. While the server renders, it is false.
+  const reducedMotion = useSyncExternalStore(
+    subscribe,
+    getSnapshot,
+    getServerSnapshot,
+  );
+
+  // State: the number of the chapter on screen. When it changes, React
+  // re-renders the parts that show it.
+  const [currentChapter, setCurrentChapter] = useState(0);
+
+  // Ref: a handle to the real <div> in the page. It does not trigger a
+  // re-render when it changes. GSAP uses it to find only elements inside it.
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  // Effect: code that runs in the browser after the component is on screen.
+  // The function it returns is the cleanup: React runs it before the effect
+  // runs again and when the component is removed.
+  useEffect(() => {
+    setupGsap();
+
+    // gsap.context() collects every trigger and animation made inside it,
+    // so ctx.revert() can remove them all in one call. It only looks for
+    // elements inside rootRef.
+    const ctx = gsap.context(() => {
+      chapters.forEach((chapter, index) => {
+        // ScrollTrigger only watches the scroll here. It does not animate
+        // anything, so it is also used when motion is reduced.
+        ScrollTrigger.create({
+          trigger: `#${chapter.id}`,
+          start: "top center",
+          end: "bottom center",
+          onToggle: (self) => {
+            if (self.isActive) setCurrentChapter(index);
+          },
+        });
+      });
+    }, rootRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <div
+      ref={rootRef}
+      data-reduced-motion={reducedMotion}
+      data-current-chapter={currentChapter}
+    >
+      <a href="/skip">skip the tour →</a>
+      {chapters.map((chapter) => (
+        <section
+          key={chapter.id}
+          id={chapter.id}
+          aria-label={chapter.name}
+          className="flex min-h-screen items-center justify-center"
+        >
+          <h2 className="text-h1">
+            {chapter.number} {chapter.name}
+          </h2>
+        </section>
+      ))}
+    </div>
+  );
+}

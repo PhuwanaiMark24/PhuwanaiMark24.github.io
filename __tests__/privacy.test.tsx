@@ -34,14 +34,14 @@ test("Privacy page is not a Section: no regions on the page", () => {
   expect(screen.queryAllByRole("region")).toHaveLength(0);
 });
 
-test("a Visitor can get back to the home page through the Navbar", () => {
+test("the Navbar links lead to the Skip the tour Sections", () => {
   render(<Privacy />);
 
   const nav = screen.getByRole("navigation", { name: "Main" });
   const hrefs = within(nav)
     .getAllByRole("link")
     .map((link) => link.getAttribute("href"));
-  expect(hrefs).toEqual(["/#about", "/#projects", "/#contact"]);
+  expect(hrefs).toEqual(["/skip#built", "/skip#been", "/skip#contact"]);
 });
 
 test("Privacy page has the Footer", () => {

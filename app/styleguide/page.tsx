@@ -8,6 +8,7 @@ import Navbar from "@/components/ui/Navbar";
 import Section from "@/components/ui/Section";
 import GithubIcon from "@/components/ui/GithubIcon";
 import Tag from "@/components/ui/Tag";
+import { skipNavLinks } from "@/content/story";
 
 // Dev-facing page for checking Tokens and Base components by eye (DESIGN.md §11).
 // Not linked from the Navbar and hidden from search engines.
@@ -273,7 +274,7 @@ export default function StyleguidePage() {
             out with the Section component.
           </p>
           <div className="mt-4 border border-dashed border-border-strong">
-            <Navbar />
+            <Navbar links={skipNavLinks} />
           </div>
         </Section>
 

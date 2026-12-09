@@ -3,6 +3,7 @@
 import { expect, test } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import Skip from "@/app/skip/page";
+import { site } from "@/content/site";
 import { timeline } from "@/content/story";
 
 const sectionNames = ["What I've built", "Where I've been", "Let's talk."];
@@ -33,7 +34,7 @@ test("Navbar links point only to Sections on this page", () => {
     .map((link) => link.getAttribute("href"));
   const sectionIds = screen
     .getAllByRole("region")
-    .map((section) => `#${section.id}`);
+    .map((section) => `/skip#${section.id}`);
   expect(hrefs).toEqual(sectionIds);
 });
 
@@ -83,4 +84,68 @@ test("Skip page has the Footer and no story components", () => {
   render(<Skip />);
 
   expect(screen.getByRole("contentinfo")).toBeTruthy();
+});
+
+// The tests below were moved here from the old v1 home page test.
+
+test("the one level-1 heading is the Owner's name", () => {
+  render(<Skip />);
+
+  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(site.name);
+});
+
+test("every external link opens in a new tab with rel noopener noreferrer", () => {
+  render(<Skip />);
+
+  const external = screen
+    .getAllByRole("link")
+    .filter((link) => /^https?:\/\//.test(link.getAttribute("href") ?? ""));
+  expect(external.length).toBeGreaterThan(0);
+
+  for (const link of external) {
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+  }
+});
+
+test("Contact has a mailto: link to the Owner's email", () => {
+  render(<Skip />);
+
+  const contact = screen.getByRole("region", { name: "Let's talk." });
+  const mailLinks = within(contact)
+    .getAllByRole("link")
+    .filter((link) => link.getAttribute("href")?.startsWith("mailto:"));
+  expect(mailLinks.map((link) => link.getAttribute("href"))).toEqual([
+    `mailto:${site.email}`,
+  ]);
+});
+
+test("the Resume link is an anchor to the Resume PDF with download", () => {
+  render(<Skip />);
+
+  const contact = screen.getByRole("region", { name: "Let's talk." });
+  const resume = within(contact).getByRole("link", { name: "Download resume" });
+  expect(resume.getAttribute("href")).toBe("/resume.pdf");
+  expect(resume.hasAttribute("download")).toBe(true);
+});
+
+test("Footer shows the copyright line and a GitHub link, and is not a Section", () => {
+  render(<Skip />);
+
+  const footer = screen.getByRole("contentinfo");
+  expect(footer.textContent).toMatch(/© \d{4} Phuwanai Mark/);
+
+  const github = within(footer).getByRole("link", { name: "GitHub" });
+  expect(github.getAttribute("href")).toBe(site.githubUrl);
+
+  expect(screen.getAllByRole("region")).toHaveLength(3);
+  expect(within(footer).queryAllByRole("region")).toHaveLength(0);
+});
+
+test("every link has an accessible name, including icon-only links", () => {
+  render(<Skip />);
+
+  const allLinks = screen.getAllByRole("link");
+  const namedLinks = screen.getAllByRole("link", { name: /\S/ });
+  expect(namedLinks).toHaveLength(allLinks.length);
 });

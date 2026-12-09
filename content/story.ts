@@ -4,6 +4,14 @@
 // confirmed; use a `[[TODO: ...]]` Placeholder instead. Never state a rank
 // for the Hackathon: the organizer did not publish one.
 
+// Navbar links of the Skip the tour page. Hrefs match the Section ids there.
+// "/skip#..." (not "#...") so the same links work from /privacy too.
+export const skipNavLinks = [
+  { label: "Projects", href: "/skip#built" },
+  { label: "Timeline", href: "/skip#been" },
+  { label: "Contact", href: "/skip#contact" },
+];
+
 // Scene 1: the three project Polaroids (content draft §2).
 export const storyProjects = [
   {

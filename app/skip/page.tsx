@@ -7,7 +7,12 @@ import Container from "@/components/ui/Container";
 import Navbar from "@/components/ui/Navbar";
 import Section from "@/components/ui/Section";
 import { site } from "@/content/site";
-import { storyContact, storyProjects, timeline } from "@/content/story";
+import {
+  skipNavLinks,
+  storyContact,
+  storyProjects,
+  timeline,
+} from "@/content/story";
 
 // "Skip the tour": every round-1 item of the story as a still page. It is also
 // the fallback for Visitors with JavaScript off. v1 Tokens and components only,
@@ -16,17 +21,10 @@ export const metadata: Metadata = {
   title: "Skip the tour",
 };
 
-// Hrefs must match the Section ids below.
-const navLinks = [
-  { label: "Projects", href: "#built" },
-  { label: "Timeline", href: "#been" },
-  { label: "Contact", href: "#contact" },
-];
-
 export default function Skip() {
   return (
     <>
-      <Navbar links={navLinks} />
+      <Navbar links={skipNavLinks} />
       <main>
         <Container>
           <div className="pt-12 md:pt-24">
