@@ -388,7 +388,7 @@ export default function SceneZero({
         >
           <div
             data-door-box
-            className="absolute left-0 top-1/2 aspect-door min-h-full w-full -translate-y-1/2"
+            className="absolute left-0 top-1/2 aspect-door min-h-door w-full -translate-y-1/2"
           >
             {/* Depth (perspective) for the turning door. Flip: for a left hinge
                 the picture is mirrored (the photo has the hinge on the right). */}

@@ -704,7 +704,7 @@ test("the door photo box is as wide as the screen, taller than it, and centred u
   render(<StoryShell />);
 
   const box = doorEl()!.querySelector("[data-door-box]") as HTMLElement;
-  for (const name of ["w-full", "min-h-full", "aspect-door", "top-1/2", "-translate-y-1/2"]) {
+  for (const name of ["w-full", "min-h-door", "aspect-door", "top-1/2", "-translate-y-1/2"]) {
     expect(box.className).toContain(name);
   }
 });
@@ -715,8 +715,14 @@ test("while the door swings, the shrinking free edge of the photo still covers t
   const perspective = Number(/--perspective-door:\s*(\d+)px/.exec(css)![1]);
   const [aspectW, aspectH] = /--aspect-door:\s*(\d+)\s*\/\s*(\d+)/.exec(css)!.slice(1).map(Number);
 
-  for (const [width, height] of [[1920, 1080], [1280, 720], [2560, 1440], [1440, 900]]) {
-    const boxHeight = Math.max(height, (width * aspectH) / aspectW);
+  const doorMinHeight = Number(/--door-min-height:\s*(\d+)%/.exec(css)![1]) / 100;
+
+  // Desktops and phones/tablets in portrait (the box is only as tall as the screen there).
+  for (const [width, height] of [
+    [1920, 1080], [1280, 720], [2560, 1440], [1440, 900],
+    [390, 844], [390, 667], [360, 640], [768, 1024], [820, 1180], [1024, 1366],
+  ]) {
+    const boxHeight = Math.max(height * doorMinHeight, (width * aspectH) / aspectW);
     // The free edge is this far from the hinge, and moves away from the viewer.
     const reach = (width * (doorPhoto.hingeAt - doorPhoto.doorLeft)) / 100;
     const away = reach * Math.sin((door.swingDegrees * Math.PI) / 180);

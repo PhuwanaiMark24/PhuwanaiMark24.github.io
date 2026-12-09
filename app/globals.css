@@ -142,6 +142,10 @@
   --perspective-door: 3600px;
   /* The door photo (door-tall.webp) is 938x1024: taller than the screen. */
   --aspect-door: 938 / 1024;
+  /* The door box is at least this much of the screen height. On a phone the
+     box would only be as tall as the screen, and the free edge of the swinging
+     door (it gets smaller as it moves away) left a cream gap at top and bottom. */
+  --door-min-height: 130%;
 
   /* Scene 1 (Figma S1A): the scene is 500vh tall so the camera has room to
      walk, zoom into the laptop and rest while the Polaroids are read; the
@@ -233,6 +237,10 @@
 }
 @utility duration-slow {
   transition-duration: var(--duration-slow);
+}
+
+@utility min-h-door {
+  min-height: var(--door-min-height);
 }
 
 /* Hover on paper that GSAP also animates (the Polaroids): only `top` and the
