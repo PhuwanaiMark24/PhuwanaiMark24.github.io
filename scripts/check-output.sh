@@ -81,6 +81,51 @@ else
   fi
 fi
 
+# 1b. The story page (v2): a <noscript> link to /skip, Open Graph tags for a
+#     shared link, and the og:image file must be served. `fetch /` left the page
+#     in $body above, but only if it answered 200.
+fetch /
+if [ "$status" = 200 ]; then
+  if ! echo "$body" | grep -q '<noscript>.*href="/skip"'; then
+    fail "Home page (/) has no <noscript> link to /skip. Visitors without JavaScript cannot reach the plain page (app/(story)/page.tsx)."
+  fi
+  for og in title description type image; do
+    if ! echo "$body" | grep -q "<meta property=\"og:$og\" content=\"[^\"]"; then
+      fail "Home page (/) has no og:$og meta tag. Set openGraph in app/(story)/page.tsx."
+    fi
+  done
+  # The og:image URL is absolute (it uses the Production URL). Take its path and
+  # ask the site we are checking, so this also works on localhost and Previews.
+  og_image=$(echo "$body" | grep -o '<meta property="og:image" content="[^"]*"' | head -1 | sed 's/.*content="//; s/"$//')
+  og_path=$(echo "$og_image" | sed -E 's#^https?://[^/]+##')
+  if [ -n "$og_path" ]; then
+    og_status=$(curl -s -o /dev/null -w '%{http_code}' "$base_url$og_path")
+    if [ "$og_status" != 200 ]; then
+      fail "og:image ($og_path) returned HTTP $og_status, expected 200."
+    fi
+  fi
+fi
+
+# 1c. The Skip page (/skip) holds the real text of the story. It must exist,
+#     have no Placeholder and stay indexable.
+fetch /skip
+if [ "$status" != 200 ]; then
+  fail "Skip page: GET /skip returned HTTP $status, expected 200. Check app/skip/page.tsx."
+else
+  check_no_todo /skip
+  if echo "$body" | grep -q "$noindex"; then
+    fail "Skip page (/skip) has a noindex directive. Remove robots noindex from app/skip/page.tsx."
+  fi
+fi
+
+# 1d. The nine room pictures the story uses must be served.
+for room in room-1-morning room-desk-3840 room-notebook room-shelf room-board room-2-sunset room-3-dusk room-4-night room-5-lamp; do
+  status=$(curl -s -o /dev/null -w '%{http_code}' "$base_url/story/rooms/$room.webp")
+  if [ "$status" != 200 ]; then
+    fail "Room picture missing: GET /story/rooms/$room.webp returned HTTP $status. Add it to public/story/rooms/."
+  fi
+done
+
 # 2. The Styleguide must exist, have no Placeholder and stay out of search results.
 fetch /styleguide
 if [ "$status" != 200 ]; then
