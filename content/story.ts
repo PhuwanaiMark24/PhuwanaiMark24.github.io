@@ -17,6 +17,8 @@ export const skipNavLinks = [
 export const loaderQuote =
   "\"Great code won't save you if you can't work with AI.\"";
 export const openDoorLabel = "Open the door";
+// Subtitle for the door sound (Figma S0B). Round 1 has no sound file yet.
+export const doorCaption = "[ a door creaks open ]";
 export const loaderImageAlt =
   "A bright home office: a white desk under a bay window with a laptop, a desk lamp and a pink notebook, a dark bookshelf on the left and a cork board on the right.";
 

@@ -134,6 +134,10 @@
   --spacing-door-w: 240px;
   --spacing-door-h: 58px;
 
+  /* Eyelids (Figma S0B): each lid ends in a 190px-tall ellipse. */
+  --spacing-lid-curve: 190px;
+  --radius-ellipse: 50%;
+
   /* Chapter tabs (Figma 1280x720): 70x50 Post-its, 12px apart, starting at
      y=140. Only 32px peek in from the right edge (38px hidden); the active
      tab peeks 50px (20px hidden). */

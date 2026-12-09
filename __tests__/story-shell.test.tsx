@@ -8,6 +8,7 @@ import { chapters } from "@/components/story/chapters";
 import {
   comingSoon,
   loaderImageAlt,
+  doorCaption,
   loaderQuote,
   openDoorLabel,
   stillCards,
@@ -20,6 +21,7 @@ const gsapMock = vi.hoisted(() => ({
   registerPlugin: vi.fn(),
   to: vi.fn(),
   from: vi.fn(),
+  fromTo: vi.fn(),
   timeline: vi.fn(),
 }));
 
@@ -33,6 +35,7 @@ vi.mock("gsap", () => ({
     },
     to: gsapMock.to,
     from: gsapMock.from,
+    fromTo: gsapMock.fromTo,
     timeline: gsapMock.timeline,
   },
 }));
@@ -87,12 +90,13 @@ function openTheDoor() {
 }
 
 // jsdom has no matchMedia, so each test sets what the Visitor "prefers".
-function setReducedMotion(matches: boolean) {
-  window.matchMedia = vi.fn().mockReturnValue({
-    matches,
+// `wide` says whether the screen is at least as wide as the md breakpoint.
+function setReducedMotion(matches: boolean, wide = true) {
+  window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+    matches: query.includes("prefers-reduced-motion") ? matches : wide,
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
-  });
+  }));
 }
 
 beforeEach(() => {
@@ -108,6 +112,7 @@ beforeEach(() => {
   gsapMock.create.mockClear();
   gsapMock.to.mockClear();
   gsapMock.from.mockClear();
+  gsapMock.fromTo.mockClear();
   gsapMock.timeline.mockClear();
   setReducedMotion(false);
 });
@@ -405,4 +410,105 @@ test("with reduced motion: the room and quote 1 on a card, no button, no lock, t
   expect(gsapMock.to).not.toHaveBeenCalled();
   expect(gsapMock.from).not.toHaveBeenCalled();
   expect(gsapMock.timeline).not.toHaveBeenCalled();
+});
+
+// ---- Scene 0: the eyes open ----
+
+// The stitch line still finishes (so the button appears), but the eyes tweens
+// never end, so the eyelids stay on the page.
+function keepEyesRunning() {
+  gsapMock.to.mockImplementation(
+    (_target: unknown, vars?: { clipPath?: string; onComplete?: () => void }) => {
+      if (vars?.clipPath) vars.onComplete?.();
+    },
+  );
+}
+
+const eyelids = () => document.querySelectorAll("[data-eyelid]");
+// Every value that GSAP was asked to animate, from all to() calls.
+const toVars = () => gsapMock.to.mock.calls.map((call) => call[1]);
+
+test("pressing the button fades the loader, opens both eyelids and types the subtitle", () => {
+  // Keep the eyes tweens "running" so the eyelids are still there to look at.
+  keepEyesRunning();
+  render(<StoryShell />);
+  openTheDoor();
+
+  expect(eyelids()).toHaveLength(2);
+  const vars = toVars();
+  expect(vars.some((v) => v.opacity === 0)).toBe(true); // loader fade
+  expect(vars.some((v) => v.yPercent === -100)).toBe(true); // upper lid
+  expect(vars.some((v) => v.yPercent === 100)).toBe(true); // lower lid
+  expect(vars.some((v) => v.letters === doorCaption.length)).toBe(true); // typing
+  // The room goes from blurred to sharp, and the filter is cleared at the end.
+  expect(gsapMock.fromTo).toHaveBeenCalledTimes(1);
+  expect(gsapMock.fromTo.mock.calls[0][1]).toEqual({ filter: "blur(5px)" });
+  expect(gsapMock.fromTo.mock.calls[0][2].clearProps).toBe("filter");
+});
+
+test("the eyelids never take clicks while they are open or closing", () => {
+  keepEyesRunning();
+  render(<StoryShell />);
+  openTheDoor();
+
+  for (const lid of eyelids()) {
+    expect(lid.className).toContain("pointer-events-none");
+  }
+});
+
+test("once the eyes are open, the eyelids are removed from the page", () => {
+  render(<StoryShell />); // the default mock finishes every tween at once
+  openTheDoor();
+
+  expect(eyelids()).toHaveLength(0);
+});
+
+test("on a narrow screen the room is not blurred, but the eyelids still open", () => {
+  setReducedMotion(false, false);
+  keepEyesRunning();
+  render(<StoryShell />);
+  openTheDoor();
+
+  expect(gsapMock.fromTo).not.toHaveBeenCalled();
+  expect(toVars().some((v) => v.yPercent === -100)).toBe(true);
+  expect(eyelids()).toHaveLength(2);
+});
+
+test("screen readers get the whole subtitle at once", () => {
+  render(<StoryShell />);
+  openTheDoor();
+
+  // One copy is announced (sr-only); the typed and spacer copies are hidden.
+  const announced = screen.getAllByText(doorCaption).filter(
+    (el) => el.getAttribute("aria-hidden") !== "true",
+  );
+  expect(announced).toHaveLength(1);
+  expect(announced[0].className).toContain("sr-only");
+});
+
+test("with reduced motion the subtitle is shown at once, with no eyelids or blur", () => {
+  setReducedMotion(true);
+  render(<StoryShell />);
+
+  const shown = screen.getAllByText(doorCaption);
+  expect(shown.length).toBeGreaterThan(0);
+  expect(eyelids()).toHaveLength(0);
+  expect(gsapMock.fromTo).not.toHaveBeenCalled();
+  expect(gsapMock.to).not.toHaveBeenCalled();
+});
+
+test("leaving in the middle of the eyes opening reverts everything and leaves nothing behind", () => {
+  vi.useFakeTimers();
+  keepEyesRunning(); // the tweens never finish
+  const { unmount } = render(<StoryShell />);
+  openTheDoor();
+  expect(eyelids()).toHaveLength(2);
+  gsapMock.revert.mockClear();
+
+  unmount();
+
+  expect(gsapMock.revert).toHaveBeenCalled();
+  expect(eyelids()).toHaveLength(0);
+  expect(document.documentElement.style.overflow).toBe("");
+  expect(vi.getTimerCount()).toBe(0);
 });

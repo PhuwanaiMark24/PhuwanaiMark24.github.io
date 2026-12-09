@@ -11,3 +11,16 @@ export const stitchCreep = 2;
 
 // Scene 0: if the image has not loaded after this long, stop waiting.
 export const loaderTimeoutMs = 8000;
+
+// Scene 0, eyes opening. These numbers are used by GSAP only, so there is no
+// CSS token for them. Lids and the blur-to-sharp run for `eyesOpen` seconds
+// (longer than duration.slow: waking up should feel slow). The subtitle starts
+// `captionDelay` seconds after pressing and types for `captionType` seconds.
+export const eyesOpen = 1.4;
+export const captionDelay = 0.5;
+export const captionType = 1.0;
+export const eyesBlur = "blur(5px)"; // Figma S0B
+
+// The blur is skipped below this width (Tailwind's md breakpoint): blurring a
+// full-screen 2560px image is heavy for phones. The eyelids still open.
+export const blurMinWidth = "(min-width: 768px)";

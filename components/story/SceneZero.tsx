@@ -5,12 +5,22 @@ import Image from "next/image";
 import { Circle } from "lucide-react";
 import { gsap } from "@/components/story/gsap-setup";
 import {
+  blurMinWidth,
+  captionDelay,
+  captionType,
   duration,
+  eyesBlur,
+  eyesOpen,
   loaderTimeoutMs,
   stitchCreep,
   stitchCreepTo,
 } from "@/components/story/motion";
-import { loaderImageAlt, loaderQuote, openDoorLabel } from "@/content/story";
+import {
+  doorCaption,
+  loaderImageAlt,
+  loaderQuote,
+  openDoorLabel,
+} from "@/content/story";
 
 const stitchCount = 30;
 
@@ -48,14 +58,24 @@ export default function SceneZero({
   const fillRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
+  const loaderRef = useRef<HTMLDivElement>(null);
+  const upperLidRef = useRef<HTMLDivElement>(null);
+  const lowerLidRef = useRef<HTMLDivElement>(null);
+  const captionBoxRef = useRef<HTMLDivElement>(null);
+  const captionRef = useRef<HTMLSpanElement>(null);
 
   // loaded: the image arrived. ready: the button may be shown.
   const [loaded, setLoaded] = useState(false);
   const [ready, setReady] = useState(false);
+  // loaderGone: the loader finished fading after the door opened.
+  // eyesDone: the eyelids finished opening, so they are removed from the page.
+  const [loaderGone, setLoaderGone] = useState(false);
+  const [eyesDone, setEyesDone] = useState(false);
   // Makes sure "done" runs only once, whichever of load, error or timeout wins.
   const doneRef = useRef(false);
 
-  const showLoader = !reducedMotion && !opened;
+  // The loader stays on screen until it has faded out after the door opened.
+  const showLoader = !reducedMotion && !loaderGone;
 
   // The image finished one way or another. ok=false means it failed or timed
   // out: show the button at once and let the page scroll.
@@ -111,6 +131,71 @@ export default function SceneZero({
     return () => ctx.revert();
   }, [loaded]);
 
+  // The door opened: fade the loader, open the eyelids while the room goes from
+  // blurred to sharp, and type the subtitle. Everything is in one gsap.context,
+  // so leaving the page at any moment reverts it all (including the blur).
+  useEffect(() => {
+    if (!opened || reducedMotion) return;
+    const blurOn = window.matchMedia(blurMinWidth).matches;
+    const start = duration.fast; // the eyes open after the loader has faded
+    const ctx = gsap.context(() => {
+      gsap.to(loaderRef.current, {
+        opacity: 0,
+        duration: duration.fast,
+        onComplete: () => setLoaderGone(true),
+      });
+      gsap.to(upperLidRef.current, {
+        yPercent: -100,
+        duration: eyesOpen,
+        delay: start,
+        ease: "power2.inOut",
+      });
+      gsap.to(lowerLidRef.current, {
+        yPercent: 100,
+        duration: eyesOpen,
+        delay: start,
+        ease: "power2.inOut",
+        onComplete: () => setEyesDone(true),
+      });
+      if (blurOn) {
+        gsap.fromTo(
+          imgRef.current,
+          { filter: eyesBlur },
+          {
+            filter: "blur(0px)",
+            duration: eyesOpen,
+            delay: start,
+            ease: "power2.inOut",
+            clearProps: "filter", // leave no inline filter behind
+          },
+        );
+      }
+      gsap.to(captionBoxRef.current, {
+        opacity: 1,
+        duration: duration.fast,
+        delay: captionDelay,
+      });
+      // Typewriter: a counter runs from 0 to the text length, and each update
+      // writes that many letters into the span.
+      const typed = { letters: 0 };
+      gsap.to(typed, {
+        letters: doorCaption.length,
+        duration: captionType,
+        delay: captionDelay,
+        ease: "none",
+        onUpdate: () => {
+          if (captionRef.current) {
+            captionRef.current.textContent = doorCaption.slice(
+              0,
+              Math.round(typed.letters),
+            );
+          }
+        },
+      });
+    }, rootRef);
+    return () => ctx.revert();
+  }, [opened, reducedMotion]);
+
   // The button pops in once.
   useEffect(() => {
     if (!ready || !buttonRef.current) return;
@@ -144,7 +229,10 @@ export default function SceneZero({
       />
 
       {showLoader && (
-        <div className="relative flex w-full max-w-page flex-col items-center px-6">
+        <div
+          ref={loaderRef}
+          className="relative z-20 flex w-full max-w-page flex-col items-center px-6"
+        >
           <p
             ref={quoteRef}
             className="text-balance text-center font-display text-quote italic text-paper"
@@ -176,6 +264,50 @@ export default function SceneZero({
               </button>
             )}
           </div>
+        </div>
+      )}
+
+      {/* Eyelids: two dark panels, each ending in a wide ellipse. They start
+          closed (no GSAP needed), open when the door opens, and are removed
+          afterwards. They never take clicks. */}
+      {opened && !reducedMotion && !eyesDone && (
+        <>
+          <div
+            ref={upperLidRef}
+            data-eyelid
+            className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-void"
+          >
+            <div className="absolute left-0 top-full h-lid-curve w-full -translate-y-1/2 scale-x-120 rounded-ellipse bg-void" />
+          </div>
+          <div
+            ref={lowerLidRef}
+            data-eyelid
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-void"
+          >
+            <div className="absolute bottom-full left-0 h-lid-curve w-full translate-y-1/2 scale-x-120 rounded-ellipse bg-void" />
+          </div>
+        </>
+      )}
+
+      {/* Subtitle for the door sound. Screen readers get the whole sentence at
+          once (sr-only); the typed copy is hidden from them. The invisible
+          copy keeps the box the same size while the letters appear. */}
+      {(opened || reducedMotion) && (
+        <div
+          ref={captionBoxRef}
+          className={`absolute bottom-12 left-1/2 z-10 grid -translate-x-1/2 rounded-sm bg-void/80 px-6 py-2 font-typewriter text-body text-paper shadow-paper ${reducedMotion ? "opacity-100" : "opacity-0"}`}
+        >
+          <span className="sr-only">{doorCaption}</span>
+          <span aria-hidden="true" className="invisible col-start-1 row-start-1">
+            {doorCaption}
+          </span>
+          <span
+            ref={captionRef}
+            aria-hidden="true"
+            className="col-start-1 row-start-1 text-center"
+          >
+            {reducedMotion ? doorCaption : ""}
+          </span>
         </div>
       )}
 
