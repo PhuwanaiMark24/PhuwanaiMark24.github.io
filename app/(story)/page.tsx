@@ -1,5 +1,28 @@
+import type { Metadata } from "next";
 import StoryShell from "@/components/story/StoryShell";
 import { site } from "@/content/site";
+import { loaderImageAlt } from "@/content/story";
+
+// Open Graph: the card a chat app or social site shows for a shared link.
+// Only the home page has it (the root layout keeps title and description for
+// every page). `metadataBase` is the Production URL, so the relative image
+// path becomes a full URL. The image is a room photo that is already served.
+export const metadata: Metadata = {
+  metadataBase: new URL(site.url),
+  openGraph: {
+    title: `${site.name} — ${site.role}`,
+    description: site.tagline,
+    type: "website",
+    images: [
+      {
+        url: "/story/rooms/room-1-morning.webp",
+        width: 2560,
+        height: 1429,
+        alt: loaderImageAlt,
+      },
+    ],
+  },
+};
 
 // The home page: the Room story. Title and description come from the root
 // layout (app/layout.tsx), so they stay the same as before.
