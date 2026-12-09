@@ -199,3 +199,10 @@
 :root {
   color-scheme: dark;
 }
+
+/* Keep room for the scrollbar always. The story locks scroll (overflow hidden)
+   until the door opens; without this the page would get wider or narrower when
+   the lock ends, and the scroll positions the story measured would be off. */
+html {
+  scrollbar-gutter: stable;
+}

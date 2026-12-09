@@ -18,3 +18,5 @@ Spec: v2 round 1 (`../spec.md`). Design: `docs/v2/DESIGN-v2.md`.
 - [ ] Only story or v1 tokens used; no arbitrary values.
 - [ ] `npm run lint`, `npm test` and `npm run build` pass locally.
 - [ ] Explanation (in Thai) of each new or changed component, its props and the React concept used.
+
+**Review follow-up (9 Dec):** the subtitle "[ a door creaks open ]" is now hidden with reduced motion (there is no door to hear opening); this replaces the earlier decision to show it. The chapter tabs also show when the loader gives up (`released`). The story page starts at the top (`history.scrollRestoration = "manual"`, restored on leave), `html { scrollbar-gutter: stable }` keeps the width the same when the scroll lock ends (so no `ScrollTrigger.refresh()` is needed), and the skip link is a `next/link`.

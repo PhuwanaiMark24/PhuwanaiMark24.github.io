@@ -448,13 +448,14 @@ export default function SceneZero({
         </div>
       )}
 
-      {/* Subtitle for the door sound. Screen readers get the whole sentence at
+      {/* Subtitle for the door sound (not with reduced motion: there is no door
+          to hear opening). Screen readers get the whole sentence at
           once (sr-only); the typed copy is hidden from them. The invisible
           copy keeps the box the same size while the letters appear. */}
-      {(opened || reducedMotion) && (
+      {opened && !reducedMotion && (
         <div
           ref={captionBoxRef}
-          className={`absolute bottom-12 left-1/2 z-20 grid -translate-x-1/2 rounded-sm bg-void/80 px-6 py-2 font-typewriter text-body text-paper shadow-paper ${reducedMotion ? "opacity-100" : "opacity-0"}`}
+          className="absolute bottom-12 left-1/2 z-20 grid -translate-x-1/2 rounded-sm bg-void/80 px-6 py-2 font-typewriter text-body text-paper opacity-0 shadow-paper"
         >
           <span className="sr-only">{doorCaption}</span>
           <span aria-hidden="true" className="invisible col-start-1 row-start-1">
@@ -464,9 +465,7 @@ export default function SceneZero({
             ref={captionRef}
             aria-hidden="true"
             className="col-start-1 row-start-1 text-center"
-          >
-            {reducedMotion ? doorCaption : ""}
-          </span>
+          />
         </div>
       )}
 

@@ -136,6 +136,8 @@ function setReducedMotion(matches: boolean, wide = true) {
 beforeEach(() => {
   image = { complete: false, naturalWidth: 0 };
   document.documentElement.style.overflow = "";
+  history.scrollRestoration = "auto";
+  window.scrollTo = vi.fn();
   // Like real GSAP, a finished tween calls its onComplete.
   gsapMock.to.mockImplementation(
     (_target: unknown, vars?: { onComplete?: () => void }) => {
@@ -419,6 +421,38 @@ test("the skip link is a dark chip like the subtitle box, above the door and the
   // The door and light layers are z-10 and the subtitle z-20: the link is above all.
   expect(doorEl()!.className).toContain("z-10");
   expect(lightEl()!.className).toContain("z-10");
+});
+
+test("when the image fails, the page unlocks and the chapter tabs show up even though the door was never opened", () => {
+  render(<StoryShell />);
+  expect(screen.queryByRole("navigation", { name: "Chapters" })).toBeNull();
+
+  fireEvent.error(screen.getByRole("img", { name: loaderImageAlt }));
+
+  expect(screen.getByRole("navigation", { name: "Chapters" })).toBeTruthy();
+});
+
+test("the story starts at the top and stops the browser from restoring an old scroll position", () => {
+  const { unmount } = render(<StoryShell />);
+
+  expect(history.scrollRestoration).toBe("manual");
+  expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
+
+  // Leaving the story (to /skip, /privacy ...) gives the old setting back.
+  unmount();
+  expect(history.scrollRestoration).toBe("auto");
+});
+
+test("the skip link is a next/link to /skip", () => {
+  render(<StoryShell />);
+
+  expect(screen.getByRole("link", { name: /skip the tour/i }).getAttribute("href")).toBe("/skip");
+});
+
+test("the page keeps room for the scrollbar, so the lock ending does not change the width", () => {
+  const css = readFileSync("app/globals.css", "utf8");
+
+  expect(css).toMatch(/html\s*\{[^}]*scrollbar-gutter:\s*stable/);
 });
 
 test("an image that is already in the cache (no load event) still shows the button", () => {
@@ -862,12 +896,11 @@ test("screen readers get the whole subtitle at once", () => {
   expect(announced[0].className).toContain("sr-only");
 });
 
-test("with reduced motion the subtitle is shown at once, with no eyelids or blur", () => {
+test("with reduced motion there is no subtitle (no door to hear), no eyelids and no blur", () => {
   setReducedMotion(true);
   render(<StoryShell />);
 
-  const shown = screen.getAllByText(doorCaption);
-  expect(shown.length).toBeGreaterThan(0);
+  expect(screen.queryByText(doorCaption)).toBeNull();
   expect(eyelids()).toHaveLength(0);
   expect(gsapMock.timeline).not.toHaveBeenCalled();
   expect(gsapMock.set).not.toHaveBeenCalled();

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import ChapterNav from "@/components/story/ChapterNav";
 import { chapters } from "@/components/story/chapters";
@@ -44,7 +45,8 @@ export default function StoryShell() {
   // waiting for the image. While neither is true (and motion is allowed), the
   // page cannot be scrolled. Reduced motion never locks, and counts as opened.
   const [opened, setOpened] = useState(false);
-  // awake: scene 0 finished its wake-up. The chapter tabs show up only then.
+  // awake: scene 0 finished its wake-up. The chapter tabs show up then, or
+  // when the loader gave up (released), or with reduced motion.
   const [awake, setAwake] = useState(false);
   const [released, setReleased] = useState(false);
   const isOpen = opened || reducedMotion;
@@ -70,6 +72,19 @@ export default function StoryShell() {
       html.style.overflow = before;
     };
   }, [locked]);
+
+  // The story always starts at the top, so the Visitor can reach the "Open the
+  // door" button. The browser must not put an old scroll position back after a
+  // reload or Back. This is only for the story page: the cleanup gives the old
+  // setting back when the Visitor leaves (to /skip, /privacy, ...).
+  useEffect(() => {
+    const before = history.scrollRestoration;
+    history.scrollRestoration = "manual";
+    window.scrollTo(0, 0);
+    return () => {
+      history.scrollRestoration = before;
+    };
+  }, []);
 
   useEffect(() => {
     setupGsap();
@@ -129,19 +144,19 @@ export default function StoryShell() {
         aria-hidden="true"
         className="fixed left-0 top-0 z-10 h-1 w-full origin-left scale-x-0 bg-sticky-yellow"
       />
-      {(reducedMotion || awake) && (
+      {(reducedMotion || awake || released) && (
         <ChapterNav
           current={currentChapter}
           onSelect={handleSelect}
           slideIn={!reducedMotion}
         />
       )}
-      <a
+      <Link
         href="/skip"
         className="fixed bottom-4 left-8 z-30 rounded-sm bg-void/80 px-6 py-2 font-handwriting text-hand text-paper shadow-paper hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         skip the tour →
-      </a>
+      </Link>
       {chapters.map((chapter) => {
         // Chapters 02–04 show a still card until round 2 builds them.
         const card = stillCards.find((item) => item.id === chapter.id);
