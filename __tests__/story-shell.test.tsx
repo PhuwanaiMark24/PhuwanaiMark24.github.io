@@ -9,7 +9,8 @@ import {
   buttonPulse,
   captionDelay,
   door,
-  hingeSign,
+  doorAway,
+  doorPhoto,
   swingAt,
   eyes,
   eyesBlurPx,
@@ -21,6 +22,7 @@ import {
   comingSoon,
   loaderImageAlt,
   doorCaption,
+  doorImageAlt,
   loaderQuote,
   openDoorLabel,
   stillCards,
@@ -564,45 +566,103 @@ const stepsOn = (selector: string) =>
 const doorTurns = () =>
   wakeSteps.filter((step) => step.vars.rotationY !== undefined);
 
-test("pressing the button shows a wooden door in front of cream light, neither takes clicks", () => {
+test("the door is a photo, on the page (invisible) from the start so it can load in advance", () => {
+  render(<StoryShell />); // the loader is still showing: nobody pressed yet
+
+  expect((doorEl() as HTMLElement).style.opacity).toBe("0");
+  const photos = doorEl()!.querySelectorAll("img");
+  expect(photos).toHaveLength(2); // still jambs + the turning door
+  photos.forEach((photo) => {
+    expect(photo.getAttribute("src")).toBe("/story/door-closeup.webp");
+  });
+  // Hidden from screen readers until the door opens; the leaf has the alt text.
+  expect(doorEl()!.getAttribute("aria-hidden")).toBe("true");
+  expect(
+    doorEl()!.querySelector("[data-door-leaf] img")!.getAttribute("alt"),
+  ).toBe(doorImageAlt);
+});
+
+test("pressing the button shows the door in front of cream light, neither takes clicks", () => {
   keepEyesRunning();
   render(<StoryShell />);
   openTheDoor();
 
   expect(lightEl()!.className).toContain("pointer-events-none");
   expect(doorEl()!.className).toContain("pointer-events-none");
-  // The door has panels, brass hinges and a knob, and starts hidden.
-  expect(doorEl()!.querySelectorAll("[data-hinge]")).toHaveLength(3);
-  expect(doorEl()!.querySelector("[data-knob]")!.className).toContain("rounded-full");
-  expect((doorEl() as HTMLElement).style.opacity).toBe("0");
+  expect(doorEl()!.getAttribute("aria-hidden")).toBe("false");
   expect((lightEl() as HTMLElement).style.opacity).toBe("0");
 });
 
-test("the door sequence: appear, knob, creak open slowly, pause, swing fast (numbers from motion.ts)", () => {
+test("the jambs stay still and the door turns around the hinge, both cut from the same photo", () => {
+  render(<StoryShell />);
+
+  const frame = doorEl()!.querySelector("[data-door-frame]") as HTMLElement;
+  const leaf = doorEl()!.querySelector("[data-door-leaf]") as HTMLElement;
+  // The leaf is the middle of the photo; the hinge is at its right edge.
+  expect(leaf.style.clipPath).toBe(
+    `inset(0px ${100 - doorPhoto.hingeAt}% 0px ${doorPhoto.doorLeft}%)`, // jsdom writes 0 as 0px
+  );
+  expect(leaf.style.transformOrigin).toBe(`${doorPhoto.hingeAt}% 50%`);
+  // The jambs are the two sides of the photo, without the middle.
+  expect(frame.style.clipPath).toContain(`${doorPhoto.doorLeft}% 0`);
+  expect(frame.style.clipPath).toContain(`${doorPhoto.hingeAt}% 100%`);
+  // The door is not flipped for a right hinge.
+  expect(leaf.parentElement!.getAttribute("style") ?? "").not.toContain("scaleX");
+});
+
+test("with the hinge switched to the left, the whole picture is flipped", () => {
+  const settings = door as { hinge: string };
+  settings.hinge = "left";
+  try {
+    render(<StoryShell />);
+    const leaf = doorEl()!.querySelector("[data-door-leaf]") as HTMLElement;
+    expect(leaf.parentElement!.getAttribute("style")).toContain("scaleX(-1)");
+  } finally {
+    settings.hinge = "right";
+  }
+});
+
+test("if the door photo fails to load, a plain dark wood colour is used and the sequence still plays", () => {
+  keepEyesRunning();
+  render(<StoryShell />);
+  for (const photo of doorEl()!.querySelectorAll("img")) fireEvent.error(photo);
+
+  expect(doorEl()!.querySelectorAll("img")).toHaveLength(0);
+  expect(doorEl()!.querySelector("[data-door-leaf]")!.className).toContain("bg-wood-dark");
+  openTheDoor(); // not stuck: the door still opens
+  expect(doorTurns()).toHaveLength(2);
+});
+
+test("the door sequence: appear, rattle, creak open slowly, pause, swing fast (numbers from motion.ts)", () => {
   keepEyesRunning();
   render(<StoryShell />);
   openTheDoor();
 
   const appear = stepsOn("[data-door]").find((step) => step.vars.opacity === 1)!;
   expect(appear.at).toBe(door.appearAt);
-  const knob = stepsOn("[data-knob]")[0];
-  expect(knob.at).toBe(door.knobAt);
-  expect(knob.vars.rotation).toBe(door.knobDegrees);
+  // The rattle: a few pixels, back and forth, about 0.3 seconds in total.
+  const rattle = wakeSteps.find((step) => step.vars.x !== undefined)!;
+  expect(rattle.at).toBe(door.shakeAt);
+  expect(rattle.vars.x).toBe(door.shakePx);
+  expect(rattle.vars.yoyo).toBe(true);
+  expect(rattle.vars.repeat).toBe(door.shakeRepeats);
+  expect(
+    (rattle.vars.duration as number) * (door.shakeRepeats + 1),
+  ).toBeCloseTo(door.shakeDuration);
 
   const [ajar, swing] = doorTurns();
   expect(ajar.at).toBe(door.ajarAt);
   expect(ajar.vars.duration).toBe(door.ajarDuration);
-  expect(ajar.vars.rotationY).toBe(hingeSign * door.ajarDegrees);
+  expect(ajar.vars.rotationY).toBe(doorAway * door.ajarDegrees);
   expect(swing.at).toBe(swingAt);
   expect(swing.vars.duration).toBe(door.swingDuration);
-  expect(swing.vars.rotationY).toBe(hingeSign * door.swingDegrees);
+  expect(swing.vars.rotationY).toBe(doorAway * door.swingDegrees);
   // Slow then fast, with the pause in between.
   expect(ajar.vars.duration).toBeGreaterThanOrEqual(swing.vars.duration as number);
   expect(swing.at).toBeCloseTo(ajar.at + (ajar.vars.duration as number) + door.pauseDuration);
   // The hinge is on the right: the free (left) edge swings away from the viewer.
   expect(door.hinge).toBe("right");
-  expect(hingeSign).toBe(-1);
-  expect(doorEl()!.firstElementChild!.getAttribute("style")).toContain("right center");
+  expect(doorAway).toBeLessThan(0);
 });
 
 test("the light grows and the door gets darker as it opens, then both fade as the wake-up starts", () => {

@@ -11,9 +11,9 @@ export const buttonPulse = { low: 0.35, seconds: 1.2 };
 // Scene 0: if the image has not loaded after this long, stop waiting.
 export const loaderTimeoutMs = 8000;
 
-// Scene 0: the wooden door. After the loader has faded the door appears, the
-// knob turns, the door opens a crack slowly (a creak), stops for a moment, then
-// swings wide fast. Cream light behind it grows as it opens. Then the light and
+// Scene 0: the wooden door (a photo). After the loader has faded the door
+// appears, shakes a little, opens a crack slowly (a creak), stops for a moment,
+// then swings wide fast. Cream light behind it grows as it opens. Then the light and
 // the door fade and the wake-up below starts. GSAP only, so no CSS token.
 // Times are seconds from the press; angles are degrees.
 export type DoorHinge = "right" | "left";
@@ -21,9 +21,10 @@ export const door = {
   hinge: "right" as DoorHinge, // the one switch: which side the hinges are on
   appearAt: duration.fast, // after the loader fade
   appearDuration: 0.3,
-  knobAt: 0.45,
-  knobDuration: 0.3,
-  knobDegrees: 25,
+  shakeAt: 0.45, // a short rattle, as if someone tries the knob
+  shakeDuration: 0.3,
+  shakePx: 3,
+  shakeRepeats: 5, // back and forth: 6 moves of shakeDuration / 6 each
   ajarAt: 0.75, // slow: opens a crack
   ajarDuration: 0.9,
   ajarDegrees: 12,
@@ -37,9 +38,13 @@ export const door = {
 };
 export const swingAt = door.ajarAt + door.ajarDuration + door.pauseDuration;
 export const wakeStart = swingAt + door.swingDuration;
-// rotationY is negative when the hinge is on the right (the free edge goes away
-// from the viewer), positive when it is on the left.
-export const hingeSign = door.hinge === "right" ? -1 : 1;
+// The photo (public/story/door-closeup.webp), as % of its width. The left
+// jamb is 0 to `doorLeft`, the door is `doorLeft` to `hingeAt`, the right jamb is
+// `hingeAt` to 100. The hinge turns around `hingeAt`. The photo has its hinge on
+// the right; for hinge "left" the whole picture is flipped (scaleX(-1)).
+export const doorPhoto = { doorLeft: 7.4, hingeAt: 93.5 };
+// The free edge swings away from the viewer: rotationY is negative.
+export const doorAway = -1;
 
 // Scene 0: waking up. This is the one place to tune the whole 5-second wake-up.
 // These numbers are used by GSAP only, so there is no CSS token for them.

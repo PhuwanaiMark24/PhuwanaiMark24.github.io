@@ -11,6 +11,7 @@ Spec: v2 round 1 (`../spec.md`). Design: `docs/v2/DESIGN-v2.md`.
 - [ ] `npm test`, `npm run lint`, `npm run build`, `check-output.sh`, `check-no-todo.sh` pass.
 - [ ] Add Open Graph metadata for `/` (title, description, `og:image` from an existing room image, `og:type`) and check it in the page head. The site has none today (root layout sets only title and description).
 - [ ] Lighthouse scores recorded (note any drop vs v1.1).
+- [ ] Scene 0 door on a portrait screen (phone): check whether the hinge axis (`doorPhoto.hingeAt`) is off screen. If it is, align the photo to the right so the hinge and the right jamb are visible.
 - [ ] Every scene verified with reduced motion on.
 - [ ] Manual list from the spec completed.
 - [ ] Docs: update `docs/v2` ticket status and note any follow-ups for round 2.

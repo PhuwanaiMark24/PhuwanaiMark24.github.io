@@ -101,9 +101,7 @@
   --color-sticky-pink: #f5b8c9;
   --color-sticky-green: #bfe3b5;
   --color-stamp: #b82438;
-  --color-wood: #8a5a34;
-  --color-wood-dark: #5e3b20;
-  --color-brass: #c9a24b;
+  --color-wood-dark: #5e3b20; /* behind the door photo, if it fails to load */
   --color-void: #121212;
   --color-void-mono: #171717; /* dark scenes / monochrome world */
   --color-rule: #9ec7ebb3; /* 70% */
@@ -132,6 +130,8 @@
 
   /* Scene 0 door: how strongly the door looks 3D when it swings. */
   --perspective-door: 1200px;
+  /* The door photo is 1269x768. */
+  --aspect-door: 1269 / 768;
 
   /* Eyelids (Figma S0B): each lid ends in a wide ellipse. */
   --radius-ellipse: 50%;

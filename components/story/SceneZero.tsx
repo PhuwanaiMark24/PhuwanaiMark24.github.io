@@ -10,10 +10,11 @@ import {
   captionType,
   buttonPulse,
   door,
+  doorAway,
+  doorPhoto,
   duration,
   eyes,
   eyesBlurPx,
-  hingeSign,
   lidTravelFull,
   loaderTimeoutMs,
   swingAt,
@@ -21,6 +22,7 @@ import {
 } from "@/components/story/motion";
 import {
   doorCaption,
+  doorImageAlt,
   loaderImageAlt,
   loaderQuote,
   openDoorLabel,
@@ -51,7 +53,6 @@ export default function SceneZero({
   const lightRef = useRef<HTMLDivElement>(null);
   const doorWrapRef = useRef<HTMLDivElement>(null);
   const doorRef = useRef<HTMLDivElement>(null);
-  const knobRef = useRef<HTMLDivElement>(null);
   const shadeRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
@@ -67,6 +68,8 @@ export default function SceneZero({
   // eyesDone: the wake-up ended, so the eyelids, door and light are removed.
   const [loaderGone, setLoaderGone] = useState(false);
   const [eyesDone, setEyesDone] = useState(false);
+  // doorFailed: the door photo did not load, so a plain dark wood colour is used.
+  const [doorFailed, setDoorFailed] = useState(false);
   // Makes sure "done" runs only once, whichever of load, error or timeout wins.
   const doneRef = useRef(false);
 
@@ -132,17 +135,24 @@ export default function SceneZero({
       // One timeline for the door, the light and the wake-up. Its end removes the
       // eyelids, the door and the light.
       const wake = gsap.timeline({ onComplete: () => setEyesDone(true) });
-      const hingeTurn = (degrees: number) => hingeSign * degrees;
-      // The door appears, the knob turns, then it opens a crack (slow)...
+      const hingeTurn = (degrees: number) => doorAway * degrees;
+      // The door appears, shakes a little, then it opens a crack (slow)...
       wake.to(
         doorWrapRef.current,
         { opacity: 1, duration: door.appearDuration },
         door.appearAt,
       );
+      // The rattle: a few pixels to one side and back, `shakeRepeats` times.
       wake.to(
-        knobRef.current,
-        { rotation: door.knobDegrees, duration: door.knobDuration },
-        door.knobAt,
+        doorRef.current,
+        {
+          x: door.shakePx,
+          duration: door.shakeDuration / (door.shakeRepeats + 1),
+          ease: "none",
+          yoyo: true,
+          repeat: door.shakeRepeats,
+        },
+        door.shakeAt,
       );
       wake.to(
         doorRef.current,
@@ -343,64 +353,88 @@ export default function SceneZero({
 
       {/* Cream light behind the door. It starts invisible and grows as the door
           opens. It never takes clicks. */}
-      {opened && !reducedMotion && !eyesDone && (
-        <>
+      {!reducedMotion && !eyesDone && (
+        <div
+          ref={lightRef}
+          data-door-light
+          className="pointer-events-none absolute inset-0 z-10 bg-paper"
+          style={{ opacity: 0 }}
+        />
+      )}
+
+      {/* The door, from a photo. It is on the page (invisible) from the start,
+          so the photo loads while the loader is shown. The box keeps the photo's
+          shape and covers the screen. Inside, the same photo is used twice: the
+          still jambs (left and right) and the door, which turns around the
+          hinge. Where the door was, the cream light shows. */}
+      {!reducedMotion && !eyesDone && (
+        <div
+          ref={doorWrapRef}
+          data-door
+          aria-hidden={!opened}
+          className="pointer-events-none absolute inset-0 z-10 overflow-hidden"
+          style={{ opacity: 0 }}
+        >
           <div
-            ref={lightRef}
-            data-door-light
-            className="pointer-events-none absolute inset-0 z-10 bg-paper"
-            style={{ opacity: 0 }}
-          />
-          {/* The door. The wrapper gives the 3D depth (perspective); the door
-              inside turns around its hinge edge. */}
-          <div
-            ref={doorWrapRef}
-            data-door
-            className="pointer-events-none absolute inset-0 z-10 perspective-door"
-            style={{ opacity: 0 }}
+            data-door-box
+            className="absolute left-1/2 top-1/2 aspect-door h-full min-w-full -translate-x-1/2 -translate-y-1/2"
           >
+            {/* Depth (perspective) for the turning door. Flip: for a left hinge
+                the picture is mirrored (the photo has the hinge on the right). */}
             <div
-              ref={doorRef}
-              className="absolute inset-0 bg-wood"
-              style={{ transformOrigin: `${door.hinge} center` }}
+              className="absolute inset-0 perspective-door"
+              style={{ transform: door.hinge === "left" ? "scaleX(-1)" : undefined }}
             >
-              {/* Two rows of two raised panels: a dark frame with the wood
-                  colour inside. */}
-              <div className="absolute inset-16 grid grid-cols-2 grid-rows-2 gap-8">
-                {Array.from({ length: 4 }, (_, i) => (
-                  <div key={i} className="bg-wood-dark p-4">
-                    <div className="h-full w-full bg-wood" />
-                  </div>
-                ))}
+              <div
+                data-door-frame
+                className="absolute inset-0 bg-wood-dark"
+                style={{
+                  clipPath: `polygon(0 0, ${doorPhoto.doorLeft}% 0, ${doorPhoto.doorLeft}% 100%, ${doorPhoto.hingeAt}% 100%, ${doorPhoto.hingeAt}% 0, 100% 0, 100% 100%, 0 100%)`,
+                }}
+              >
+                {!doorFailed && (
+                  <Image
+                    src="/story/door-closeup.webp"
+                    alt=""
+                    fill
+                    sizes="100vw"
+                    loading="eager"
+                    onError={() => setDoorFailed(true)}
+                    className="object-cover"
+                  />
+                )}
               </div>
-              {/* Three brass hinges on the hinge side. */}
-              {[4, 24, 52].map((top) => (
+              <div
+                ref={doorRef}
+                data-door-leaf
+                className="absolute inset-0 bg-wood-dark"
+                style={{
+                  clipPath: `inset(0 ${100 - doorPhoto.hingeAt}% 0 ${doorPhoto.doorLeft}%)`,
+                  transformOrigin: `${doorPhoto.hingeAt}% 50%`,
+                }}
+              >
+                {!doorFailed && (
+                  <Image
+                    src="/story/door-closeup.webp"
+                    alt={doorImageAlt}
+                    fill
+                    sizes="100vw"
+                    loading="eager"
+                    onError={() => setDoorFailed(true)}
+                    className="object-cover"
+                  />
+                )}
+                {/* Black layer: the door gets darker as it opens. */}
                 <div
-                  key={top}
-                  data-hinge
-                  className={`absolute h-12 w-4 bg-brass ${door.hinge === "right" ? "right-0" : "left-0"}`}
-                  style={{ top: `${top}%` }}
+                  ref={shadeRef}
+                  data-shade
+                  className="absolute inset-0 bg-void"
+                  style={{ opacity: 0 }}
                 />
-              ))}
-              {/* The round brass knob on the free edge, halfway down. */}
-              <div
-                ref={knobRef}
-                data-knob
-                className={`absolute top-1/2 h-12 w-12 -translate-y-1/2 rounded-full bg-brass shadow-paper ${door.hinge === "right" ? "left-8" : "right-8"}`}
-                           >
-                {/* A small mark, so the turning of the knob can be seen. */}
-                <div className="absolute left-2 top-1/2 h-1 w-4 -translate-y-1/2 bg-wood-dark" />
               </div>
-              {/* Black layer: the door gets darker as it opens. */}
-              <div
-                ref={shadeRef}
-                data-shade
-                className="absolute inset-0 bg-void"
-                style={{ opacity: 0 }}
-              />
             </div>
           </div>
-        </>
+        </div>
       )}
 
       {/* Subtitle for the door sound. Screen readers get the whole sentence at
