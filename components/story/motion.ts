@@ -13,8 +13,10 @@ export const loaderTimeoutMs = 8000;
 
 // Scene 0: the wooden door (a photo). After the loader has faded the door
 // appears, shakes a little, opens a crack slowly (a creak), stops for a moment,
-// then swings wide fast. Cream light behind it grows as it opens. Then the light and
-// the door fade and the wake-up below starts. GSAP only, so no CSS token.
+// then swings wide fast. Cream light sits behind the door at full brightness
+// from the moment the door is fully shown (`lightAt`), so it never leaks while
+// the door fades in, and the gap looks bright, not grey. Then the light and the
+// door fade and the wake-up below starts. GSAP only, so no CSS token.
 // Times are seconds from the press; angles are degrees.
 export type DoorHinge = "right" | "left";
 export const door = {
@@ -28,7 +30,6 @@ export const door = {
   ajarAt: 0.75, // slow: opens a crack
   ajarDuration: 0.9,
   ajarDegrees: 12,
-  ajarLight: 0.3, // light opacity while ajar
   ajarShade: 0.2, // black layer on the door while ajar
   pauseDuration: 0.15,
   swingDuration: 0.9, // fast: swings wide
@@ -36,6 +37,8 @@ export const door = {
   swingShade: 0.6,
   fadeDuration: 0.5, // light and door fade out as the wake-up starts
 };
+// When the light turns on: the door has just finished appearing.
+export const lightAt = door.appearAt + door.appearDuration;
 export const swingAt = door.ajarAt + door.ajarDuration + door.pauseDuration;
 export const wakeStart = swingAt + door.swingDuration;
 // The photo (public/story/door-closeup.webp), as % of its width. The left

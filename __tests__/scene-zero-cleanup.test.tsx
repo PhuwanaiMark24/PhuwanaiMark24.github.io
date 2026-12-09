@@ -29,7 +29,13 @@ function startWakeUp() {
     removeEventListener: vi.fn(),
   });
   const view = render(
-    <SceneZero reducedMotion={false} opened onOpen={vi.fn()} onRelease={vi.fn()} />,
+    <SceneZero
+      reducedMotion={false}
+      opened
+      onOpen={vi.fn()}
+      onRelease={vi.fn()}
+      onWakeEnd={vi.fn()}
+    />,
   );
   const img = view.container.querySelector(
     `img[alt="${loaderImageAlt}"]`,

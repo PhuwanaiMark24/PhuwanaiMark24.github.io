@@ -2,7 +2,7 @@
 // sees and what the shell asks GSAP to do. No real scrolling or animation.
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { forwardRef, type Ref, type SyntheticEvent } from "react";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import StoryShell from "@/components/story/StoryShell";
 import {
   blurSteps,
@@ -11,6 +11,7 @@ import {
   door,
   doorAway,
   doorPhoto,
+  lightAt,
   swingAt,
   eyes,
   eyesBlurPx,
@@ -358,14 +359,64 @@ test("scroll is locked until the door is opened, then released", () => {
   expect(lockedNow()).toBe(false);
 });
 
-test("chapter tabs are hidden until the door is opened; the skip link is always there", () => {
+test("chapter tabs are not on the page until the wake-up ends; the skip link is always there", () => {
+  keepEyesRunning(); // the wake-up never ends in this test
   render(<StoryShell />);
   expect(screen.queryByRole("navigation", { name: "Chapters" })).toBeNull();
   expect(screen.getByRole("link", { name: /skip the tour/i })).toBeTruthy();
 
   openTheDoor();
-  expect(screen.getByRole("navigation", { name: "Chapters" })).toBeTruthy();
+  // The door is open, but the eyelids are still opening: still no tabs.
+  expect(screen.queryByRole("navigation", { name: "Chapters" })).toBeNull();
   expect(screen.getByRole("link", { name: /skip the tour/i })).toBeTruthy();
+});
+
+test("when the wake-up ends, the chapter tabs appear", () => {
+  render(<StoryShell />); // the default mock ends the wake-up at once
+  expect(screen.queryByRole("navigation", { name: "Chapters" })).toBeNull();
+
+  openTheDoor();
+  expect(screen.getByRole("navigation", { name: "Chapters" })).toBeTruthy();
+});
+
+test("the tabs slide in from off screen, with the transition they already have", async () => {
+  render(<StoryShell />);
+  openTheDoor();
+
+  // Whole class names, because the hover classes also contain "-right-tab-hidden".
+  const classes = () =>
+    within(screen.getByRole("navigation", { name: "Chapters" }))
+      .getAllByRole("button")[1]
+      .className.split(" ");
+  // First they are off screen (the whole tab is outside the window)...
+  expect(classes()).toContain("-right-tab-w");
+  expect(classes()).toContain("transition-all");
+  expect(classes()).not.toContain("-right-tab-hidden");
+  // ...and one frame later they move to their place.
+  await waitFor(() => expect(classes()).toContain("-right-tab-hidden"));
+  expect(classes()).not.toContain("-right-tab-w");
+});
+
+test("with reduced motion the tabs are in place at once, with nothing sliding", () => {
+  setReducedMotion(true);
+  render(<StoryShell />);
+
+  const tabs = within(screen.getByRole("navigation", { name: "Chapters" })).getAllByRole("button");
+  const classes = tabs[1].className.split(" ");
+  expect(classes).not.toContain("-right-tab-w");
+  expect(classes).toContain("-right-tab-hidden");
+});
+
+test("the skip link is a dark chip like the subtitle box, above the door and the light", () => {
+  render(<StoryShell />);
+
+  const skip = screen.getByRole("link", { name: /skip the tour/i });
+  for (const name of ["z-30", "bg-void/80", "rounded-sm", "px-6", "py-2", "text-paper", "shadow-paper"]) {
+    expect(skip.className).toContain(name);
+  }
+  // The door and light layers are z-10 and the subtitle z-20: the link is above all.
+  expect(doorEl()!.className).toContain("z-10");
+  expect(lightEl()!.className).toContain("z-10");
 });
 
 test("an image that is already in the cache (no load event) still shows the button", () => {
@@ -665,13 +716,20 @@ test("the door sequence: appear, rattle, creak open slowly, pause, swing fast (n
   expect(doorAway).toBeLessThan(0);
 });
 
-test("the light grows and the door gets darker as it opens, then both fade as the wake-up starts", () => {
+test("the light is full as soon as the door is shown, the door gets darker as it opens, then both fade as the wake-up starts", () => {
   keepEyesRunning();
   render(<StoryShell />);
   openTheDoor();
 
   const light = stepsOn("[data-door-light]");
-  expect(light.map((step) => step.vars.opacity)).toEqual([door.ajarLight, 1]);
+  // One step: full brightness at once, after the door has finished appearing
+  // and before it starts to open (so it cannot leak, and is not grey).
+  const on = light.find((step) => step.vars.opacity === 1)!;
+  expect(light).toHaveLength(1);
+  expect(on.vars.duration).toBe(0);
+  expect(on.at).toBe(lightAt);
+  expect(lightAt).toBe(door.appearAt + door.appearDuration);
+  expect(lightAt).toBeLessThan(door.ajarAt);
   const shade = stepsOn("[data-shade]");
   expect(shade.map((step) => step.vars.opacity)).toEqual([door.ajarShade, door.swingShade]);
   const fade = wakeSteps.find(

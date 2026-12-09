@@ -44,6 +44,8 @@ export default function StoryShell() {
   // waiting for the image. While neither is true (and motion is allowed), the
   // page cannot be scrolled. Reduced motion never locks, and counts as opened.
   const [opened, setOpened] = useState(false);
+  // awake: scene 0 finished its wake-up. The chapter tabs show up only then.
+  const [awake, setAwake] = useState(false);
   const [released, setReleased] = useState(false);
   const isOpen = opened || reducedMotion;
   const locked = !isOpen && !released;
@@ -127,12 +129,16 @@ export default function StoryShell() {
         aria-hidden="true"
         className="fixed left-0 top-0 z-10 h-1 w-full origin-left scale-x-0 bg-sticky-yellow"
       />
-      {isOpen && (
-        <ChapterNav current={currentChapter} onSelect={handleSelect} />
+      {(reducedMotion || awake) && (
+        <ChapterNav
+          current={currentChapter}
+          onSelect={handleSelect}
+          slideIn={!reducedMotion}
+        />
       )}
       <a
         href="/skip"
-        className="fixed bottom-4 left-8 z-10 font-handwriting text-hand text-paper/80 text-shadow-image hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="fixed bottom-4 left-8 z-30 rounded-sm bg-void/80 px-6 py-2 font-handwriting text-hand text-paper shadow-paper hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         skip the tour →
       </a>
@@ -152,6 +158,7 @@ export default function StoryShell() {
                 opened={opened}
                 onOpen={() => setOpened(true)}
                 onRelease={() => setReleased(true)}
+                onWakeEnd={() => setAwake(true)}
               />
             ) : card ? (
               <StillCard

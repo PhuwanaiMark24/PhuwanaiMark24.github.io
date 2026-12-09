@@ -15,6 +15,7 @@ import {
   duration,
   eyes,
   eyesBlurPx,
+  lightAt,
   lidTravelFull,
   loaderTimeoutMs,
   swingAt,
@@ -35,6 +36,8 @@ type SceneZeroProps = {
   onOpen: () => void;
   // Called when the image failed or was too slow, so the page can unlock.
   onRelease: () => void;
+  // Called when the wake-up has ended (the door and eyelids are gone).
+  onWakeEnd: () => void;
 };
 
 // Scene 0: the loader. Shows quote 1 while the room image loads, then a plain
@@ -47,6 +50,7 @@ export default function SceneZero({
   opened,
   onOpen,
   onRelease,
+  onWakeEnd,
 }: SceneZeroProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const quoteRef = useRef<HTMLParagraphElement>(null);
@@ -72,6 +76,12 @@ export default function SceneZero({
   const [doorFailed, setDoorFailed] = useState(false);
   // Makes sure "done" runs only once, whichever of load, error or timeout wins.
   const doneRef = useRef(false);
+  // The latest onWakeEnd, kept in a ref so the wake-up effect does not restart
+  // when the parent re-renders (the parent passes a new function every time).
+  const wakeEndRef = useRef(onWakeEnd);
+  useEffect(() => {
+    wakeEndRef.current = onWakeEnd;
+  }, [onWakeEnd]);
 
   // The loader stays on screen until it has faded out after the door opened.
   const showLoader = !reducedMotion && !loaderGone;
@@ -134,7 +144,12 @@ export default function SceneZero({
 
       // One timeline for the door, the light and the wake-up. Its end removes the
       // eyelids, the door and the light.
-      const wake = gsap.timeline({ onComplete: () => setEyesDone(true) });
+      const wake = gsap.timeline({
+        onComplete: () => {
+          setEyesDone(true);
+          wakeEndRef.current();
+        },
+      });
       const hingeTurn = (degrees: number) => doorAway * degrees;
       // The door appears, shakes a little, then it opens a crack (slow)...
       wake.to(
@@ -142,6 +157,9 @@ export default function SceneZero({
         { opacity: 1, duration: door.appearDuration },
         door.appearAt,
       );
+      // The light behind the door is switched on (full, at once) when the door
+      // is fully shown, so it cannot leak while the door fades in.
+      wake.to(lightRef.current, { opacity: 1, duration: 0 }, lightAt);
       // The rattle: a few pixels to one side and back, `shakeRepeats` times.
       wake.to(
         doorRef.current,
@@ -168,11 +186,6 @@ export default function SceneZero({
         { opacity: door.ajarShade, duration: door.ajarDuration },
         door.ajarAt,
       );
-      wake.to(
-        lightRef.current,
-        { opacity: door.ajarLight, duration: door.ajarDuration },
-        door.ajarAt,
-      );
       // ...a short pause, then it swings wide (fast) and the light floods in.
       wake.to(
         doorRef.current,
@@ -186,11 +199,6 @@ export default function SceneZero({
       wake.to(
         shadeRef.current,
         { opacity: door.swingShade, duration: door.swingDuration },
-        swingAt,
-      );
-      wake.to(
-        lightRef.current,
-        { opacity: 1, duration: door.swingDuration },
         swingAt,
       );
       // Door and light fade out as the wake-up starts.

@@ -129,7 +129,7 @@
   --text-quote--font-weight: 400;
 
   /* Scene 0 door: how strongly the door looks 3D when it swings. */
-  --perspective-door: 1200px;
+  --perspective-door: 3600px;
   /* The door photo is 1269x768. */
   --aspect-door: 1269 / 768;
 
