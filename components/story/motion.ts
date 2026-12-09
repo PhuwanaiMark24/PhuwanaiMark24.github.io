@@ -87,21 +87,107 @@ export const blurSteps = { wide: 12, narrow: 6 };
 export const captionDelay = door.ajarAt; // with the creak
 export const captionType = 1.0;
 
-// Scene 1: the camera walks to the desk while the Visitor scrolls (scrub).
-// The picture grows from 1 to `scale` around the laptop (`originX`/`originY`
-// are % of the picture). Scaling around a point inside the picture never shows
-// an edge, as long as `scale` is 1 or more. The photo is 3840 px wide: sharp
-// on a 1920 px screen up to scale 2 (3840 / 1920). `scrub` is how many seconds the
-// picture takes to catch up with the scroll (a soft follow).
-export const deskCamera = {
-  scale: 1.8, // the one number to change to zoom more or less
-  originX: 52.5,
-  originY: 62,
-  scrub: 0.6,
-  // The hint and the arrow fade out over the first part of the scroll (0.3 =
-  // 30%), before the zoom pushes the hint off the screen.
-  hintFadeEnd: 0.3,
+// Scene 1: the camera. While the Visitor scrolls (scrub) it has two parts:
+//  1. walk: the photo grows from 1 to `deskCamera.scale` (2). The photo is
+//     3840 px wide, so it is sharp up to 2 on a 1920 px screen.
+//  2. zoom: the camera keeps growing to `deskZoom.finalScale` (about 3.15, as in
+//     Figma S1B). The photo gets soft, but the laptop screen drawn in the DOM
+//     (`deskScreen`) fades in on top of it and stays sharp.
+// `walkEnd` and `zoomEnd` are shares of the scroll (0 to 1) over the whole
+// track (--spacing-desk-scroll, 500vh). After `zoomEnd` the camera rests.
+export const deskZoom = { finalScale: 3.15, walkEnd: 0.5, zoomEnd: 0.75 };
+
+// The camera scale for a scroll progress (0 to 1): straight lines, one per part.
+export function deskScaleAt(progress: number) {
+  const p = Math.min(1, Math.max(0, progress));
+  const { finalScale, walkEnd, zoomEnd } = deskZoom;
+  if (p <= walkEnd) return 1 + (deskCamera.scale - 1) * (p / walkEnd);
+  if (p >= zoomEnd) return finalScale;
+  const share = (p - walkEnd) / (zoomEnd - walkEnd);
+  return deskCamera.scale + (finalScale - deskCamera.scale) * share;
+}
+
+// GSAP animates one tween from 1 to `finalScale`. This ease says how far along
+// that tween is (0 to 1) for a scroll progress, so the two parts above fit in it.
+export const deskCameraEase = (progress: number) =>
+  (deskScaleAt(progress) - 1) / (deskZoom.finalScale - 1);
+
+// Scene 1: the photo (room-desk-3840.webp) and the laptop screen drawn in the
+// DOM on top of it. The camera layer and the screen are sized from the PHOTO
+// (not from the stage), so they line up on any window shape.
+export const deskPhoto = { width: 3840, height: 2143 };
+
+// Where the real laptop display is on the photo, measured on the file (% of the
+// photo). `inset` is how much of the display the DOM screen covers: 0.96 leaves
+// a thin dark edge round it. TUNE THESE by eye on localhost.
+export const deskScreen = {
+  onPhoto: { centerX: 51.4, centerY: 58.7, width: 19.0, height: 22.6 },
+  inset: 0.96,
+  // It fades in between these scroll shares, with the chapter card fading out.
+  fadeStart: 0.5,
+  fadeEnd: 0.62,
 };
+
+// Shape of the DOM screen = shape of the real display (width / height in px).
+export const deskScreenAspect =
+  (deskScreen.onPhoto.width * deskPhoto.width) /
+  (deskScreen.onPhoto.height * deskPhoto.height);
+
+// Width of the DOM screen at full zoom, as a share of the photo's width. Keep
+// globals.css --spacing-laptop-w (and --aspect-laptop) in step: a test checks.
+export const deskScreenFinalWidth =
+  (deskZoom.finalScale * deskScreen.onPhoto.width * deskScreen.inset) / 100;
+
+const round1 = (value: number) => Number(value.toFixed(1));
+
+export const deskCamera = {
+  scale: 2, // the sharp limit of the photo; the zoom part goes on to finalScale
+  // The camera grows the picture around this point (% of the picture). It is
+  // chosen so that at full zoom the laptop screen's middle is exactly in the
+  // middle of the stage: origin = (final x centre - 50) / (final - 1).
+  originX: round1(
+    (deskZoom.finalScale * deskScreen.onPhoto.centerX - 50) / (deskZoom.finalScale - 1),
+  ),
+  originY: round1(
+    (deskZoom.finalScale * deskScreen.onPhoto.centerY - 50) / (deskZoom.finalScale - 1),
+  ),
+  scrub: 0.6, // seconds the picture takes to catch up with the scroll (soft follow)
+  // The hint and the arrow fade out over the first part of the scroll (0.12 =
+  // 12%), before the walk pushes the hint off the screen.
+  hintFadeEnd: 0.12,
+};
+
+// 0 before `fadeStart`, 1 from `fadeEnd`, a straight line between.
+export const deskScreenFadeEase = (progress: number) =>
+  Math.min(
+    1,
+    Math.max(0, (progress - deskScreen.fadeStart) / (deskScreen.fadeEnd - deskScreen.fadeStart)),
+  );
+
+// Where the DOM screen starts, so it covers the real display at camera scale 1:
+// as small as 1 / finalScale of its final size, and moved by the gap between the
+// display's middle on the photo and the middle of the stage. xPercent and
+// yPercent are % of the screen's own size (how GSAP moves it), so they do not
+// depend on the window size. The screen then grows with the same ease as the
+// camera, so it stays on the laptop.
+export const deskScreenStart = {
+  scale: 1 / deskZoom.finalScale,
+  xPercent: ((deskScreen.onPhoto.centerX - 50) / 100 / deskScreenFinalWidth) * 100,
+  yPercent:
+    (((deskScreen.onPhoto.centerY - 50) / 100) * (deskScreenAspect / (deskPhoto.width / deskPhoto.height))) /
+    deskScreenFinalWidth *
+    100,
+};
+
+// Scene 1: the three Polaroids fly in one after another when the scroll
+// reaches `at` (a share of the track, after the zoom is done). `fly` is how far
+// below their place they start (px); times in seconds.
+export const deskPolaroids = { at: 0.75, fly: 60, duration: 0.6, stagger: 0.18 };
+
+// ScrollTrigger's start, as px below the top of the track: the scroll share
+// `at` of the distance the track really scrolls (its height minus one screen).
+export const polaroidsStartOffset = (trackHeight: number, viewportHeight: number) =>
+  Math.round(deskPolaroids.at * Math.max(0, trackHeight - viewportHeight));
 
 // Scene 1: the entrance plays once, when the scene's top reaches this line.
 // The card falls in, then the tape is added, then the hint and the arrow fade

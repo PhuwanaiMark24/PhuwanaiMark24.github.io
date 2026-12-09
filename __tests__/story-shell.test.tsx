@@ -14,8 +14,19 @@ import {
   doorAway,
   doorPhoto,
   deskCamera,
+  deskCameraEase,
   deskEntrance,
   deskLayout,
+  deskPhoto,
+  deskPolaroids,
+  deskScaleAt,
+  deskScreen,
+  deskScreenAspect,
+  deskScreenFadeEase,
+  deskScreenFinalWidth,
+  deskScreenStart,
+  deskZoom,
+  polaroidsStartOffset,
   doorRightJamb,
   lightAt,
   swingAt,
@@ -36,6 +47,7 @@ import {
   loaderQuote,
   openDoorLabel,
   stillCards,
+  storyProjects,
 } from "@/content/story";
 
 // vi.hoisted makes these fakes available inside vi.mock, which runs first.
@@ -979,9 +991,10 @@ test("the card is tilted +2 degrees like Figma, taped, and made of paper tokens"
 test("the camera is scrubbed by the scroll and grows the picture around the laptop", () => {
   render(<StoryShell />);
 
-  const camera = scrolled("to").find((call) => call[1].scale !== undefined)!;
-  expect(camera[0]).toBe(sceneOne().querySelector("[data-desk-camera]"));
-  expect(camera[1].scale).toBe(deskCamera.scale);
+  const cameraEl = sceneOne().querySelector("[data-desk-camera]");
+  const camera = scrolled("to").find((call) => call[0] === cameraEl && call[1].scale !== undefined)!;
+  expect(camera[1].scale).toBe(deskZoom.finalScale);
+  expect(camera[1].ease).toBe(deskCameraEase);
   expect(camera[1].transformOrigin).toBe(`${deskCamera.originX}% ${deskCamera.originY}%`);
   const trigger = camera[1].scrollTrigger;
   expect(trigger.trigger === deskTrack()).toBe(true); // (not toEqual: it would walk the whole page)
@@ -990,10 +1003,113 @@ test("the camera is scrubbed by the scroll and grows the picture around the lapt
   expect(trigger.scrub).toBe(deskCamera.scrub);
 });
 
+test("the camera walks to the desk (sharp photo), then zooms into the laptop screen", () => {
+  expect(deskScaleAt(0)).toBe(1);
+  expect(deskScaleAt(deskZoom.walkEnd)).toBeCloseTo(deskCamera.scale);
+  expect(deskScaleAt(deskZoom.zoomEnd)).toBeCloseTo(deskZoom.finalScale);
+  expect(deskScaleAt(1)).toBeCloseTo(deskZoom.finalScale);
+  // Never goes backwards while scrolling down.
+  let before = 0;
+  for (let step = 0; step <= 100; step++) {
+    const scale = deskScaleAt(step / 100);
+    expect(scale).toBeGreaterThanOrEqual(before);
+    before = scale;
+  }
+  // The ease turns that into 0..1 for the one tween (1 to finalScale).
+  expect(deskCameraEase(0)).toBe(0);
+  expect(deskCameraEase(1)).toBeCloseTo(1);
+  // The photo alone is sharp up to scale 2 on a 1920 px screen (3840 / 1920).
+  expect(deskCamera.scale).toBeLessThanOrEqual(2);
+  expect(deskZoom.walkEnd).toBeLessThan(deskZoom.zoomEnd);
+  expect(deskZoom.zoomEnd).toBeLessThanOrEqual(deskPolaroids.at);
+});
+
+test("at full zoom the laptop screen sits in the middle of the stage, where the DOM screen is", () => {
+  const { finalScale } = deskZoom;
+  const onStage = (center: number, origin: number) => origin + finalScale * (center - origin);
+  expect(onStage(deskScreen.onPhoto.centerX, deskCamera.originX)).toBeCloseTo(50, 0);
+  expect(onStage(deskScreen.onPhoto.centerY, deskCamera.originY)).toBeCloseTo(50, 0);
+  // The DOM screen starts as small as the display on the photo...
+  expect(deskScreenStart.scale).toBeCloseTo(1 / finalScale);
+  // ...and, moved by xPercent/yPercent, its middle is on the display's middle:
+  // the gap (as % of the photo) between the display and the stage middle,
+  // measured in screens, comes back to the same number.
+  const boxWidth = deskScreenFinalWidth; // share of the photo's width
+  const boxHeight = (boxWidth * deskPhoto.width) / deskScreenAspect / deskPhoto.height; // share of its height
+  expect((deskScreenStart.xPercent / 100) * boxWidth * 100).toBeCloseTo(deskScreen.onPhoto.centerX - 50, 5);
+  expect((deskScreenStart.yPercent / 100) * boxHeight * 100).toBeCloseTo(deskScreen.onPhoto.centerY - 50, 5);
+});
+
+test("the DOM screen is inside the real laptop display, with a dark edge, in the shape of the display", () => {
+  // The display measured on room-desk-3840.webp (the lid is x 41.6 to 61.2 %,
+  // y 46.4 to 71.1 %; the display inside its bezel is x 41.9 to 60.9 %, y 47.4 to 70.0 %).
+  const { centerX, centerY, width, height } = deskScreen.onPhoto;
+  expect(centerX - width / 2).toBeGreaterThanOrEqual(41.6);
+  expect(centerX + width / 2).toBeLessThanOrEqual(61.2);
+  expect(centerY - height / 2).toBeGreaterThanOrEqual(46.4);
+  expect(centerY + height / 2).toBeLessThanOrEqual(71.1);
+  // The DOM screen covers less than the display: a dark edge shows round it.
+  expect(deskScreen.inset).toBeLessThan(1);
+  expect(deskScreen.inset).toBeGreaterThan(0.9);
+  // Its shape is the display's shape (a laptop display, about 16:10).
+  expect(deskScreenAspect).toBeGreaterThan(1.4);
+  expect(deskScreenAspect).toBeLessThan(1.7);
+  // At scale 1 its width on the photo is inset x the display's width.
+  expect(deskScreenFinalWidth / deskZoom.finalScale).toBeCloseTo((width * deskScreen.inset) / 100);
+});
+
+test("the camera layer has the photo's own shape, so places given in % of the photo are right on any window", () => {
+  render(<StoryShell />);
+
+  const camera = sceneOne().querySelector("[data-desk-camera]") as HTMLElement;
+  expect(camera.style.aspectRatio.replace(/\s/g, "")).toBe(`${deskPhoto.width}/${deskPhoto.height}`);
+  // The stage covered, like object-cover: the wider of the stage and 100vh x 3840/2143.
+  expect(camera.style.width).toBe(`max(100%, ${Number(((100 * 3840) / 2143).toFixed(3))}vh)`);
+  expect(deskPhoto.width / deskPhoto.height).toBeCloseTo(3840 / 2143);
+});
+
+test("the DOM screen grows with the camera and fades in after the photo is at its sharpest", () => {
+  render(<StoryShell />);
+
+  const screenBox = sceneOne().querySelector("[data-desk-screen]") as HTMLElement;
+  expect(screenBox.className).toContain("opacity-0"); // hidden until GSAP fades it in
+  expect(screenBox.contains(sceneOne().querySelector("[data-laptop-screen]"))).toBe(true);
+  expect(screenBox.closest("[data-desk-camera]")).toBeNull(); // a sibling, so its text keeps its size
+
+  const set = gsapMock.set.mock.calls.find((call) => call[0] === screenBox)!;
+  expect(set[1]).toMatchObject(deskScreenStart);
+  const grow = scrolled("to").find((call) => call[0] === screenBox && call[1].scale !== undefined)!;
+  expect(grow[1]).toMatchObject({ scale: 1, xPercent: 0, yPercent: 0 });
+  expect(grow[1].ease).toBe(deskCameraEase);
+  expect(grow[1].scrollTrigger.scrub).toBe(deskCamera.scrub);
+
+  const fade = scrolled("to").find((call) => call[0] === screenBox && call[1].opacity !== undefined)!;
+  expect(fade[1].opacity).toBe(1);
+  const ease = fade[1].ease as (progress: number) => number;
+  expect(ease(deskScreen.fadeStart)).toBe(0);
+  expect(ease(deskScreen.fadeEnd)).toBe(1);
+  expect(deskScreen.fadeStart).toBeGreaterThanOrEqual(deskZoom.walkEnd);
+  expect(deskScreenFadeEase).toBe(ease);
+});
+
+test("the chapter card fades away while the screen takes over, without fighting its own entrance", () => {
+  render(<StoryShell />);
+
+  const card = sceneOne().querySelector("h2")!.parentElement as HTMLElement;
+  const wrapper = card.parentElement as HTMLElement;
+  const fade = scrolled("to").find((call) => call[0] === wrapper)!;
+  expect(fade[1].opacity).toBe(0);
+  expect(fade[1].ease).toBe(deskScreenFadeEase);
+  // The entrance tweens the card itself, not the wrapper.
+  expect(scrolled("from").some((call) => call[0] === wrapper)).toBe(false);
+});
+
 test("the entrance plays once: the card falls, then the tape, then the hint and the arrow", () => {
   render(<StoryShell />);
 
-  const entrance = scrolled("from");
+  const entrance = scrolled("from").filter(
+    (call) => call[1].scrollTrigger.start === deskEntrance.start,
+  );
   expect(entrance).toHaveLength(4);
   for (const call of entrance) {
     expect(call[1].scrollTrigger).toMatchObject({ once: true, start: deskEntrance.start });
@@ -1022,12 +1138,12 @@ test("the camera never shows an edge of the picture, and the picture is sharp en
   // 3840 px photo is sharp up to scale 2 on a 1920 px screen).
   const width = webpWidth("public/story/rooms/room-desk-3840.webp");
   expect(width).toBeGreaterThanOrEqual(1920 * deskCamera.scale);
+  expect(deskCamera.scale).toBe(2);
 });
 
-test("the zoom is 1.8, with the hint and the arrow fading out before the zoom pushes them off the screen", () => {
+test("the hint and the arrow fade out before the zoom pushes them off the screen", () => {
   render(<StoryShell />);
 
-  expect(deskCamera.scale).toBe(1.8);
   // The hint and arrow are in the camera layer (they pan and zoom with the
   // photo, so the arrow keeps pointing at the laptop) inside a fading wrapper.
   const hints = sceneOne().querySelector("[data-desk-hints]") as HTMLElement;
@@ -1041,10 +1157,9 @@ test("the zoom is 1.8, with the hint and the arrow fading out before the zoom pu
   expect(ease(deskCamera.hintFadeEnd)).toBe(1);
   expect(ease(1)).toBe(1);
 
-  // Where things are on the screen (% of the screen) when the fade is done.
-  const zoomed = (x: number, origin: number, progress: number) =>
-    origin + (1 + (deskCamera.scale - 1) * progress) * (x - origin);
-  const at = deskCamera.hintFadeEnd;
+  // Where things are on the screen (% of the screen) for a camera scale.
+  const zoomed = (x: number, origin: number, scale: number) => origin + scale * (x - origin);
+  const at = deskScaleAt(deskCamera.hintFadeEnd);
   // The hint's left edge is still on the screen...
   expect(zoomed(deskLayout.hint.left, deskCamera.originX, at)).toBeGreaterThanOrEqual(0);
   // ...and the arrow is wholly on the screen (left, right and bottom ends).
@@ -1054,7 +1169,7 @@ test("the zoom is 1.8, with the hint and the arrow fading out before the zoom pu
   expect(zoomed(arrowRight, deskCamera.originX, at)).toBeLessThanOrEqual(100);
   expect(zoomed(deskLayout.arrow.top + arrowHeight, deskCamera.originY, at)).toBeLessThanOrEqual(100);
   // At full zoom the hint would be off the screen: that is why it fades.
-  expect(zoomed(deskLayout.hint.left, deskCamera.originX, 1)).toBeLessThan(0);
+  expect(zoomed(deskLayout.hint.left, deskCamera.originX, deskZoom.finalScale)).toBeLessThan(0);
 });
 
 test("the desk photo is within the size budget and is loaded eagerly, without priority", () => {
@@ -1064,11 +1179,11 @@ test("the desk photo is within the size budget and is loaded eagerly, without pr
   expect(source).not.toContain("priority");
 });
 
-test("the scene is 300vh tall with a sticky stage, and no parent clips it (sticky would stop working)", () => {
+test("the scene is 500vh tall with a sticky stage, and no parent clips it (sticky would stop working)", () => {
   render(<StoryShell />);
 
   expect(deskTrack().className).toContain("h-desk-scroll");
-  expect(readFileSync("app/globals.css", "utf8")).toMatch(/--spacing-desk-scroll:\s*300vh/);
+  expect(readFileSync("app/globals.css", "utf8")).toMatch(/--spacing-desk-scroll:\s*500vh/);
   for (const name of ["sticky", "top-0", "h-screen"]) {
     expect(deskStage().className).toContain(name);
   }
@@ -1089,6 +1204,217 @@ test("with reduced motion scene 1 is still: one screen tall, card and hint visib
   expect(within(sceneOne()).getByRole("heading", { level: 1 })).toBeTruthy();
   expect(scrolled("to")).toHaveLength(0);
   expect(scrolled("from")).toHaveLength(0);
+});
+
+// ---- Scene 1: the laptop screen and the three Polaroids ----
+
+const polaroidList = () => within(sceneOne()).getByRole("list");
+
+test("the three Polaroids are real text in the DOM: exact titles and lines from the content draft", () => {
+  render(<StoryShell />);
+
+  expect(storyProjects.map((project) => project.title)).toEqual([
+    "Portfolio",
+    "AI Hackathon",
+    "CEDT Capstone",
+  ]);
+  const items = within(polaroidList()).getAllByRole("listitem");
+  expect(items).toHaveLength(3);
+  storyProjects.forEach((project, index) => {
+    const item = within(items[index]);
+    expect(item.getByRole("heading", { level: 3 }).textContent).toBe(project.title);
+    expect(item.getByText(project.text)).toBeTruthy();
+    // Nothing hides the text from a screen reader.
+    for (let el: HTMLElement | null = items[index]; el && el !== document.body; el = el.parentElement) {
+      expect(el.getAttribute("aria-hidden"), el.tagName).not.toBe("true");
+    }
+  });
+  // Round 1: no stack lines and no placeholders from the Figma frame.
+  expect(sceneOne().textContent).not.toContain("[[TODO");
+  expect(sceneOne().textContent).not.toContain("Next.js");
+  expect(within(sceneOne()).queryByText("Projects")).toBeNull();
+});
+
+test("each Polaroid is a blank paper frame with a piece of tape, tilted like Figma, built from tokens", () => {
+  render(<StoryShell />);
+
+  const items = within(polaroidList()).getAllByRole("listitem");
+  const tilts = ["tilt-right-lg", "tilt-left", "tilt-right-sm"]; // +3, -2, +1 degrees
+  const tapes = ["bg-sticky-yellow", "bg-sticky-blue", "bg-sticky-pink"];
+  items.forEach((item, index) => {
+    const card = item.firstElementChild as HTMLElement;
+    expect(card.className).toContain("bg-paper");
+    expect(card.className).toContain(tilts[index]);
+    expect(card.querySelector(`[class*='${tapes[index]}']`)).toBeTruthy();
+    expect(card.querySelector("img")).toBeNull(); // no screenshots in round 1
+  });
+  const css = readFileSync("app/globals.css", "utf8");
+  expect(css).toMatch(/--color-screen:\s*#f7f0de/);
+});
+
+test("the Polaroids are all hidden first (set), then fly in one after another (to) once the zoom is done, and stay in the DOM", () => {
+  render(<StoryShell />);
+
+  const items = within(polaroidList()).getAllByRole("listitem");
+  const cards = items.map((item) => item.firstElementChild);
+  const sameCards = (call: unknown[]) =>
+    Array.isArray(call[0]) && call[0].length === 3 && call[0].every((t, i) => t === cards[i]); // (=== : toEqual would walk the page)
+
+  // Not `from`: it reads its end values back from the page, which a CSS
+  // transition can turn into a half-way value.
+  expect(scrolled("from").some(sameCards)).toBe(false);
+  const hide = gsapMock.set.mock.calls.find(sameCards)!;
+  expect(hide).toBeTruthy();
+  expect(hide[1]).toMatchObject({ opacity: 0, y: deskPolaroids.fly });
+  const flight = scrolled("to").find(sameCards)!;
+  expect(flight).toBeTruthy();
+  // The hiding comes before the flight is made.
+  const order = (mock: { mock: { invocationCallOrder: number[]; calls: unknown[][] } }, call: unknown[]) =>
+    mock.mock.invocationCallOrder[mock.mock.calls.indexOf(call)];
+  expect(order(gsapMock.set, hide)).toBeLessThan(order(gsapMock.to, flight));
+  expect(flight[1].opacity).toBe(1);
+  expect(flight[1].y).toBe(0);
+  expect(flight[1].stagger).toBe(deskPolaroids.stagger);
+  expect(flight[1].duration).toBe(deskPolaroids.duration);
+  expect(flight[1].scrollTrigger.trigger === deskTrack()).toBe(true);
+  expect(flight[1].scrollTrigger.once).toBe(true);
+  // The start is a function of the track height, so a resize is handled.
+  expect(flight[1].scrollTrigger.invalidateOnRefresh).toBe(true);
+  expect(typeof flight[1].scrollTrigger.start).toBe("function");
+  expect(flight[1].scrollTrigger.start()).toMatch(/^top\+=\d+ top$/);
+  // Before they fly in they are only at opacity 0 (set by GSAP), never removed.
+  expect(within(polaroidList()).getAllByRole("heading", { level: 3 })).toHaveLength(3);
+});
+
+test("a Polaroid has no CSS transition on what GSAP controls (opacity, transform, rotate): no transition-all", () => {
+  render(<StoryShell />);
+
+  for (const item of within(polaroidList()).getAllByRole("listitem")) {
+    const card = item.firstElementChild as HTMLElement;
+    const classes = card.className.split(/\s+/);
+    expect(classes).not.toContain("transition-all");
+    expect(classes).not.toContain("transition");
+    expect(classes.filter((name) => /^transition-(opacity|transform|colors)/.test(name))).toEqual([]);
+    expect(classes).toContain("transition-lift");
+  }
+  // transition-lift covers `top` and the shadow, and nothing else.
+  const css = readFileSync("app/globals.css", "utf8");
+  const lift = css.match(/@utility transition-lift \{([^}]*)\}/)![1];
+  expect(lift).toMatch(/transition-property:\s*top,\s*box-shadow;/);
+  expect(lift).not.toMatch(/opacity|transform|rotate|translate|scale|\ball\b/);
+});
+
+test("the Polaroids start after the zoom is done: the scroll distance is a share of the track", () => {
+  const trackHeight = 5000;
+  const viewport = 1000;
+  expect(polaroidsStartOffset(trackHeight, viewport)).toBe(
+    Math.round(deskPolaroids.at * (trackHeight - viewport)),
+  );
+  expect(polaroidsStartOffset(500, 1000)).toBe(0); // a track shorter than the screen: no negative
+  expect(deskPolaroids.at).toBeLessThan(1);
+  expect(deskPolaroids.at).toBeGreaterThanOrEqual(deskZoom.zoomEnd);
+});
+
+test("a narrow screen stacks the Polaroids, does not move the screen, and only fades it in", () => {
+  setReducedMotion(false, false);
+  render(<StoryShell />);
+
+  expect(polaroidList().className).toContain("flex-col");
+  const screenBox = sceneOne().querySelector("[data-desk-screen]") as HTMLElement;
+  expect(gsapMock.set.mock.calls.some((call) => call[0] === screenBox)).toBe(false);
+  const tweens = scrolled("to").filter((call) => call[0] === screenBox);
+  expect(tweens).toHaveLength(1);
+  expect(tweens[0][1].opacity).toBe(1);
+});
+
+test("the screen box tokens match the numbers in motion.ts", () => {
+  const css = readFileSync("app/globals.css", "utf8");
+  const width = css.match(/--spacing-laptop-w:\s*calc\(max\(100%, 100vh \* 3840 \/ 2143\) \* ([\d.]+)\)/);
+  expect(width).toBeTruthy();
+  expect(Number(width![1])).toBeCloseTo(deskScreenFinalWidth, 3);
+  const aspect = css.match(/--aspect-laptop:\s*([\d.]+)/);
+  expect(Number(aspect![1])).toBeCloseTo(deskScreenAspect, 3);
+});
+
+test("the Polaroids still fit on the screen, at 1280x720 and at a wider window", () => {
+  // Screen size at full zoom for a stage, then three Polaroids side by side.
+  const photoAspect = deskPhoto.width / deskPhoto.height;
+  for (const [stageW, stageH] of [
+    [1280, 720],
+    [1802, 862],
+    [1024, 768],
+  ]) {
+    const photoW = Math.max(stageW, stageH * photoAspect);
+    const screenW = Math.min(stageW, photoW * deskScreenFinalWidth);
+    const screenH = screenW / deskScreenAspect;
+    const inner = screenW - 64; // md:p-8 on both sides
+    const polaroidW = (inner - 2 * 16) / 3; // md:gap-4 twice
+    const photoFrame = ((polaroidW - 16) * 4) / 3; // p-2 on both sides, aspect 3/4
+    const text = 34 * 1.2 + 14 * 1.5 * 3 + 12; // title + up to 3 lines + gap
+    const polaroidH = 16 + photoFrame + text;
+    expect(polaroidH + 64, `${stageW}x${stageH}`).toBeLessThanOrEqual(screenH);
+    expect(screenH).toBeLessThanOrEqual(stageH);
+  }
+});
+
+test("the Polaroid text has side padding, and hovering lifts the card and darkens its shadow, with tokens only", () => {
+  render(<StoryShell />);
+
+  const items = within(polaroidList()).getAllByRole("listitem");
+  for (const item of items) {
+    const card = item.firstElementChild as HTMLElement;
+    const text = within(item).getByRole("heading", { level: 3 }).parentElement as HTMLElement;
+    expect(text.className).toContain("px-2");
+    expect(card.className).toContain("hover:-top-1"); // `top`, not a transform: GSAP owns the transform
+    expect(card.className).not.toMatch(/hover:-?translate/);
+    expect(card.className).toContain("hover:shadow-paper-lifted");
+    expect(card.className).toContain("transition-lift"); // top and shadow only
+    // Not clickable in round 1: no pointer cursor.
+    expect(card.className).not.toContain("cursor-pointer");
+    // Reduced motion: no movement, only the shadow changes.
+    expect(card.className).toContain("motion-reduce:hover:top-0");
+    expect(card.className).not.toMatch(/\[[^\]]*\]/); // no arbitrary values
+  }
+  const css = readFileSync("app/globals.css", "utf8");
+  expect(css).toMatch(/--shadow-paper-lifted:/);
+});
+
+test("nothing on the stage blocks the hover on the Polaroids", () => {
+  render(<StoryShell />);
+
+  const screenBox = sceneOne().querySelector("[data-desk-screen]") as HTMLElement;
+  // The screen takes the pointer; the layer round it, the vignette and the
+  // chapter card's wrapper let it through.
+  expect(screenBox.className).toContain("pointer-events-auto");
+  expect(screenBox.parentElement!.className).toContain("pointer-events-none");
+  expect(sceneOne().querySelector(".vignette")!.className).toContain("pointer-events-none");
+  const cardWrapper = sceneOne().querySelector("h2")!.parentElement!.parentElement as HTMLElement;
+  expect(cardWrapper.className).toContain("pointer-events-none");
+  // Layers drawn after the screen (later in the DOM) are only these two.
+  const stage = deskStage();
+  const layers = Array.from(stage.children);
+  const after = layers.slice(layers.indexOf(screenBox.parentElement!) + 1);
+  expect(after).toHaveLength(2);
+  for (const layer of after) expect(layer.className).toContain("pointer-events-none");
+});
+
+test("with reduced motion all three Polaroids are shown, still, on the screen over the desk", () => {
+  setReducedMotion(true);
+  render(<StoryShell />);
+
+  const items = within(polaroidList()).getAllByRole("listitem");
+  expect(items).toHaveLength(3);
+  for (const project of storyProjects) {
+    expect(within(sceneOne()).getByRole("heading", { level: 3, name: project.title })).toBeTruthy();
+    expect(within(sceneOne()).getByText(project.text)).toBeTruthy();
+  }
+  const screenBox = sceneOne().querySelector("[data-desk-screen]") as HTMLElement;
+  expect(screenBox.className).not.toContain("opacity-0");
+  expect(scrolled("to")).toHaveLength(0);
+  expect(scrolled("from")).toHaveLength(0);
+  expect(gsapMock.set).not.toHaveBeenCalled();
+  // The still desk behind the screen is decoration: no second image name.
+  expect(within(sceneOne()).getAllByRole("img", { name: deskImageAlt })).toHaveLength(1);
 });
 
 test("leaving the page reverts what scene 1 made", () => {

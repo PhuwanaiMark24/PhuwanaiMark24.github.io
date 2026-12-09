@@ -108,6 +108,7 @@
 
   /* Two shadow levels: paper objects (shadow-paper) and text on images (text-shadow-image) */
   --shadow-paper: 0 10px 22px -2px rgb(0 0 0 / 0.3);
+  --shadow-paper-lifted: 0 16px 28px -2px rgb(0 0 0 / 0.45); /* hovered paper */
   --text-shadow-image: 0 2px 6px rgb(0 0 0 / 0.55);
 
   /* Tilt scale (−3°…+3°), used through the tilt-* utilities below */
@@ -139,14 +140,24 @@
   /* The door photo (door-tall.webp) is 938x1024: taller than the screen. */
   --aspect-door: 938 / 1024;
 
-  /* Scene 1 (Figma S1A): the scene is 300vh tall so the camera has room to
-     walk; the chapter card is 300px wide; the tape on it is 84x26. */
-  --spacing-desk-scroll: 300vh;
+  /* Scene 1 (Figma S1A): the scene is 500vh tall so the camera has room to
+     walk, zoom into the laptop and rest while the Polaroids are read; the
+     chapter card is 300px wide; the tape on it is 84x26. */
+  --spacing-desk-scroll: 500vh;
   --spacing-chapter-card-w: 300px;
   --spacing-tape-w: 84px;
   --spacing-tape-h: 26px;
   --tracking-label: 1.5px; /* "CHAPTER 01" */
   --tilt-right-xl: 6deg; /* the "come closer" hint */
+
+  /* Scene 1: the laptop screen drawn in the DOM, at full zoom. Its width is a
+     share of the photo's width (the photo covers the stage: the wider of the
+     stage and the stage height x 3840/2143); its shape is the real display's.
+     Same numbers as deskScreenFinalWidth and deskScreenAspect in
+     components/story/motion.ts (a test checks). */
+  --color-screen: #f7f0de;
+  --spacing-laptop-w: calc(max(100%, 100vh * 3840 / 2143) * 0.5746);
+  --aspect-laptop: 1.5065;
 
   /* Eyelids (Figma S0B): each lid ends in a wide ellipse. */
   --radius-ellipse: 50%;
@@ -188,6 +199,15 @@
 }
 @utility duration-slow {
   transition-duration: var(--duration-slow);
+}
+
+/* Hover on paper that GSAP also animates (the Polaroids): only `top` and the
+   shadow change by CSS. Never use transition-all or a transition on opacity,
+   transform, rotate, translate or scale on an element GSAP controls. */
+@utility transition-lift {
+  transition-property: top, box-shadow;
+  transition-duration: var(--duration-base);
+  transition-timing-function: var(--ease-story-out);
 }
 
 /* Tilt utilities: one class per step of the tilt scale. */
