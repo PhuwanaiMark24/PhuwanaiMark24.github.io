@@ -11,6 +11,7 @@ Spec: v2 round 1 (`../spec.md`). Design: `docs/v2/DESIGN-v2.md`.
 - [ ] Chapter card text matches the draft; no quote shown.
 - [ ] Camera motion is scroll-scrubbed and cleaned up on unmount.
 - [ ] Reduced motion: still desk with card and hint.
+- [ ] Move the home page `<h1>` (the Owner's name, `sr-only` since ticket 03 in `app/(story)/page.tsx`) so it is visible on screen in this scene's design. Keep exactly one `<h1>` on the page.
 - [ ] Contrast on dark image uses the paper card.
 - [ ] Alt text without names.
 - [ ] Only story or v1 tokens used; no arbitrary values.
