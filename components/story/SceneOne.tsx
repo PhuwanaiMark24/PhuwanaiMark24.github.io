@@ -164,7 +164,7 @@ export default function SceneOne({ reducedMotion, ownerName }: SceneOneProps) {
           <div
             ref={tapeRef}
             aria-hidden="true"
-            className="tilt-right-lg absolute -top-3 left-1/3 h-tape-h w-tape-w bg-tape"
+            className="tilt-right-lg absolute -top-2 left-1/3 h-tape-h w-tape-w bg-tape"
           />
           <h1 className="font-typewriter text-caption text-ink/60">
             {ownerName}
