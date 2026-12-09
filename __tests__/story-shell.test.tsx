@@ -44,6 +44,7 @@ import {
   deskImageAlt,
   doorCaption,
   doorImageAlt,
+  lampLabel,
   loaderQuote,
   openDoorLabel,
   stillCards,
@@ -1517,5 +1518,15 @@ test("scene 5 is the real Where I've been scene: its quote, three entry buttons,
   expect(within(scene).getByText("Everything moves so fast, you forget who you are.")).toBeTruthy();
   expect(within(scene).getAllByRole("list")[0].querySelectorAll("button")).toHaveLength(3);
   // A tall scene (like scene 1): not centred in one screen.
+  expect(scene.className).not.toContain("min-h-screen");
+});
+
+test("scene 6 is the real Contact scene: a lamp button, a letter that waits (inert), and a section with its own height", () => {
+  render(<StoryShell />);
+
+  const scene = document.getElementById("scene-6")!;
+  expect(within(scene).getByRole("button", { name: lampLabel })).toBeTruthy();
+  expect(within(scene).getByRole("heading", { level: 2, name: chapters[6].name })).toBeTruthy();
+  expect(scene.querySelector("[data-letter-wrap]")!.hasAttribute("inert")).toBe(true);
   expect(scene.className).not.toContain("min-h-screen");
 });

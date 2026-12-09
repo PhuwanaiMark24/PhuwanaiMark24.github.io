@@ -142,3 +142,15 @@ export const storyContact = {
   title: "Let's talk.",
   text: "I'm looking for a frontend or full-stack internship. Send me a note. I'd love to hear from you.",
 };
+
+// Scene 6: the epigraph on the letter (content draft §1), the small label above
+// the heading ("CHAPTER 06 · CONTACT"; the number comes from chapters.ts), the
+// lamp button's name (it says what happens), the hand-lettered hint beside it
+// and the alt text of the lit room (no names). The links come from content/site.ts.
+export const contactQuote = "Don't copy anyone. It always starts with you.";
+export const contactLabel = "CONTACT";
+export const lampLabel = "Turn on the lamp to read the contact letter";
+export const lampHint = "click the lamp";
+export const lampImageAlt =
+  "The home office at night with the desk lamp switched on: a warm light falls on the desk, the laptop and the headphones.";
+export const resumeLabel = "resume.pdf ↓";

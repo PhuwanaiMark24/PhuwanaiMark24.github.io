@@ -175,6 +175,15 @@
   --text-entry-title--line-height: 1.2;
   --text-entry-title--font-weight: 400;
 
+  /* Scene 6 (Figma S6): the letter is 440px wide; the lamp button is a 110px
+     circle on the lamp; the resume tag is 170x48; the glow is the colour of
+     the lit lamp in the photo. */
+  --spacing-letter-w: 440px;
+  --spacing-lamp-target: 110px;
+  --spacing-resume-w: 170px;
+  --spacing-resume-h: 48px;
+  --color-lamp-glow: #fde28e;
+
   /* Eyelids (Figma S0B): each lid ends in a wide ellipse. */
   --radius-ellipse: 50%;
 
@@ -268,6 +277,16 @@
     ellipse at center,
     rgb(0 0 0 / 0) 55%,
     rgb(0 0 0 / 0.5) 100%
+  );
+}
+
+/* Gradient exception E4 (DESIGN-v2): the light blooming from the lamp in scene
+   6. A soft warm circle that fades out to nothing. Used on one element only. */
+@utility lamp-bloom {
+  background-image: radial-gradient(
+    circle at center,
+    color-mix(in srgb, var(--color-lamp-glow) 60%, transparent) 0%,
+    color-mix(in srgb, var(--color-lamp-glow) 0%, transparent) 70%
   );
 }
 

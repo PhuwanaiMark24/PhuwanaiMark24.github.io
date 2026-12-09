@@ -238,3 +238,56 @@ export const skyPhaseAt = (progress: number) =>
 // How many cards have started to appear (they can be reached with Tab then).
 export const entriesShownAt = (progress: number) =>
   sky.entries.filter((entry) => progress >= entry.at).length;
+
+// Scene 6: the lamp. The room starts dark: the night photo (lamp off) under a
+// black layer. The Visitor presses the lamp (or waits `autoOnSeconds` with the
+// scene on screen) and the lamp photo fades in over it. TUNE BY EYE here.
+// Times in seconds from the moment the light turns on; places are % of the PHOTO.
+export const lampPhoto = { width: 2560, height: 1429 };
+export const lamp = {
+  center: { x: 71.5, y: 38.5 }, // the lamp's head on the photo
+  // When the window is narrower than the photo, this is the part of the photo
+  // that stays in view (0 = left edge, 100 = right edge). 85 keeps the lamp.
+  panX: 85,
+  offDim: 0.9, // how black the room is before the light (1 = pitch black)
+  crossfade: 0.6, // the dark goes, the lamp photo comes
+  hintFade: duration.fast, // the ring and the hint go
+  ring: { low: 0.35, seconds: 1.2 }, // the ring breathes until the lamp is pressed
+  bloom: { at: 0.2, duration: 1.2, from: 0.6, size: 45 }, // size: % of the photo's width
+  // The camera pushes in on the lamp (one tween, not tied to the scroll). 1.6 is
+  // sharp on a 1280-1440 px screen; the photo is 2560 px wide.
+  zoom: { at: 0.5, duration: 1.8, scale: 1.6 },
+  // The letter appears where the lamp now is: it fades in, rises `rise` px and
+  // grows from `from` to 1. It can be reached (Tab) from `at` seconds on.
+  letter: { at: 1.9, duration: 0.7, rise: 24, from: 0.94 },
+  tag: { drop: 24, duration: 0.6 }, // the resume tag bounces in after the letter
+  autoOnSeconds: 8, // nobody pressed: the light turns on after this long in view
+  inViewShare: 0.6, // how much of the scene counts as "in view"
+};
+
+// Scene 6: how far to move the camera layer so the lamp comes to the middle of
+// the scene after growing by `scale` around the lamp, without showing the edge
+// of the photo. All numbers are px in the scene's own box: `box` is where the
+// photo's box is, `lamp` where the lamp is. Pure maths, so a test checks it.
+export type LampShiftInput = {
+  stage: { width: number; height: number };
+  box: { left: number; top: number; width: number; height: number };
+  lamp: { x: number; y: number };
+  scale: number;
+};
+export function lampCameraShift({ stage, box, lamp: spot, scale }: LampShiftInput) {
+  // One axis: want the lamp at `middle`; the photo must still cover 0..size.
+  const axis = (size: number, start: number, length: number, at: number) => {
+    const first = at + (start - at) * scale; // where the photo's first edge lands
+    const last = at + (start + length - at) * scale; // and the last edge
+    const lowest = size - last; // moving less than this shows the far edge
+    const highest = -first; // moving more than this shows the near edge
+    const wanted = size / 2 - at;
+    if (lowest > highest) return (lowest + highest) / 2; // the photo is too small to cover
+    return Math.min(highest, Math.max(lowest, wanted));
+  };
+  return {
+    x: axis(stage.width, box.left, box.width, spot.x),
+    y: axis(stage.height, box.top, box.height, spot.y),
+  };
+}
