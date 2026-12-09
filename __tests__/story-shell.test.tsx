@@ -383,6 +383,17 @@ test("scroll is locked until the door is opened, then released", () => {
   expect(lockedNow()).toBe(false);
 });
 
+test("while the page is locked, scenes 1-6 cannot be reached with the keyboard (inert); scene 0 can", () => {
+  const { container } = render(<StoryShell />);
+  const scene = (n: number) => container.querySelector(`#scene-${n}`) as HTMLElement;
+
+  expect(scene(0).hasAttribute("inert")).toBe(false);
+  for (const n of [1, 2, 3, 4, 5, 6]) expect(scene(n).hasAttribute("inert"), `scene ${n}`).toBe(true);
+
+  openTheDoor();
+  for (const n of [0, 1, 2, 3, 4, 5, 6]) expect(scene(n).hasAttribute("inert"), `scene ${n}`).toBe(false);
+});
+
 test("chapter tabs are not on the page until the wake-up ends; the skip link is always there", () => {
   keepEyesRunning(); // the wake-up never ends in this test
   render(<StoryShell />);

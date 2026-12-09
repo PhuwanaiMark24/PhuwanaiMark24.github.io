@@ -169,6 +169,11 @@ export default function StoryShell() {
             key={chapter.id}
             id={chapter.id}
             aria-label={chapter.name}
+            // While the page is locked (the door is not open yet), only scene 0
+            // can take focus. `overflow: hidden` stops the mouse wheel but not
+            // the Tab key: Tab used to jump to the lamp in scene 6 and scroll
+            // the page there, past the door.
+            inert={locked && chapter.id !== "scene-0" ? true : undefined}
             className={
               chapter.id === "scene-1" ||
               chapter.id === "scene-5" ||
