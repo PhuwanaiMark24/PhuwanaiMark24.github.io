@@ -51,7 +51,7 @@
 ## 5. ฉาก 6 — Contact ✅ Owner ยืนยันแล้ว
 - หัวข้อ: **Let's talk.**
 - ข้อความ: "I'm looking for a frontend or full-stack internship. Send me a note. I'd love to hear from you."
-- ช่อง: your name · your email · say something… · ☐ I accept the privacy notice (ใช้ข้อความ privacy จาก v1.1)
+- ช่อง: your name · your email · say something… · ☐ I accept the privacy notice (ใช้ข้อความ §5 นี้ ไม่ใช่ "I agree to the privacy policy." ของ v1.1 · ลิงก์ที่คำว่า "privacy notice" ไป `/privacy` เปิดแท็บใหม่ · ข้อความ error จาก server ยัง "privacy policy" ดูรายการค้างใน v2-decisions)
 - ลิงก์: phuwanaimark.work@gmail.com · github.com/PhuwanaiMark24 · resume.pdf
 - ไม่ใส่เบอร์โทรบนเว็บ
 
