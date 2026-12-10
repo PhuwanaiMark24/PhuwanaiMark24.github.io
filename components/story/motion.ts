@@ -291,3 +291,113 @@ export function lampCameraShift({ stage, box, lamp: spot, scale }: LampShiftInpu
     y: axis(stage.height, box.top, box.height, spot.y),
   };
 }
+
+// Scene 4: the board. A 350vh track (--spacing-board-scroll). While the Visitor
+// scrolls, the camera looks at the kanban board (an added Post-it moves To do,
+// Doing, Done), goes to the framed certificate (its text appears and the stamp
+// slams down), then pulls back to the whole wall and the story card appears.
+// Every `at` and `duration` is a share of the track (0 to 1). Places are % of
+// the PHOTO (room-board.webp, 2560x1440). TUNE BY EYE here.
+export const boardPhoto = { width: 2560, height: 1440 };
+export const board = {
+  scrub: 0.6,
+  // Camera growth. The photo is 2560 px wide: sharp up to about 1.4 on a 1920 px
+  // screen, so 1.4 is the most. It grows less when the certificate would not
+  // fit: the framed mat is `matWidth` % of the photo's width and must take at
+  // most `fill` of the screen's width (a narrow or tall window shows a much
+  // wider photo, so it does not zoom at all there).
+  zoom: { max: 1.4, fill: 0.9 },
+  matWidth: 29,
+  // When the photo's box is more than this many times wider than the screen (a
+  // phone or a tall window) pulling back shows only the middle of an empty wall,
+  // so the camera stays on the certificate at the end.
+  wideBoxRatio: 1.2,
+  // The chapter card sits at the bottom left from this width (Tailwind's lg);
+  // below it the card is at the top and would cover the certificate, so it fades
+  // out when the camera goes to the certificate and stays out.
+  chapterCardMinWidth: 1024,
+  // The three places the camera looks at (% of the photo).
+  targets: {
+    kanban: { x: 22.6, y: 31.4 },
+    certificate: { x: 70.9, y: 34.7 },
+    wall: { x: 50, y: 50 },
+  },
+  // With reduced motion nothing moves, so a narrow screen is set once on the
+  // certificate (the part that has words), as % of the photo's width.
+  stillFocusX: 70.9,
+  // The Post-it that moves: its width (% of the photo's width) and its three
+  // places (centre, % of the photo): bottom of the To do column, a free slot in
+  // Doing, a free slot in Done. It never covers a Post-it that is in the photo.
+  sheet: {
+    size: 4.1,
+    stops: [
+      { x: 10.8, y: 48.3 },
+      { x: 20.9, y: 37.2 },
+      { x: 31.6, y: 37.2 },
+    ],
+    appear: { at: 0.04, duration: 0.05, drop: 40 },
+    moves: [
+      { at: 0.12, duration: 0.1 },
+      { at: 0.24, duration: 0.1 },
+    ],
+  },
+  toCertificate: { at: 0.36, duration: 0.16 },
+  certificate: { at: 0.52, duration: 0.06, rise: 16 },
+  stamp: { at: 0.6, duration: 0.05, from: 1.8, opacity: 0.9 },
+  toWall: { at: 0.72, duration: 0.14 },
+  card: { at: 0.88, duration: 0.07, rise: 24 },
+};
+
+export type BoardStage = { width: number; height: number };
+
+// Where the photo's box is inside the stage, in px: at least as big as the
+// stage (like object-cover), in the photo's shape, and `focus` (% of the box's
+// width) is kept as near the middle as the edges allow. The CSS in SceneFour
+// says the same thing, so the two must stay in step.
+export function boardBox(stage: BoardStage, focus: number) {
+  const width = Math.max(stage.width, (stage.height * boardPhoto.width) / boardPhoto.height);
+  const height = (width * boardPhoto.height) / boardPhoto.width;
+  const left = Math.min(0, Math.max(stage.width - width, stage.width / 2 - (focus / 100) * width));
+  const top = (stage.height - height) / 2;
+  return { left, top, width, height };
+}
+
+export function boardZoom(stage: BoardStage) {
+  const box = boardBox(stage, 50);
+  const fits = (board.zoom.fill * stage.width) / ((board.matWidth / 100) * box.width);
+  return Math.min(board.zoom.max, Math.max(1, fits));
+}
+
+// The camera layer's transform (its origin is its top left corner) that puts a
+// place of the photo (% of the photo) in the middle of the stage at `scale`,
+// moved no further than the photo still covers the whole stage.
+export function boardCameraFor(target: { x: number; y: number }, stage: BoardStage, scale: number) {
+  const box = boardBox(stage, 50);
+  const axis = (size: number, start: number, length: number, point: number) => {
+    const highest = -scale * start; // moving more shows the near edge
+    const lowest = size - scale * (start + length); // moving less shows the far edge
+    if (lowest > highest) return (lowest + highest) / 2;
+    return Math.min(highest, Math.max(lowest, size / 2 - scale * point));
+  };
+  return {
+    scale,
+    x: axis(stage.width, box.left, box.width, box.left + (target.x / 100) * box.width),
+    y: axis(stage.height, box.top, box.height, box.top + (target.y / 100) * box.height),
+  };
+}
+
+// The three camera positions of the scene for this stage.
+export function boardStops(stage: BoardStage) {
+  const zoom = boardZoom(stage);
+  const stays = boardBox(stage, 50).width > board.wideBoxRatio * stage.width;
+  return {
+    kanban: boardCameraFor(board.targets.kanban, stage, zoom),
+    certificate: boardCameraFor(board.targets.certificate, stage, zoom),
+    wall: stays
+      ? boardCameraFor(board.targets.certificate, stage, 1)
+      : boardCameraFor(board.targets.wall, stage, 1),
+    // Is the chapter card shown at the end? Only where it cannot cover the
+    // certificate: a wide screen, where it sits at the bottom left.
+    cardAtEnd: !stays && stage.width >= board.chapterCardMinWidth,
+  };
+}

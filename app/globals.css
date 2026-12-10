@@ -191,6 +191,27 @@
   --spacing-stamp-w: 130px;
   --spacing-stamp-h: 60px;
 
+  /* Scene 4 (Figma S4): the track is 350vh so the camera has room to go from
+     the kanban to the certificate and back; the story card is 356px wide; the
+     ink stamp is 260x96 and turns -8deg; its two lines are Special Elite 34px
+     and 30px; the certificate title is Instrument Serif 34px. */
+  --spacing-board-scroll: 350vh;
+  --spacing-story-card-w: 356px;
+  --spacing-seal-w: 260px;
+  --spacing-seal-h: 96px;
+  --tilt-left-xl: -8deg;
+  --tracking-cert: 3px;
+  --tracking-seal: 6px;
+  --text-seal: 34px;
+  --text-seal--line-height: 1;
+  --text-seal--font-weight: 400;
+  --text-seal-sm: 30px;
+  --text-seal-sm--line-height: 1;
+  --text-seal-sm--font-weight: 400;
+  --text-cert-title: 34px;
+  --text-cert-title--line-height: 1.2;
+  --text-cert-title--font-weight: 400;
+
   /* Eyelids (Figma S0B): each lid ends in a wide ellipse. */
   --radius-ellipse: 50%;
 
@@ -288,6 +309,9 @@
 }
 @utility tilt-right-xl {
   rotate: var(--tilt-right-xl);
+}
+@utility tilt-left-xl {
+  rotate: var(--tilt-left-xl);
 }
 
 /* Gradient exception E4 (DESIGN-v2): a soft dark edge on room images. Clear

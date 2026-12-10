@@ -32,7 +32,7 @@ export const doorCaption = "[ a door creaks open ]";
 export const loaderImageAlt =
   "A bright home office: a white desk under a bay window with a laptop, a desk lamp and a pink notebook, a dark bookshelf on the left and a cork board on the right.";
 
-// Scenes 2–4 are built in round 2. Until then each shows a still card with the
+// Scenes 2 and 3 are built in round 2 (scene 4 is built). Until then each shows a still card with the
 // chapter name, its epigraph (content draft §1) and this note. The belief
 // texts, the game line and the book are the Owner's: do not add them here
 // until they are supplied.
@@ -48,12 +48,6 @@ export const stillCards = [
     id: "scene-3",
     title: "What I'm into",
     quote: "The only hope in code: never stop thinking new.",
-  },
-  {
-    id: "scene-4",
-    title: "How I work",
-    quote:
-      "Good ideas are everywhere. Few survive unless you dare to be different.",
   },
 ];
 
@@ -168,4 +162,36 @@ export const letterForm = {
   consentLink: "privacy notice",
   send: "Send",
   sending: "Sending…",
+};
+
+// Scene 4: "How I work" (content draft §1 and §3, confirmed by the Owner). The
+// epigraph is on the chapter card, the certificate is DOM text on the blank
+// mat of the framed picture in the photo, and the story card is pinned below.
+// The Post-it columns are only labels. Not used from Figma: "first competition"
+// and the blurred signatures (not confirmed by the Owner).
+export const howIWorkQuote =
+  "Good ideas are everywhere. Few survive unless you dare to be different.";
+export const boardImageAlt =
+  "A white wall with a cork board in three columns covered in coloured sticky notes, a large empty picture frame, and a small wooden shelf with a plant.";
+export const boardColumns = ["To do", "Doing", "Done"];
+export const certificate = {
+  title: "CERTIFICATE",
+  event: "AI HACKATHON ROUTE OPTIMIZATION 2026",
+  where: "Bangkok University · 17 Oct 2026",
+  stamp: ["Honorable", "Mention"],
+};
+// The photo of the real certificate (public/story/certificate.webp, 1490x832).
+// The other people's signatures are blurred in the file: never replace it with
+// the original. The alt text says what the certificate says.
+export const certificateImage = {
+  src: "/story/certificate.webp",
+  width: 1490,
+  height: 832,
+  alt: "Certificate of honorable mention, AI Hackathon Route Optimization 2026, Bangkok University, 17 October 2026; signatures blurred",
+  buttonLabel: "View original certificate",
+  dialogLabel: "The original certificate",
+};
+export const howIWorkCard = {
+  label: "HOW I WORK",
+  text: "I gather the data, study the algorithm, and choose the approach. Then I brief AI to write the code, and I read it to make sure it works.",
 };

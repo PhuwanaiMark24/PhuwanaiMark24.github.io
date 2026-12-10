@@ -137,6 +137,8 @@ function finishWakeUp(finishes: boolean) {
         wakeSteps.push({ target, vars, at });
         return wake;
       },
+      // Scene 4's camera uses fromTo; it is not what these tests look at.
+      fromTo: () => wake,
     };
     if (finishes) config?.onComplete?.();
     return wake;
@@ -190,13 +192,12 @@ test("the story has one scene per chapter, in order, named by chapter", () => {
   );
 });
 
-test("chapters 02, 03 and 04 each show a still card: name, quote and coming soon", () => {
+test("chapters 02 and 03 each show a still card: name, quote and coming soon", () => {
   render(<StoryShell />);
 
   expect(stillCards.map((card) => card.id)).toEqual([
     "scene-2",
     "scene-3",
-    "scene-4",
   ]);
   for (const card of stillCards) {
     const scene = document.getElementById(card.id) as HTMLElement;

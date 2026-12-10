@@ -6,6 +6,7 @@ import ChapterNav from "@/components/story/ChapterNav";
 import { chapters } from "@/components/story/chapters";
 import { gsap, ScrollTrigger, setupGsap } from "@/components/story/gsap-setup";
 import SceneFive from "@/components/story/SceneFive";
+import SceneFour from "@/components/story/SceneFour";
 import SceneOne from "@/components/story/SceneOne";
 import SceneSix from "@/components/story/SceneSix";
 import SceneZero from "@/components/story/SceneZero";
@@ -162,7 +163,7 @@ export default function StoryShell() {
         skip the tour →
       </Link>
       {chapters.map((chapter) => {
-        // Chapters 02–04 show a still card until round 2 builds them.
+        // Chapters 02 and 03 show a still card until round 2 builds them.
         const card = stillCards.find((item) => item.id === chapter.id);
         return (
           <section
@@ -176,6 +177,7 @@ export default function StoryShell() {
             inert={locked && chapter.id !== "scene-0" ? true : undefined}
             className={
               chapter.id === "scene-1" ||
+              chapter.id === "scene-4" ||
               chapter.id === "scene-5" ||
               chapter.id === "scene-6"
                 ? undefined // a tall scene: it has its own height
@@ -192,6 +194,8 @@ export default function StoryShell() {
               />
             ) : chapter.id === "scene-1" ? (
               <SceneOne reducedMotion={reducedMotion} ownerName={site.name} />
+            ) : chapter.id === "scene-4" ? (
+              <SceneFour reducedMotion={reducedMotion} />
             ) : chapter.id === "scene-5" ? (
               <SceneFive reducedMotion={reducedMotion} />
             ) : chapter.id === "scene-6" ? (
