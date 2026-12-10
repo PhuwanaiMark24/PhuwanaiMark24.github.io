@@ -12,6 +12,7 @@ import SceneSix from "@/components/story/SceneSix";
 import SceneThree from "@/components/story/SceneThree";
 import SceneTwo from "@/components/story/SceneTwo";
 import SceneZero from "@/components/story/SceneZero";
+import ScrollNudge from "@/components/story/ScrollNudge";
 import { scrollLockFailSafeSeconds, wakeTotalSeconds } from "@/components/story/motion";
 import { useScrollLock } from "@/components/story/useScrollLock";
 import { site } from "@/content/site";
@@ -184,6 +185,7 @@ export default function StoryShell() {
       >
         skip the tour →
       </Link>
+      <ScrollNudge enabled={!locked} reducedMotion={reducedMotion} />
       {chapters.map((chapter) => {
         return (
           <section

@@ -71,8 +71,9 @@ vi.mock("gsap", () => ({
     // Run the callback like the real one, and hand back a revert function.
     context: (callback: () => void) => {
       callback();
-      return { revert: gsapMock.revert };
+      return { revert: gsapMock.revert, add: (fn: () => void) => fn() };
     },
+    killTweensOf: vi.fn(),
     to: gsapMock.to,
     from: gsapMock.from,
     set: gsapMock.set,

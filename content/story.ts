@@ -452,3 +452,6 @@ export const book = {
 
 // One entry of `shelfFrames` (the dialog takes it as a prop).
 export type ShelfFrame = (typeof shelfFrames)[number];
+
+// The idle nudge: shown after two minutes without any action on the story page.
+export const scrollNudgeText = "Keep scrolling to follow the story";

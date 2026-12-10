@@ -851,3 +851,15 @@ export function roomTiltFor(x: number, y: number) {
 // The project room dialog opens softly: the paper rises `fly` px and fades in
 // over `duration` seconds (not with reduced motion).
 export const roomDialog = { fly: 16, duration: duration.base };
+
+// The idle nudge (a small round hint at the bottom centre). It shows after the
+// Visitor has done nothing for `idleSeconds`. It fades in and out in `fadeIn` and
+// `fadeOut` seconds; the arrow in it bobs `bobPx` px down and up, one way in
+// `bobSeconds` (only without reduced motion).
+export const scrollNudge = {
+  idleSeconds: 120,
+  fadeIn: duration.base,
+  fadeOut: duration.base,
+  bobPx: 4,
+  bobSeconds: 0.8,
+};
