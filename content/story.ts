@@ -40,11 +40,6 @@ export const comingSoon = "coming soon";
 
 export const stillCards = [
   {
-    id: "scene-2",
-    title: "I believe",
-    quote: "Anyone can build a website now. Thinking it through is different.",
-  },
-  {
     id: "scene-3",
     title: "What I'm into",
     quote: "The only hope in code: never stop thinking new.",
@@ -195,3 +190,51 @@ export const howIWorkCard = {
   label: "HOW I WORK",
   text: "I gather the data, study the algorithm, and choose the approach. Then I brief AI to write the code, and I read it to make sure it works.",
 };
+
+// Scene 2: "I believe". The four sentences are the Owner's own handwriting, as
+// transparent images in public/story/handwriting/ (`width` and `height` are the
+// file's real size in px). `text` is exactly what the image says: it is what a
+// screen reader and the Skip page get. Sentence 1 is also the chapter epigraph.
+// Sentences 1 to 3 are written on two lines in the picture (the second line
+// starts further right). `split` is the % of the picture's height where the
+// first line ends (measured in the pixels: no ink crosses it to the right of
+// where the second line starts). `lineEnds` are the % of the picture's width
+// where the ink of each line ends. The scene writes the first line, then the
+// second. Sentence 4 is one line: `split` is null.
+export const beliefs = [
+  {
+    src: "/story/handwriting/hand-lg-1.webp",
+    width: 1894,
+    height: 303,
+    text: "Anyone can build a website now. Thinking it through is different.",
+    split: 45 as number | null,
+    lineEnds: [69.6, 99.5],
+  },
+  {
+    src: "/story/handwriting/hand-lg-2.webp",
+    width: 1966,
+    height: 291,
+    text: "The knowledge is free for everyone. Doing the work is what sets you apart.",
+    split: 41 as number | null,
+    lineEnds: [96.2, 99.5],
+  },
+  {
+    src: "/story/handwriting/hand-lg-3.webp",
+    width: 1736,
+    height: 248,
+    text: "A website is your face. \"Wow\" is not enough. People should see how it works.",
+    split: 44 as number | null,
+    lineEnds: [83.4, 99.5],
+  },
+  {
+    src: "/story/handwriting/hand-lg-4.webp",
+    width: 1539,
+    height: 191,
+    text: "Keep moving forward, and charge in.",
+    split: null as number | null,
+    lineEnds: [99.4],
+  },
+];
+export const believeQuote = beliefs[0].text;
+export const notebookImageAlt =
+  "An open notebook with empty cream pages and a black pen on a white desk, with a pink alarm clock, a window and a pen holder around it.";

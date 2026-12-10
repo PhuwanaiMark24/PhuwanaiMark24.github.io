@@ -4,10 +4,11 @@ import { expect, test } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import Skip from "@/app/skip/page";
 import { site } from "@/content/site";
-import { certificateImage, timeline } from "@/content/story";
+import { beliefs, certificateImage, timeline } from "@/content/story";
 
 const sectionNames = [
   "What I've built",
+  "I believe",
   "How I work",
   "Where I've been",
   "Let's talk.",
@@ -162,4 +163,13 @@ test("How I work links to the photo of the certificate", () => {
   const section = screen.getByRole("region", { name: "How I work" });
   const link = within(section).getByRole("link", { name: certificateImage.buttonLabel });
   expect(link.getAttribute("href")).toBe("/story/certificate.webp");
+});
+
+test("Skip page shows the four beliefs of scene 2 as text", () => {
+  render(<Skip />);
+
+  expect(beliefs).toHaveLength(4);
+  for (const belief of beliefs) {
+    expect(screen.getByText(belief.text)).toBeTruthy();
+  }
 });

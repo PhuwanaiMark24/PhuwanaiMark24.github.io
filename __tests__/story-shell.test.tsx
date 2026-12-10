@@ -192,13 +192,10 @@ test("the story has one scene per chapter, in order, named by chapter", () => {
   );
 });
 
-test("chapters 02 and 03 each show a still card: name, quote and coming soon", () => {
+test("chapter 03 shows a still card: name, quote and coming soon", () => {
   render(<StoryShell />);
 
-  expect(stillCards.map((card) => card.id)).toEqual([
-    "scene-2",
-    "scene-3",
-  ]);
+  expect(stillCards.map((card) => card.id)).toEqual(["scene-3"]);
   for (const card of stillCards) {
     const scene = document.getElementById(card.id) as HTMLElement;
     // The card name is the chapter name, so the tab and the card agree.
@@ -941,7 +938,13 @@ test("with reduced motion there is no subtitle (no door to hear), no eyelids and
   expect(screen.queryByText(doorCaption)).toBeNull();
   expect(eyelids()).toHaveLength(0);
   expect(gsapMock.timeline).not.toHaveBeenCalled();
-  expect(gsapMock.set).not.toHaveBeenCalled();
+  // Scene 2 sets the angle of its handwriting with gsap.set even with reduced
+  // motion (the sentences are tilted there too); nothing else is set.
+  expect(
+    gsapMock.set.mock.calls.filter(
+      (call) => !Object.keys(call[1]).every((key) => key === "rotation" || key === "transformOrigin"),
+    ),
+  ).toHaveLength(0);
   expect(gsapMock.to).not.toHaveBeenCalled();
 });
 
@@ -1510,7 +1513,13 @@ test("with reduced motion all three Polaroids are shown, still, on the screen ov
   expect(screenBox.className).not.toContain("opacity-0");
   expect(scrolled("to")).toHaveLength(0);
   expect(scrolled("from")).toHaveLength(0);
-  expect(gsapMock.set).not.toHaveBeenCalled();
+  // Scene 2 sets the angle of its handwriting with gsap.set even with reduced
+  // motion (the sentences are tilted there too); nothing else is set.
+  expect(
+    gsapMock.set.mock.calls.filter(
+      (call) => !Object.keys(call[1]).every((key) => key === "rotation" || key === "transformOrigin"),
+    ),
+  ).toHaveLength(0);
   // All three screenshots are there too, with their descriptions.
   for (const project of storyProjects) {
     expect(within(sceneOne()).getByRole("img", { name: project.image.alt })).toBeTruthy();

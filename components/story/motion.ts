@@ -401,3 +401,180 @@ export function boardStops(stage: BoardStage) {
     cardAtEnd: !stays && stage.width >= board.chapterCardMinWidth,
   };
 }
+
+// Scene 2: the notebook. A 300vh track (--spacing-believe-scroll). While the
+// Visitor scrolls, four handwritten sentences are wiped open from left to right
+// on the left page, one after another, and the whole track is used: there is no
+// stretch of scroll where nothing is being written. Sentences 1 to 3 have two
+// lines in the picture: the first line is wiped, then the second.
+export const notebookPhoto = { width: 2560, height: 1428 };
+export const notebook = {
+  scrub: 0.6,
+  // % of the photo's width the view is centred on (the middle of the left page,
+  // where all the writing is, a little to the right so that on a phone the end
+  // of the writing stays clear of the chapter tabs). It only matters on a
+  // screen narrower than the photo's shape.
+  focusX: 35,
+};
+
+// How far each sentence is moved to the right of the place measured for it, as
+// % of the photo's width (so it follows the photo on every screen). The left
+// edge of the left page leans to the right going down the page, so the lower the
+// sentence, the further right it starts: 0, 20, 80 and 100 px on a 1440 px wide
+// screen.
+export const notebookShift = [0, 1.4, 5.6, 7];
+// On a narrow screen (`notebookNarrowMax` px wide or less) the photo is much
+// wider than the screen and the writing nearly fills it, so sentence 3 is moved
+// less (3.9% = about 56 px on a 1440 px screen): its last letter then ends one
+// space before the chapter tabs instead of going under one.
+export const notebookNarrowMax = 480;
+export const notebookShiftNarrow = [0, 1.4, 3.9, 7];
+export function notebookShiftFor(width: number) {
+  return width <= notebookNarrowMax ? notebookShiftNarrow : notebookShift;
+}
+
+// The angle (degrees, turned counter-clockwise, so the right end goes up) each
+// sentence is written at, to lie on the plane of the paper. Measured by the Owner
+// as the angle seen on screen along red lines drawn on the photo's render
+// (blocks 1 to 4). GSAP sets it once (`rotation`) and never animates it.
+export const handwritingTilt = [15, 16, 20, 21];
+
+// Where each sentence starts on the LEFT page: `left` and `top` are the top left
+// corner of the picture before it is turned, as % of the photo's width and
+// height, `width` is % of the photo's width. Measured on room-notebook.webp
+// (2560x1428): the page's corners were read off the image, then, with the
+// angles above and the shifts above, the biggest writing that keeps at least 30
+// photo px between two sentences and from every page edge was searched, at the
+// same scale for all four (0.28 of their file size, so the letters are not made
+// smaller). Each picture is turned around the middle of its left edge. All four were then moved 0.4% to the right: in the render the lowest sentence touched the page edge. The
+// right page (with the pen) stays empty.
+export const notebookSpots = [
+  { left: 23.1, top: 50.3, width: 20.7 },
+  { left: 23.1, top: 58.4, width: 21.5 },
+  { left: 23.1, top: 68.4, width: 19.0 },
+  { left: 23.1, top: 75.3, width: 16.8 },
+];
+
+// The camera slowly pushes in while the writing is wiped open: the scale goes
+// from 1 to `notebookZoomEnd` around `notebookOrigin` (the middle of the left
+// page, as % of the photo, from its corners in room-notebook.webp). The photo's
+// box is bigger than the screen and the origin is inside it, so growing it can
+// never show an edge of the picture.
+export const notebookZoomEnd = 1.12;
+export const notebookOrigin = { x: 36, y: 61 };
+// The chapter card starts this much lower (share of the screen's height) and
+// rises to its place over the scene: it rises more slowly than the picture,
+// which grows out of the photo's middle.
+export const notebookCardRise = 0.12;
+// Room kept free of writing at each side of the screen, in px: 0 on the left,
+// and on the right the chapter tabs (--spacing-tab-w minus --spacing-tab-hidden).
+export const notebookSafe = { left: 0, right: 32 };
+
+export type NotebookStage = { width: number; height: number };
+
+// Where the notebook photo's box is in the stage, in px (the same maths as
+// `boardBox`, for this photo): at least as big as the stage, in the photo's
+// shape, `focus` (% of its width) as near the middle as the edges allow.
+export function notebookBox(stage: NotebookStage, focus: number) {
+  const width = Math.max(stage.width, (stage.height * notebookPhoto.width) / notebookPhoto.height);
+  const left = Math.min(0, Math.max(stage.width - width, stage.width / 2 - (focus / 100) * width));
+  return { left, width };
+}
+
+// The clip-path of a two-line picture: the first line (rows above `split`, % of
+// the height) is shown from the left up to `first` (% of the width) and the
+// second line (rows below it) up to `second`. 0 and 0 shows nothing; 100 and
+// 100 shows the whole picture.
+export function notebookClip(first: number, second: number, split: number) {
+  return `polygon(0% 0%, ${first}% 0%, ${first}% ${split}%, ${second}% ${split}%, ${second}% 100%, 0% 100%)`;
+}
+// The clip-path of a one-line picture, shown up to `x` (% of the width).
+export function notebookWipe(x: number) {
+  return `inset(0% ${100 - x}% 0% 0%)`;
+}
+
+// One piece of writing: a line of a sentence. `from` and `to` are clip-paths.
+export type NotebookStep = {
+  sentence: number;
+  from: string;
+  to: string;
+  at: number;
+  duration: number;
+};
+
+// All the steps of the scene, one after another with no gap: the length of a
+// step is the length of the ink it writes (% of the picture's width times the
+// picture's px width), so the pen goes at the same speed everywhere, and the
+// steps together fill the whole track (0 to 1).
+export function notebookSteps(
+  sentences: { width: number; split: number | null; lineEnds: number[] }[],
+): NotebookStep[] {
+  const pieces: { sentence: number; from: string; to: string; length: number }[] = [];
+  sentences.forEach((sentence, index) => {
+    const lengths = sentence.lineEnds.map((end) => (end / 100) * sentence.width);
+    if (sentence.split === null) {
+      pieces.push({
+        sentence: index,
+        from: notebookWipe(0),
+        to: notebookWipe(100),
+        length: lengths[0],
+      });
+      return;
+    }
+    const [firstEnd] = sentence.lineEnds;
+    // The first line. The second line is still hidden.
+    pieces.push({
+      sentence: index,
+      from: notebookClip(0, 0, sentence.split),
+      to: notebookClip(firstEnd, 0, sentence.split),
+      length: lengths[0],
+    });
+    // The second line. The first is done: its clip runs on to 100, where there
+    // is no ink, so nothing changes in view.
+    pieces.push({
+      sentence: index,
+      from: notebookClip(firstEnd, 0, sentence.split),
+      to: notebookClip(100, 100, sentence.split),
+      length: lengths[1],
+    });
+  });
+  const total = pieces.reduce((sum, piece) => sum + piece.length, 0);
+  let at = 0;
+  return pieces.map((piece) => {
+    const duration = piece.length / total;
+    const step = { sentence: piece.sentence, from: piece.from, to: piece.to, at, duration };
+    at += duration;
+    return step;
+  });
+}
+// The clip-path a sentence has before anything is written.
+export function notebookHidden(sentence: { split: number | null }) {
+  return sentence.split === null ? notebookWipe(0) : notebookClip(0, 0, sentence.split);
+}
+
+// The most the camera may push in for this screen: `notebookZoomEnd`, or less
+// where growing the picture around its origin would push the writing off the
+// left edge of the screen or under the chapter tabs (a phone: the photo is much
+// wider than the screen and the writing nearly fills it). Never below 1.
+export function notebookZoom(
+  stage: NotebookStage,
+  sentences: { width: number; height: number }[],
+) {
+  const box = notebookBox(stage, notebook.focusX);
+  const at = (percent: number) => box.left + (percent / 100) * box.width;
+  const origin = at(notebookOrigin.x);
+  const shifts = notebookShiftFor(stage.width);
+  let most = notebookZoomEnd;
+  sentences.forEach((sentence, index) => {
+    const spot = notebookSpots[index];
+    const turn = (handwritingTilt[index] * Math.PI) / 180;
+    const high = (spot.width * sentence.height) / sentence.width; // % of photo width
+    const left = spot.left + shifts[index];
+    const first = at(left - (high / 2) * Math.sin(turn));
+    const last = at(left + spot.width * Math.cos(turn) + (high / 2) * Math.sin(turn));
+    // Growth `scale` moves a point to origin + scale * (point - origin).
+    if (first < origin) most = Math.min(most, (origin - notebookSafe.left) / (origin - first));
+    if (last > origin) most = Math.min(most, (stage.width - notebookSafe.right - origin) / (last - origin));
+  });
+  return Math.max(1, most);
+}

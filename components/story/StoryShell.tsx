@@ -9,6 +9,7 @@ import SceneFive from "@/components/story/SceneFive";
 import SceneFour from "@/components/story/SceneFour";
 import SceneOne from "@/components/story/SceneOne";
 import SceneSix from "@/components/story/SceneSix";
+import SceneTwo from "@/components/story/SceneTwo";
 import SceneZero from "@/components/story/SceneZero";
 import StillCard from "@/components/story/StillCard";
 import { site } from "@/content/site";
@@ -163,7 +164,7 @@ export default function StoryShell() {
         skip the tour →
       </Link>
       {chapters.map((chapter) => {
-        // Chapters 02 and 03 show a still card until round 2 builds them.
+        // Chapter 03 shows a still card until round 2 builds it.
         const card = stillCards.find((item) => item.id === chapter.id);
         return (
           <section
@@ -177,6 +178,7 @@ export default function StoryShell() {
             inert={locked && chapter.id !== "scene-0" ? true : undefined}
             className={
               chapter.id === "scene-1" ||
+              chapter.id === "scene-2" ||
               chapter.id === "scene-4" ||
               chapter.id === "scene-5" ||
               chapter.id === "scene-6"
@@ -194,6 +196,8 @@ export default function StoryShell() {
               />
             ) : chapter.id === "scene-1" ? (
               <SceneOne reducedMotion={reducedMotion} ownerName={site.name} />
+            ) : chapter.id === "scene-2" ? (
+              <SceneTwo reducedMotion={reducedMotion} />
             ) : chapter.id === "scene-4" ? (
               <SceneFour reducedMotion={reducedMotion} />
             ) : chapter.id === "scene-5" ? (

@@ -8,6 +8,7 @@ import Navbar from "@/components/ui/Navbar";
 import Section from "@/components/ui/Section";
 import { site } from "@/content/site";
 import {
+  beliefs,
   certificate,
   certificateImage,
   howIWorkCard,
@@ -53,6 +54,16 @@ export default function Skip() {
                       {project.text}
                     </p>
                   </Card>
+                </li>
+              ))}
+            </ul>
+          </Section>
+
+          <Section id="believe" title="I believe">
+            <ul className="grid gap-4">
+              {beliefs.map((belief) => (
+                <li key={belief.text} className="text-body">
+                  {belief.text}
                 </li>
               ))}
             </ul>
