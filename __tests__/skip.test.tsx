@@ -4,9 +4,14 @@ import { expect, test } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import Skip from "@/app/skip/page";
 import { site } from "@/content/site";
-import { timeline } from "@/content/story";
+import { certificateImage, timeline } from "@/content/story";
 
-const sectionNames = ["What I've built", "Where I've been", "Let's talk."];
+const sectionNames = [
+  "What I've built",
+  "How I work",
+  "Where I've been",
+  "Let's talk.",
+];
 
 test("Skip page has exactly one level-1 heading", () => {
   render(<Skip />);
@@ -14,11 +19,11 @@ test("Skip page has exactly one level-1 heading", () => {
   expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
 });
 
-test("Skip page has the three round-1 Sections, in order", () => {
+test("Skip page has its Sections, in story order", () => {
   render(<Skip />);
 
   const sections = screen.getAllByRole("region");
-  expect(sections).toHaveLength(3);
+  expect(sections).toHaveLength(sectionNames.length);
   sections.forEach((section, index) => {
     const heading = within(section).getByRole("heading", { level: 2 });
     expect(heading.textContent).toBe(sectionNames[index]);
@@ -35,7 +40,8 @@ test("Navbar links point only to Sections on this page", () => {
   const sectionIds = screen
     .getAllByRole("region")
     .map((section) => `/skip#${section.id}`);
-  expect(hrefs).toEqual(sectionIds);
+  // The navbar keeps the three main links; every one must lead to a Section.
+  for (const href of hrefs) expect(sectionIds).toContain(href);
 });
 
 test("the three projects are shown", () => {
@@ -138,7 +144,7 @@ test("Footer shows the copyright line and a GitHub link, and is not a Section", 
   const github = within(footer).getByRole("link", { name: "GitHub" });
   expect(github.getAttribute("href")).toBe(site.githubUrl);
 
-  expect(screen.getAllByRole("region")).toHaveLength(3);
+  expect(screen.getAllByRole("region")).toHaveLength(sectionNames.length);
   expect(within(footer).queryAllByRole("region")).toHaveLength(0);
 });
 
@@ -148,4 +154,12 @@ test("every link has an accessible name, including icon-only links", () => {
   const allLinks = screen.getAllByRole("link");
   const namedLinks = screen.getAllByRole("link", { name: /\S/ });
   expect(namedLinks).toHaveLength(allLinks.length);
+});
+
+test("How I work links to the photo of the certificate", () => {
+  render(<Skip />);
+
+  const section = screen.getByRole("region", { name: "How I work" });
+  const link = within(section).getByRole("link", { name: certificateImage.buttonLabel });
+  expect(link.getAttribute("href")).toBe("/story/certificate.webp");
 });

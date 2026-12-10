@@ -8,6 +8,9 @@ import Navbar from "@/components/ui/Navbar";
 import Section from "@/components/ui/Section";
 import { site } from "@/content/site";
 import {
+  certificate,
+  certificateImage,
+  howIWorkCard,
   skipNavLinks,
   storyContact,
   storyProjects,
@@ -53,6 +56,23 @@ export default function Skip() {
                 </li>
               ))}
             </ul>
+          </Section>
+
+          <Section id="work" title="How I work">
+            <Card>
+              <p className="text-body">{howIWorkCard.text}</p>
+              <p className="mt-4 text-body text-text-muted">
+                {certificate.event}, {certificate.where}. {certificate.stamp.join(" ")}.
+              </p>
+              <p className="mt-4">
+                <a
+                  href={certificateImage.src}
+                  className="text-accent underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  {certificateImage.buttonLabel}
+                </a>
+              </p>
+            </Card>
           </Section>
 
           <Section id="been" title="Where I've been">
