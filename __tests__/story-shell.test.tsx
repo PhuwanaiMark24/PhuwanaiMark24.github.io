@@ -27,7 +27,9 @@ import {
   deskScreenStart,
   deskZoom,
   polaroidsStartOffset,
+  doorJambs,
   doorRightJamb,
+  doorSeamOverlap,
   lightAt,
   swingAt,
   eyes,
@@ -747,8 +749,16 @@ test("the jambs stay still and the door turns around the hinge, both cut from th
   );
   expect(leaf.style.transformOrigin).toBe(`${doorPhoto.hingeAt}% 50%`);
   // The jambs are the two sides of the photo, without the middle.
-  expect(frame.style.clipPath).toContain(`${doorPhoto.doorLeft}% 0`);
-  expect(frame.style.clipPath).toContain(`${doorPhoto.hingeAt}% 100%`);
+  // Each jamb reaches a little under the leaf, so the two clipped layers do not
+  // meet on one line (a seam showed there on a phone, at 7.7% and 92.8%).
+  expect(frame.style.clipPath).toContain(`${doorJambs.left}% 0`);
+  expect(frame.style.clipPath).toContain(`${doorJambs.right}% 100%`);
+  expect(doorJambs.left).toBeGreaterThan(doorPhoto.doorLeft);
+  expect(doorJambs.right).toBeLessThan(doorPhoto.hingeAt);
+  expect(doorJambs.left - doorPhoto.doorLeft).toBeCloseTo(doorSeamOverlap, 5);
+  // At least one CSS px on the narrowest phone (360 wide), less than 3 px on a 390 one.
+  expect((360 * doorSeamOverlap) / 100).toBeGreaterThanOrEqual(1);
+  expect((390 * doorSeamOverlap) / 100).toBeLessThan(3);
   // The door is not flipped for a right hinge.
   expect(leaf.parentElement!.getAttribute("style") ?? "").not.toContain("scaleX");
 });

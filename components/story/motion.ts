@@ -49,6 +49,18 @@ export const wakeStart = swingAt + door.swingDuration + door.whiteHold;
 // `hingeAt` to 100. The hinge turns around `hingeAt`. The photo has its hinge on
 // the right; for hinge "left" the whole picture is flipped (scaleX(-1)).
 export const doorPhoto = { doorLeft: 7.7, hingeAt: 92.8 };
+// The two jambs and the door leaf are cut from the same photo and meet on two
+// straight lines (doorLeft and hingeAt). Where two clipped layers meet exactly,
+// the soft (anti-aliased) edge of each is half transparent, and a thin line of
+// what is behind them shows (a seam on a phone: at 390 px wide, x = 30 and x = 362,
+// which are 7.7% and 92.8% of the width). So each jamb reaches `seamOverlap` %
+// of the width under the leaf. The leaf is drawn over the jambs, so nothing
+// changes while the door is shut.
+export const doorSeamOverlap = 0.4;
+export const doorJambs = {
+  left: Number((doorPhoto.doorLeft + doorSeamOverlap).toFixed(2)),
+  right: Number((doorPhoto.hingeAt - doorSeamOverlap).toFixed(2)),
+};
 // The right jamb as % of the width (rounded, so no 7.200000000000003).
 export const doorRightJamb = Number((100 - doorPhoto.hingeAt).toFixed(2));
 // The free edge swings away from the viewer: rotationY is negative.

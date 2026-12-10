@@ -11,6 +11,7 @@ import {
   buttonPulse,
   door,
   doorAway,
+  doorJambs,
   doorPhoto,
   doorRightJamb,
   duration,
@@ -400,7 +401,7 @@ export default function SceneZero({
                 data-door-frame
                 className="absolute inset-0 bg-wood-dark"
                 style={{
-                  clipPath: `polygon(0 0, ${doorPhoto.doorLeft}% 0, ${doorPhoto.doorLeft}% 100%, ${doorPhoto.hingeAt}% 100%, ${doorPhoto.hingeAt}% 0, 100% 0, 100% 100%, 0 100%)`,
+                  clipPath: `polygon(0 0, ${doorJambs.left}% 0, ${doorJambs.left}% 100%, ${doorJambs.right}% 100%, ${doorJambs.right}% 0, 100% 0, 100% 100%, 0 100%)`,
                 }}
               >
                 {!doorFailed && (
