@@ -578,3 +578,73 @@ export function notebookZoom(
   });
   return Math.max(1, most);
 }
+
+// Scene 3: the shelf. A 400vh track (--spacing-shelf-scroll). While the Visitor
+// scrolls: the photo whips in from the left (blurred in steps on a wide screen,
+// like the wake-up), the chapter card goes, the camera zooms on the books (the
+// READING card appears) and then on the game controller (a plain ring and the
+// PLAYING card appear). Every `at` and `duration` is a share of the track (0 to
+// 1). Places are % of the PHOTO (room-shelf.webp, 2560x1429). TUNE BY EYE here.
+export const shelfPhoto = { width: 2560, height: 1429 };
+export const shelf = {
+  scrub: 0.6,
+  // The wide view is centred here (% of the photo's width): the right column of
+  // the shelf, where the books and the controller are, on a screen narrower than
+  // the photo's shape.
+  focusX: 62,
+  // The whip-pan: the photo slides in from the left over this share of the
+  // track. The blur (the wake-up's `eyesBlurPx.wide` in `blurSteps.wide` jumps)
+  // goes with it; a screen below `blurMinWidth` gets no blur.
+  whip: { at: 0, duration: 0.12 },
+  // The two places the camera looks at (% of the photo) and the most it grows.
+  // The photo is 2560 px wide: sharp up to about 1.5 on a 1920 px screen.
+  zoomMax: 1.5,
+  targets: {
+    books: { x: 65.2, y: 19.6 }, // the books on the top shelf, right column
+    controller: { x: 63.9, y: 86.4 }, // the white controller
+  },
+  chapterCard: { out: 0.2, duration: 0.05 }, // goes as the camera starts to move
+  toBooks: { at: 0.22, duration: 0.14 },
+  reading: { at: 0.38, duration: 0.05, out: 0.54 }, // appears, stays until `out`
+  toController: { at: 0.58, duration: 0.14 },
+  ring: { at: 0.72, duration: 0.05, size: 13, low: 0.35, seconds: 1.2 }, // size: % of the photo's width
+  playing: { at: 0.76, duration: 0.05 },
+  rise: 24, // px a card rises while it fades in
+};
+
+export type ShelfStage = { width: number; height: number };
+
+// Where the photo's box is in the stage, in px: at least as big as the stage,
+// in the photo's shape, `focus` (% of its width) as near the middle as the edges
+// allow. SceneThree's CSS says the same thing.
+export function shelfBox(stage: ShelfStage, focus: number) {
+  const width = Math.max(stage.width, (stage.height * shelfPhoto.width) / shelfPhoto.height);
+  const height = (width * shelfPhoto.height) / shelfPhoto.width;
+  const left = Math.min(0, Math.max(stage.width - width, stage.width / 2 - (focus / 100) * width));
+  return { left, top: (stage.height - height) / 2, width, height };
+}
+
+// The camera layer's transform (its origin is its top left corner) for a stop:
+// grow by `scale` and bring the place `target` (% of the photo) to the middle,
+// without ever showing an edge of the photo. It is `lampCameraShift` (scene 6:
+// growth around the place itself) turned into a move for an origin at the corner:
+// moving by `shift` after growing around P is the same as moving by
+// `shift + P * (1 - scale)` after growing around the corner.
+export function shelfCameraFor(target: { x: number; y: number }, stage: ShelfStage, scale: number) {
+  const box = shelfBox(stage, shelf.focusX);
+  const spot = {
+    x: box.left + (target.x / 100) * box.width,
+    y: box.top + (target.y / 100) * box.height,
+  };
+  const shift = lampCameraShift({ stage, box, lamp: spot, scale });
+  return { scale, x: shift.x + spot.x * (1 - scale), y: shift.y + spot.y * (1 - scale) };
+}
+
+// The camera's three places: the whole shelf, the books, the controller.
+export function shelfStops(stage: ShelfStage) {
+  return {
+    wide: { scale: 1, x: 0, y: 0 },
+    books: shelfCameraFor(shelf.targets.books, stage, shelf.zoomMax),
+    controller: shelfCameraFor(shelf.targets.controller, stage, shelf.zoomMax),
+  };
+}

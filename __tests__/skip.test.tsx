@@ -4,11 +4,12 @@ import { expect, test } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import Skip from "@/app/skip/page";
 import { site } from "@/content/site";
-import { beliefs, certificateImage, timeline } from "@/content/story";
+import { beliefs, certificateImage, intoCards, shelfQuote, timeline } from "@/content/story";
 
 const sectionNames = [
   "What I've built",
   "I believe",
+  "What I'm into",
   "How I work",
   "Where I've been",
   "Let's talk.",
@@ -171,5 +172,15 @@ test("Skip page shows the four beliefs of scene 2 as text", () => {
   expect(beliefs).toHaveLength(4);
   for (const belief of beliefs) {
     expect(screen.getByText(belief.text)).toBeTruthy();
+  }
+});
+
+test("Skip page shows the epigraph and both cards of scene 3", () => {
+  render(<Skip />);
+
+  expect(screen.getByText(shelfQuote)).toBeTruthy();
+  for (const card of intoCards) {
+    expect(screen.getByText(card.label)).toBeTruthy();
+    expect(screen.getByText(card.text)).toBeTruthy();
   }
 });

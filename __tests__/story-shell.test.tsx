@@ -37,7 +37,6 @@ import {
 } from "@/components/story/motion";
 import { chapters } from "@/components/story/chapters";
 import {
-  comingSoon,
   loaderImageAlt,
   chapterLabel,
   comeCloserHint,
@@ -47,7 +46,8 @@ import {
   lampLabel,
   loaderQuote,
   openDoorLabel,
-  stillCards,
+  intoCards,
+  shelfQuote,
   storyProjects,
 } from "@/content/story";
 
@@ -192,24 +192,20 @@ test("the story has one scene per chapter, in order, named by chapter", () => {
   );
 });
 
-test("chapter 03 shows a still card: name, quote and coming soon", () => {
+test("chapter 03 is the shelf scene: name, epigraph and the two cards", () => {
   render(<StoryShell />);
 
-  expect(stillCards.map((card) => card.id)).toEqual(["scene-3"]);
-  for (const card of stillCards) {
-    const scene = document.getElementById(card.id) as HTMLElement;
-    // The card name is the chapter name, so the tab and the card agree.
-    const chapter = chapters.find((item) => item.id === card.id);
-    expect(card.title).toBe(chapter?.name);
-    expect(
-      within(scene).getByRole("heading", { level: 2 }).textContent,
-    ).toBe(card.title);
-    expect(within(scene).getByText(card.quote)).toBeTruthy();
-    expect(within(scene).getByText(comingSoon)).toBeTruthy();
+  const scene = document.getElementById("scene-3") as HTMLElement;
+  expect(within(scene).getByRole("heading", { level: 2 }).textContent).toBe("What I'm into");
+  expect(within(scene).getByText(shelfQuote)).toBeTruthy();
+  for (const card of intoCards) {
+    expect(within(scene).getByText(card.label)).toBeTruthy();
+    expect(within(scene).getByText(card.text)).toBeTruthy();
   }
+  expect(within(scene).queryByText(/coming soon/i)).toBeNull();
 });
 
-test("the still cards hold no placeholder and no text from the Owner's TODO list", () => {
+test("the scenes hold no placeholder and no text from the Owner's TODO list", () => {
   render(<StoryShell />);
 
   const text = document.body.textContent ?? "";
@@ -634,7 +630,7 @@ test("the blur goes to sharp in jumps while the eyes open fully, and leaves noth
   render(<StoryShell />);
   openTheDoor();
 
-  const blur = wakeSteps.find((step) => step.vars.filter !== undefined)!;
+  const blur = wakeSteps.find((step) => step.vars.filter !== undefined && step.vars.clearProps !== undefined)!;
   expect(blur.at).toBe(wakeStart + eyes.full.at);
   expect(blur.vars.filter).toBe("blur(0px)");
   expect(blur.vars.duration).toBe(eyes.full.duration);
@@ -652,7 +648,7 @@ test("on a narrow screen the room is still blurry, with a smaller blur and fewer
     filter: `blur(${eyesBlurPx.narrow}px)`,
     willChange: "filter",
   });
-  const blur = wakeSteps.find((step) => step.vars.filter !== undefined)!;
+  const blur = wakeSteps.find((step) => step.vars.filter !== undefined && step.vars.clearProps !== undefined)!;
   expect(blur.vars.ease).toBe(`steps(${blurSteps.narrow})`);
   expect(eyelids()).toHaveLength(2);
 });

@@ -12,6 +12,8 @@ import {
   certificate,
   certificateImage,
   howIWorkCard,
+  intoCards,
+  shelfQuote,
   skipNavLinks,
   storyContact,
   storyProjects,
@@ -64,6 +66,20 @@ export default function Skip() {
               {beliefs.map((belief) => (
                 <li key={belief.text} className="text-body">
                   {belief.text}
+                </li>
+              ))}
+            </ul>
+          </Section>
+
+          <Section id="into" title="What I'm into">
+            <p className="text-body text-text-muted">{shelfQuote}</p>
+            <ul className="mt-4 grid gap-6 md:grid-cols-2">
+              {intoCards.map((card) => (
+                <li key={card.label}>
+                  <Card>
+                    <p className="text-caption text-text-muted">{card.label}</p>
+                    <p className="mt-2 text-body">{card.text}</p>
+                  </Card>
                 </li>
               ))}
             </ul>

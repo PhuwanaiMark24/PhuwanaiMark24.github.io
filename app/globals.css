@@ -196,6 +196,8 @@
      ink stamp is 260x96 and turns -8deg; its two lines are Special Elite 34px
      and 30px; the certificate title is Instrument Serif 34px. */
   --spacing-board-scroll: 350vh;
+  /* Scene 3 (Figma S3): a 400vh track for the whip-pan and two zoom stops. */
+  --spacing-shelf-scroll: 400vh;
   /* Scene 2: a 300vh track; the handwriting is turned in motion.ts. */
   --spacing-believe-scroll: 300vh;
   --spacing-story-card-w: 356px;

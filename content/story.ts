@@ -32,20 +32,6 @@ export const doorCaption = "[ a door creaks open ]";
 export const loaderImageAlt =
   "A bright home office: a white desk under a bay window with a laptop, a desk lamp and a pink notebook, a dark bookshelf on the left and a cork board on the right.";
 
-// Scenes 2 and 3 are built in round 2 (scene 4 is built). Until then each shows a still card with the
-// chapter name, its epigraph (content draft §1) and this note. The belief
-// texts, the game line and the book are the Owner's: do not add them here
-// until they are supplied.
-export const comingSoon = "coming soon";
-
-export const stillCards = [
-  {
-    id: "scene-3",
-    title: "What I'm into",
-    quote: "The only hope in code: never stop thinking new.",
-  },
-];
-
 // Scene 1: the three project Polaroids (content draft §2). `image` is the
 // screenshot or photo in public/story/projects/ (`width` and `height` are the
 // file's real size in px). `alt` says what the picture shows, written from the
@@ -238,3 +224,22 @@ export const beliefs = [
 export const believeQuote = beliefs[0].text;
 export const notebookImageAlt =
   "An open notebook with empty cream pages and a black pen on a white desk, with a pink alarm clock, a window and a pen holder around it.";
+
+// Scene 3: "What I'm into". The epigraph (content draft §1), the two cards the
+// Owner supplied, and the alt text of the shelf photo. Not used from Figma: the
+// hand label "reading: [[TODO: a real book]]" (still a Placeholder, and the
+// READING card now says it). The book has no author until the Owner checks.
+// No game character, logo or brand anywhere: the controller is "white".
+export const shelfQuote = "The only hope in code: never stop thinking new.";
+export const shelfImageAlt =
+  "A dark bookshelf full of books and empty picture frames, a cactus in a pot, a stack of books, and a white game controller on the lower right shelf.";
+export const intoCards = [
+  {
+    label: "PLAYING",
+    text: "Palworld. Where I go to build something different.",
+  },
+  {
+    label: "READING",
+    text: "The Mountain Is You",
+  },
+];
