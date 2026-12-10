@@ -13,11 +13,14 @@ import {
   shelfBox,
   shelfCameraFor,
   shelfFramesPan,
+  shelfLayerTimes,
   shelfStops,
+  shelfTrackVh,
 } from "@/components/story/motion";
 import {
   frameButtonLabel,
   intoCards,
+  stainedFrames,
   shelfFrames,
   shelfFramesHint,
   shelfImageAlt,
@@ -45,6 +48,16 @@ vi.mock("gsap", () => ({
     timeline: gsapMock.timeline,
   },
 }));
+// The game story layer has its own tests (stained-story.test.tsx). Here it is a
+// stub with one button, so the test can tell the scene "the layer covers the shelf".
+vi.mock("@/components/story/StainedStory", () => ({
+  default: ({ onCoveringChange }: { onCoveringChange?: (covering: boolean) => void }) => (
+    <button type="button" data-stub-cover onClick={() => onCoveringChange?.(true)}>
+      stub
+    </button>
+  ),
+}));
+
 vi.mock("gsap/ScrollTrigger", () => ({ ScrollTrigger: { create: vi.fn() } }));
 
 vi.mock("next/image", () => ({
@@ -164,12 +177,13 @@ test("with motion: one scrubbed timeline, whip-pan first, then books, then contr
   expect(whip.vars.duration).toBe(shelf.whip.duration);
   // The photo starts off to the left, set by `set` (not by CSS).
   expect(gsapMock.set.mock.calls.some((call) => call[1]?.xPercent === -100)).toBe(true);
+  const layer = shelfLayerTimes(stainedFrames.length);
   const camera = steps.filter((step) => step.kind === "fromTo");
   expect(camera.map((step) => step.at)).toEqual([
     shelf.toBooks.at,
     shelf.toController.at,
-    shelf.toOverview.at,
-    shelf.frames.pan.at,
+    layer.backout,
+    layer.pan,
   ]);
   // In order: whip, books, controller; the cards after the camera gets there.
   expect(shelf.whip.at + shelf.whip.duration).toBeLessThanOrEqual(shelf.toBooks.at);
@@ -177,10 +191,16 @@ test("with motion: one scrubbed timeline, whip-pan first, then books, then contr
   expect(shelf.reading.out).toBeLessThanOrEqual(shelf.toController.at);
   expect(shelf.toController.at + shelf.toController.duration).toBeLessThanOrEqual(shelf.playing.at);
   expect(shelf.playing.at + shelf.playing.duration).toBeLessThanOrEqual(shelf.toOverview.at);
-  // The way back to the whole shelf comes after, then the frames, then the pan.
-  expect(shelf.toOverview.at + shelf.toOverview.duration).toBeLessThanOrEqual(shelf.frames.at);
-  expect(shelf.frames.at + shelf.frames.duration).toBeLessThanOrEqual(1);
-  expect(shelf.frames.pan.at + shelf.frames.pan.duration).toBeCloseTo(1, 10);
+  // The game story layer starts where the PLAYING stop ends. The way back to the
+  // whole shelf happens under it (after it is whole, before it fades out); the
+  // frames and the pan come after it, and the timeline ends with the pan.
+  expect(layer.start).toBe(shelf.toOverview.at);
+  expect(layer.backout).toBeGreaterThan(layer.start);
+  expect(layer.backout + shelf.toOverview.duration).toBeLessThan(layer.end);
+  expect(layer.frames + shelf.frames.duration).toBeLessThanOrEqual(layer.total);
+  expect(layer.pan + shelf.frames.pan.duration).toBeCloseTo(layer.total, 10);
+  // An empty step at the end makes the timeline exactly as long as the scroll.
+  expect(steps.find((step) => step.kind === "to" && step.at === layer.total)).toBeDefined();
   // Every later camera move starts from where the one before ended (no jump back).
   for (const move of camera.slice(1)) expect(move.vars.immediateRender).toBe(false);
 });
@@ -261,8 +281,11 @@ test("each stop puts its place in the middle where the photo's edges allow", () 
   expect(Math.abs(x - stage.width / 2)).toBeLessThan(1);
 });
 
-test("the track grew to 500vh and the old scroll distances are kept (old share times 0.75)", () => {
-  expect(readFileSync("app/globals.css", "utf8")).toMatch(/--spacing-shelf-scroll:\s*500vh/);
+test("the track is as tall as the scroll (the old 400vh plus the game story layer) and the old scroll distances up to PLAYING are kept (old share times 0.75)", () => {
+  const css = readFileSync("app/globals.css", "utf8");
+  expect(css).toMatch(new RegExp(String.raw`--spacing-shelf-scroll:\s*${shelfTrackVh(stainedFrames.length)}vh`));
+  // The layer (550vh) goes in at the end of PLAYING; the frames' pan (56vh) is kept.
+  expect(shelfTrackVh(stainedFrames.length)).toBe(1006);
   // 400vh track -> 300vh scroll; 500vh track -> 400vh scroll.
   expect(shelf.toBooks.at).toBeCloseTo(0.22 * 0.75, 10);
   expect(shelf.toController.at).toBeCloseTo(0.58 * 0.75, 10);
@@ -310,7 +333,7 @@ test("with motion the frame buttons and the hint start hidden with autoAlpha, so
   expect(hidden?.[1]).toEqual({ autoAlpha: 0 });
   const show = steps.find((step) => Array.isArray(step.target) && step.target.includes(layer))!;
   expect(show.vars.autoAlpha).toBe(1);
-  expect(show.at).toBe(shelf.frames.at);
+  expect(show.at).toBe(shelfLayerTimes(stainedFrames.length).frames);
   // The layer lets clicks through; only the buttons catch them.
   expect(layer?.className).toContain("pointer-events-none");
   // The chapter card goes with autoAlpha too, or it would catch clicks meant for frame 1.
@@ -329,7 +352,8 @@ test("the ring and the PLAYING card go before the frames (the card would cover f
     (step) => Array.isArray(step.target) && step.target.includes(document.querySelector("[data-playing-card]")),
   )!;
   expect(out.vars.autoAlpha).toBe(0);
-  expect(out.at).toBe(shelf.controllerOut.at);
+  // It goes under the game story layer, once that is whole.
+  expect(out.at).toBe(shelfLayerTimes(stainedFrames.length).backout);
 });
 
 test("the frame rings breathe with their own repeating tween, and only with motion", () => {
@@ -435,4 +459,22 @@ test("the CEDT logo is on the frame in the middle: not a button, in the photo's 
     view.unmount();
   }
   expect(shelfLogo.spot).toEqual({ left: 37.81, top: 43.39, width: 9.92, height: 18.54 });
+});
+
+test("while the game story layer covers the shelf the shelf is inert, and it is free again after", () => {
+  render(<SceneThree reducedMotion={false} />);
+  const parts = [
+    document.querySelector("[data-shelf-camera]")!.parentElement as HTMLElement,
+    document.querySelector("[data-reading-card]") as HTMLElement,
+    document.querySelector("[data-chapter-card]") as HTMLElement,
+  ];
+  for (const part of parts) expect(part.hasAttribute("inert")).toBe(false);
+  fireEvent.click(document.querySelector("[data-stub-cover]") as HTMLElement);
+  for (const part of parts) expect(part.hasAttribute("inert")).toBe(true);
+});
+
+test("with reduced motion the game story is one still part after the cards, and no layer is on the stage", () => {
+  render(<SceneThree reducedMotion={true} />);
+  expect(document.querySelector("[data-stub-cover]")).toBeTruthy();
+  expect((document.querySelector("[data-shelf-stage]") as HTMLElement).querySelector("[data-stub-cover]")).toBeNull();
 });

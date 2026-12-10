@@ -92,7 +92,7 @@ test("the scene and the dialogs never read a ref inside a function GSAP calls", 
   // GSAP calls function values and `invalidateOnRefresh` functions again while it
   // reverts, when React has already set every ref to null. So the files keep the
   // elements in variables and only those variables are used inside GSAP's code.
-  for (const file of ["SceneThree", "PhotoGalleryDialog", "BookDialog"]) {
+  for (const file of ["SceneThree", "StainedStory", "PhotoGalleryDialog", "BookDialog"]) {
     const source = readFileSync(`components/story/${file}.tsx`, "utf8");
     // The body of every `gsap.context(() => { ... })`, found by counting braces.
     const bodies: string[] = [];

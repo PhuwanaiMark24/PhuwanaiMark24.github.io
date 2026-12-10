@@ -13,10 +13,12 @@ import {
   eyesBlurPx,
   shelf,
   shelfFramesPan,
+  shelfLayerTimes,
   shelfPhoto,
   shelfStops,
 } from "@/components/story/motion";
 import PhotoGalleryDialog from "@/components/story/PhotoGalleryDialog";
+import StainedStory from "@/components/story/StainedStory";
 import {
   book,
   chapterLabel,
@@ -27,6 +29,9 @@ import {
   shelfImageAlt,
   shelfLogo,
   shelfQuote,
+  stainedFrames,
+  stainedLabels,
+  stainedQuote,
 } from "@/content/story";
 
 type SceneThreeProps = {
@@ -127,6 +132,8 @@ export default function SceneThree({ reducedMotion }: SceneThreeProps) {
   const [frameId, setFrameId] = useState(shelfFrames[0].id);
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [bookOpen, setBookOpen] = useState(false);
+  // Is the game story layer covering the shelf? Then the shelf is inert.
+  const [covered, setCovered] = useState(false);
 
   useEffect(() => {
     if (reducedMotion) return;
@@ -147,6 +154,7 @@ export default function SceneThree({ reducedMotion }: SceneThreeProps) {
     if (!chapterCard || !reading || !playing || !frames || !hint) return;
     const frameRings = Array.from(frames.querySelectorAll("[data-frame-ring]"));
     setupGsap();
+    const layer = shelfLayerTimes(stainedFrames.length);
     const wide = window.matchMedia(blurMinWidth).matches;
     const ctx = gsap.context(() => {
       const size = () => ({ width: stage.clientWidth, height: stage.clientHeight });
@@ -264,9 +272,12 @@ export default function SceneThree({ reducedMotion }: SceneThreeProps) {
         shelf.playing.at,
       );
 
-      // The way back: the ring and the PLAYING card go, the camera backs out to
-      // the whole shelf (a narrow screen: to the first frame).
-      tl.to([ringWrap, playing], { autoAlpha: 0, duration: shelf.controllerOut.duration }, shelf.controllerOut.at);
+      // The game story layer (StainedStory) covers the stage from `layer.start`
+      // to `layer.end`, with its own ScrollTrigger on this track. While it is
+      // whole, out of the Visitor's sight, the ring and the PLAYING card go and
+      // the camera backs out to the whole shelf (a narrow screen: to the first
+      // frame), so the shelf is ready when the layer fades out.
+      tl.to([ringWrap, playing], { autoAlpha: 0, duration: shelf.controllerOut.duration }, layer.backout);
       tl.fromTo(
         camera,
         {
@@ -282,11 +293,11 @@ export default function SceneThree({ reducedMotion }: SceneThreeProps) {
           ease: "power2.inOut",
           immediateRender: false,
         },
-        shelf.toOverview.at,
+        layer.backout,
       );
       // The frame buttons and the hint appear; a narrow screen then pans along
       // the row (a wide one has nothing to pan: both ends are the same).
-      tl.to([frames, hint], { autoAlpha: 1, duration: shelf.frames.duration }, shelf.frames.at);
+      tl.to([frames, hint], { autoAlpha: 1, duration: shelf.frames.duration }, layer.frames);
       tl.fromTo(
         camera,
         { scale: () => row().from.scale, x: () => row().from.x, y: () => row().from.y },
@@ -297,12 +308,12 @@ export default function SceneThree({ reducedMotion }: SceneThreeProps) {
           duration: shelf.frames.pan.duration,
           immediateRender: false,
         },
-        shelf.frames.pan.at,
+        layer.pan,
       );
 
-      // An empty step at time 1 makes the timeline last exactly 1, so its
-      // progress is the scroll's progress.
-      tl.to({}, { duration: 0 }, 1);
+      // An empty step at the end makes the timeline last exactly `layer.total`,
+      // so its progress is the scroll's progress. (1 = the old 400vh of scroll.)
+      tl.to({}, { duration: 0 }, layer.total);
     }, trackRef);
     return () => ctx.revert();
   }, [reducedMotion]);
@@ -324,6 +335,7 @@ export default function SceneThree({ reducedMotion }: SceneThreeProps) {
       <div
         ref={chapterRef}
         data-chapter-card
+        inert={covered ? true : undefined}
         className={
           reducedMotion
             ? "w-full md:w-chapter-card-w"
@@ -337,7 +349,7 @@ export default function SceneThree({ reducedMotion }: SceneThreeProps) {
           className="tilt-left-md relative"
         />
       </div>
-      <div ref={readingRef} data-reading-card className={place}>
+      <div ref={readingRef} data-reading-card inert={covered ? true : undefined} className={place}>
         <NoteCard
           {...intoCards[1]}
           className="tilt-right-md relative"
@@ -376,6 +388,7 @@ export default function SceneThree({ reducedMotion }: SceneThreeProps) {
         <div
           key={reducedMotion ? "still" : "moving"}
           ref={slideRef}
+          inert={covered ? true : undefined}
           className={reducedMotion ? "relative" : "absolute inset-0"}
         >
           {/* The camera: fills the stage and is what GSAP moves and grows
@@ -497,6 +510,18 @@ export default function SceneThree({ reducedMotion }: SceneThreeProps) {
         </p>
 
         {!reducedMotion && cards}
+
+        {/* The game story: a layer over everything above (it is last, so it
+            is on top). Not for reduced motion, which has its own still part. */}
+        {!reducedMotion && (
+          <StainedStory
+            frames={stainedFrames}
+            quote={stainedQuote}
+            labels={stainedLabels}
+            reducedMotion={false}
+            onCoveringChange={setCovered}
+          />
+        )}
       </div>
       <PhotoGalleryDialog
         frame={shelfFrames.find((frame) => frame.id === frameId) ?? shelfFrames[0]}
@@ -508,6 +533,16 @@ export default function SceneThree({ reducedMotion }: SceneThreeProps) {
       {reducedMotion && (
         <div className="flex flex-col items-center gap-6 px-4 py-12 md:flex-row md:items-start md:justify-center">
           {cards}
+        </div>
+      )}
+      {reducedMotion && (
+        <div className="px-4 pb-12">
+          <StainedStory
+            frames={stainedFrames}
+            quote={stainedQuote}
+            labels={stainedLabels}
+            reducedMotion
+          />
         </div>
       )}
     </div>

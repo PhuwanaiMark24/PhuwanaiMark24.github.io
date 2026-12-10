@@ -76,6 +76,9 @@ vi.mock("gsap", () => ({
     timeline: gsapMock.timeline,
   },
 }));
+// The game story layer has its own tests (stained-story.test.tsx); here it is a stub.
+vi.mock("@/components/story/StainedStory", () => ({ default: () => null }));
+
 vi.mock("gsap/ScrollTrigger", () => ({
   ScrollTrigger: { create: gsapMock.create },
 }));

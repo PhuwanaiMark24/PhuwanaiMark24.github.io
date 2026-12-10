@@ -274,6 +274,37 @@ export const intoCards = [
   },
 ];
 
+// Scene 3, the game story (tickets 21 and 27): eleven stained glass pictures
+// that come after the PLAYING card, then a closing quote. The pictures are
+// decoration (alt is empty); `desc` is the same story in words, for a screen
+// reader and for the Skip page. `width` and `height` are the file's real size.
+// No name, no character and no logo from any game, anywhere.
+const stainedSize = { width: 2048, height: 1143 };
+export const stainedFrames = [
+  { src: "/story/stained/stained-1.webp", desc: "At dawn a traveller in a purple cloak stands at the foot of a mountain, and a blue dragon sits on the peak." },
+  { src: "/story/stained/stained-2.webp", desc: "At noon the traveller climbs the mountain and finds the dragon on the top." },
+  { src: "/story/stained/stained-3.webp", desc: "At sunset the traveller rides the dragon low over the sea." },
+  { src: "/story/stained/stained-4.webp", desc: "At night the dragon and the traveller fly over a dark sea under the stars and a thin moon." },
+  { src: "/story/stained/stained-5.webp", desc: "On a bright new morning they fly high above a far away city." },
+  { src: "/story/stained/stained-6.webp", desc: "They land in a river, drink together, and rest in the shade of the forest." },
+  { src: "/story/stained/stained-7.webp", desc: "Near sunset they cross a burning desert while a sandstorm builds." },
+  { src: "/story/stained/stained-8.webp", desc: "In a night blizzard they push past dark shadow monsters." },
+  { src: "/story/stained/stained-9.webp", desc: "Before sunrise they climb a very high snow mountain through thick snow." },
+  { src: "/story/stained/stained-10.webp", desc: "On a summit above a sea of clouds, under the northern lights, the traveller leans on the dragon to rest." },
+  { src: "/story/stained/stained-11.webp", desc: "Shooting stars and a huge comet cross the sky. The traveller and the dragon stand side by side, looking the same way, and the traveller prays with joined hands." },
+].map((frame) => ({ ...frame, ...stainedSize }));
+// The closing quote, two lines, as the Owner confirmed (the Thai original is
+// "เรื่องราวที่ดูเหมือนจะจบลง และสมหวัง แต่สำหรับผมและคู่หู มันกำลังเริ่มต้นต่างหาก").
+export const stainedQuote = [
+  "The story seems to have ended, and every wish has come true.",
+  "But for me and my partner, it is only just beginning.",
+];
+export const stainedLabels = {
+  skip: "Skip the game story",
+  // The heading of the words-only version (screen reader and Skip page).
+  story: "The game story",
+};
+
 // Scene 3: the three picture frames on the top row of the shelf photo, each a
 // small photo gallery. `spot` is where the frame is in room-shelf.webp, as % of
 // the photo (so a button put there follows the frame on every screen). `width`
