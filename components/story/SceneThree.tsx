@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import { BookOpen, Images } from "lucide-react";
+import BookDialog from "@/components/story/BookDialog";
 import ChapterCard from "@/components/story/ChapterCard";
 import { chapters } from "@/components/story/chapters";
 import { gsap, setupGsap } from "@/components/story/gsap-setup";
@@ -17,6 +18,7 @@ import {
 } from "@/components/story/motion";
 import PhotoGalleryDialog from "@/components/story/PhotoGalleryDialog";
 import {
+  book,
   chapterLabel,
   frameButtonLabel,
   intoCards,
@@ -123,6 +125,7 @@ export default function SceneThree({ reducedMotion }: SceneThreeProps) {
   // the dialog never loses its words while it closes) and is the book open?
   const [frameId, setFrameId] = useState(shelfFrames[0].id);
   const [galleryOpen, setGalleryOpen] = useState(false);
+  const [bookOpen, setBookOpen] = useState(false);
 
   useEffect(() => {
     if (reducedMotion) return;
@@ -334,7 +337,12 @@ export default function SceneThree({ reducedMotion }: SceneThreeProps) {
         />
       </div>
       <div ref={readingRef} data-reading-card className={place}>
-        <NoteCard {...intoCards[1]} className="tilt-right-md relative" />
+        <NoteCard
+          {...intoCards[1]}
+          className="tilt-right-md relative"
+          onOpen={() => setBookOpen(true)}
+          openLabel={book.buttonLabel}
+        />
       </div>
       <div ref={playingRef} data-playing-card className={placePlaying}>
         <NoteCard {...intoCards[0]} className="tilt-left-md relative" />
@@ -444,6 +452,7 @@ export default function SceneThree({ reducedMotion }: SceneThreeProps) {
         onClose={() => setGalleryOpen(false)}
         reducedMotion={reducedMotion}
       />
+      <BookDialog open={bookOpen} onClose={() => setBookOpen(false)} reducedMotion={reducedMotion} />
       {reducedMotion && (
         <div className="flex flex-col items-center gap-6 px-4 py-12 md:flex-row md:items-start md:justify-center">
           {cards}
