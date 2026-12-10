@@ -24,7 +24,7 @@ export const projects: Project[] = [
   {
     name: "Personal portfolio",
     description:
-      "This site. A Next.js portfolio with a contact form: a Server Action validates input with Zod, saves messages to PostgreSQL (Supabase) with Drizzle, and emails me through Resend. Built from a written spec and small tickets with Claude Code, and checked by automated tests and GitHub Actions CI.",
+      "This site. A Next.js portfolio with a contact form a Server Action validates input with Zod, saves messages to PostgreSQL (Supabase) with Drizzle, and emails me through Resend. Built from a written spec and small tickets with Claude Code, and checked by automated tests and GitHub Actions CI.",
     type: "Code/Web",
     stack: ["Next.js", "TypeScript", "Tailwind CSS", "PostgreSQL", "Drizzle", "Zod", "Resend"],
     status: "In progress",

@@ -30,7 +30,7 @@ export const doorImageAlt =
   "A closed wooden door with four raised panels and a brass doorknob.";
 export const doorCaption = "[ a door creaks open ]";
 export const loaderImageAlt =
-  "A bright home office: a white desk under a bay window with a laptop, a desk lamp and a pink notebook, a dark bookshelf on the left and a cork board on the right.";
+  "A bright home office a white desk under a bay window with a laptop, a desk lamp and a pink notebook, a dark bookshelf on the left and a cork board on the right.";
 
 // Scene 1: the three project Polaroids (content draft §2). `image` is the
 // screenshot or photo in public/story/projects/ (`width` and `height` are the
@@ -39,10 +39,10 @@ export const loaderImageAlt =
 export const storyProjects = [
   {
     title: "Portfolio",
-    text: "Built from zero: a simple v1, a scroll-story v2, and a 3D v3 next.",
+    text: "Built from zero a simple v1, a scroll-story v2, and a 3D v3 next.",
     image: {
       src: "/story/projects/portfolio.webp",
-      alt: "Screenshot of the portfolio home page: a dark page with a navigation bar (About, Projects, Contact), a large headline, a one-line tagline, Download resume and View projects buttons, and the start of an About section.",
+      alt: "Screenshot of the portfolio home page a dark page with a navigation bar (About, Projects, Contact), a large headline, a one-line tagline, Download resume and View projects buttons, and the start of an About section.",
       width: 1482,
       height: 890,
     },
@@ -52,7 +52,7 @@ export const storyProjects = [
     text: "Truck-dispatch solver. 30 finalists out of 264 teams. Honorable Mention.",
     image: {
       src: "/story/projects/ai-route-optimization-2026.webp",
-      alt: "Photo from the AI Hackathon: a large dark hall with a screen showing the Hackathon logo, people at tables with their faces blurred, an open laptop with code in the foreground, and a young man in a white shirt looking toward the camera.",
+      alt: "Photo from the AI Hackathon a large dark hall with a screen showing the Hackathon logo, people at tables with their faces blurred, an open laptop with code in the foreground, and a young man in a white shirt looking toward the camera.",
       width: 1477,
       height: 1108,
     },
@@ -62,7 +62,7 @@ export const storyProjects = [
     text: "A live platform used by students, professors and TAs.",
     image: {
       src: "/story/projects/capstone.webp",
-      alt: "Screenshot of the CEDT Capstone web app: a project page with Overview, Milestones and Bi-Weekly Grading tabs, a timeline view, and milestone cards with due dates, status tags and View Details buttons.",
+      alt: "Screenshot of the CEDT Capstone web app a project page with Overview, Milestones and Bi-Weekly Grading tabs, a timeline view, and milestone cards with due dates, status tags and View Details buttons.",
       width: 1747,
       height: 907,
     },
@@ -75,12 +75,12 @@ export const timeline = [
   {
     date: "17 Oct 2026",
     title: "AI Hackathon",
-    line: "Honorable Mention, 30 finalists from 264 teams. My dispatch solver hit the target 4 of 4 days (baseline: 0).",
-    long: "At the AI Hackathon Route Optimization 2026, hosted by Bangkok University, 264 teams competed and 30 reached the final. We earned an Honorable Mention. My part: I collected the data, studied routing algorithms and chose how to adapt them, then briefed AI to write the code. I read that code to check it was correct. The solver hit the service target on 4 of 4 days (baseline: 0), raised contribution by 26.4%, and wasted no concrete.",
+    line: "Honorable Mention, 30 finalists from 264 teams. My dispatch solver hit the target 4 of 4 days (baseline 0).",
+    long: "At the AI Hackathon Route Optimization 2026, hosted by Bangkok University, 264 teams competed and 30 reached the final. We earned an Honorable Mention. My part I collected the data, studied routing algorithms and chose how to adapt them, then briefed AI to write the code. I read that code to check it was correct. The solver hit the service target on 4 of 4 days (baseline 0), raised contribution by 26.4%, and wasted no concrete.",
   },
   {
     date: "Oct 2026 – present",
-    title: "CEDT Solution : Capstone",
+    title: "CEDT Solution Capstone",
     line: "UX/UI and frontend on a live platform, working with backend, DevOps and PM.",
     long: "CEDT Solution is the student developer club that works like the department's software house. Students design, solve problems and build real products that the department uses, and the platform keeps growing. On the Capstone platform I work as the UX/UI designer and frontend developer, together with backend, DevOps and a project manager. Every two weeks we report progress to the TAs and professors.",
   },
@@ -88,7 +88,7 @@ export const timeline = [
     date: "Nov 2026 – present",
     title: "Website (this portfolio)",
     line: "Built from zero. Simple v1, scroll-story v2, and a 3D v3 on the way.",
-    long: "I built this site from zero to show real progress. Version 1 was simple, with a few small features. Version 2 turns the page into a story you scroll through, scene by scene. Version 3 is planned: 3D, with a full backend connected so visitors can interact.",
+    long: "I built this site from zero to show real progress. Version 1 was simple, with a few small features. Version 2 turns the page into a story you scroll through, scene by scene. Version 3 is planned 3D, with a full backend connected so visitors can interact.",
   },
 ];
 
@@ -127,7 +127,7 @@ export const contactLabel = "CONTACT";
 export const lampLabel = "Turn on the lamp to read the contact letter";
 export const lampHint = "click the lamp";
 export const lampImageAlt =
-  "The home office at night with the desk lamp switched on: a warm light falls on the desk, the laptop and the headphones.";
+  "The home office at night with the desk lamp switched on a warm light falls on the desk, the laptop and the headphones.";
 export const resumeLabel = "resume.pdf ↓";
 
 // Scene 6: the form in the letter (content draft §5, confirmed by the Owner).
@@ -228,7 +228,7 @@ export const notebookImageAlt =
 // Owner supplied, and the alt text of the shelf photo. The READING card shows
 // only the title: no hand label and no arrow, and no author is given.
 // No game character, logo or brand anywhere: the controller is "white".
-export const shelfQuote = "The only hope in code: never stop thinking new.";
+export const shelfQuote = "The only hope in code never stop thinking new.";
 export const shelfImageAlt =
   "A dark bookshelf full of books and empty picture frames, a cactus in a pot, a stack of books, and a white game controller on the lower right shelf.";
 export const intoCards = [
@@ -349,7 +349,7 @@ export const shelfFrames = [
 ];
 // The name of a frame's button (and its dialog): it says what happens.
 export function frameButtonLabel(frame: { title: string }) {
-  return `Open photos: ${frame.title}`;
+  return `Open photos ${frame.title}`;
 }
 export const galleryLabels = {
   previous: "Previous photo",
@@ -365,7 +365,7 @@ export const book = {
   src: "/story/book-mountain-is-you.webp",
   width: 667,
   height: 1000,
-  alt: "Book cover: The Mountain Is You by Brianna Wiest",
+  alt: "Book cover The Mountain Is You by Brianna Wiest",
   status: "Currently reading",
   title: "The Mountain Is You",
   author: "Brianna Wiest",

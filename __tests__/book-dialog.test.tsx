@@ -49,7 +49,7 @@ test("the words are exactly what the Owner supplied", () => {
   expect(book.author).toBe("Brianna Wiest");
   expect(book.subtitle).toBe("Transforming Self-Sabotage into Self-Mastery");
   expect(book.status).toBe("Currently reading");
-  expect(book.alt).toBe("Book cover: The Mountain Is You by Brianna Wiest");
+  expect(book.alt).toBe("Book cover The Mountain Is You by Brianna Wiest");
   expect(JSON.stringify(book)).not.toMatch(/\[\[TODO|winner|won\b/i);
 });
 

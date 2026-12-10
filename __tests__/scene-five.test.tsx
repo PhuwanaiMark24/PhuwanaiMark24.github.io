@@ -124,12 +124,12 @@ const draft = [
   {
     date: "17 Oct 2026",
     title: "AI Hackathon",
-    line: "Honorable Mention, 30 finalists from 264 teams. My dispatch solver hit the target 4 of 4 days (baseline: 0).",
-    long: "At the AI Hackathon Route Optimization 2026, hosted by Bangkok University, 264 teams competed and 30 reached the final. We earned an Honorable Mention. My part: I collected the data, studied routing algorithms and chose how to adapt them, then briefed AI to write the code. I read that code to check it was correct. The solver hit the service target on 4 of 4 days (baseline: 0), raised contribution by 26.4%, and wasted no concrete.",
+    line: "Honorable Mention, 30 finalists from 264 teams. My dispatch solver hit the target 4 of 4 days (baseline 0).",
+    long: "At the AI Hackathon Route Optimization 2026, hosted by Bangkok University, 264 teams competed and 30 reached the final. We earned an Honorable Mention. My part I collected the data, studied routing algorithms and chose how to adapt them, then briefed AI to write the code. I read that code to check it was correct. The solver hit the service target on 4 of 4 days (baseline 0), raised contribution by 26.4%, and wasted no concrete.",
   },
   {
     date: "Oct 2026 – present",
-    title: "CEDT Solution : Capstone",
+    title: "CEDT Solution Capstone",
     line: "UX/UI and frontend on a live platform, working with backend, DevOps and PM.",
     long: "CEDT Solution is the student developer club that works like the department's software house. Students design, solve problems and build real products that the department uses, and the platform keeps growing. On the Capstone platform I work as the UX/UI designer and frontend developer, together with backend, DevOps and a project manager. Every two weeks we report progress to the TAs and professors.",
   },
@@ -137,7 +137,7 @@ const draft = [
     date: "Nov 2026 – present",
     title: "Website (this portfolio)",
     line: "Built from zero. Simple v1, scroll-story v2, and a 3D v3 on the way.",
-    long: "I built this site from zero to show real progress. Version 1 was simple, with a few small features. Version 2 turns the page into a story you scroll through, scene by scene. Version 3 is planned: 3D, with a full backend connected so visitors can interact.",
+    long: "I built this site from zero to show real progress. Version 1 was simple, with a few small features. Version 2 turns the page into a story you scroll through, scene by scene. Version 3 is planned 3D, with a full backend connected so visitors can interact.",
   },
 ];
 

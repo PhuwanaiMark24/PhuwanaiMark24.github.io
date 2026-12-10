@@ -113,7 +113,7 @@ beforeEach(() => {
 // What the Owner supplied, typed out on purpose: the test must fail if
 // content/story.ts drifts from it (docs/v2/v2-decisions-2026-12-08.md, round 2).
 test("the words are exactly the Owner's confirmed text", () => {
-  expect(shelfQuote).toBe("The only hope in code: never stop thinking new.");
+  expect(shelfQuote).toBe("The only hope in code never stop thinking new.");
   expect(intoCards).toEqual([
     { label: "PLAYING", text: "Palworld. Where I go to build something different." },
     { label: "READING", text: "The Mountain Is You" },
@@ -278,7 +278,7 @@ test("three frame buttons, each named for what it opens, placed on the frame by 
   shelfFrames.forEach((frame, index) => {
     const button = buttons[index];
     expect(button.getAttribute("aria-label")).toBe(frameButtonLabel(frame));
-    expect(button.getAttribute("aria-label")).toBe(`Open photos: ${frame.title}`);
+    expect(button.getAttribute("aria-label")).toBe(`Open photos ${frame.title}`);
     expect(button.style.left).toBe(`${frame.spot.left}%`);
     expect(button.style.top).toBe(`${frame.spot.top}%`);
     expect(button.style.width).toBe(`${frame.spot.width}%`);
@@ -345,7 +345,7 @@ test("with reduced motion the frame buttons are all there, not hidden, and the r
 
   const buttons = document.querySelectorAll<HTMLButtonElement>("button[data-frame-button]");
   expect(buttons).toHaveLength(3);
-  expect(screen.getAllByRole("button", { name: /^Open photos: / })).toHaveLength(3);
+  expect(screen.getAllByRole("button", { name: /^Open photos / })).toHaveLength(3);
   expect(gsapMock.set).not.toHaveBeenCalled();
   expect(gsapMock.to).not.toHaveBeenCalled();
   // Nothing hides the hint or the layer.
@@ -373,7 +373,7 @@ test("the READING card is a button that opens the book; the PLAYING card is not 
 test("pressing a frame opens its gallery; pressing the READING card opens the book", () => {
   render(<SceneThree reducedMotion={true} />);
 
-  const [school, , build] = screen.getAllByRole("button", { name: /^Open photos: / });
+  const [school, , build] = screen.getAllByRole("button", { name: /^Open photos / });
   fireEvent.click(build);
   expect(screen.getByText(shelfFrames[2].title).tagName).toBe("H2");
   fireEvent.click(screen.getByRole("button", { name: "Close" }));
