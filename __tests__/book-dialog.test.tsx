@@ -1,0 +1,123 @@
+// The book dialog (scene 3), with the real GSAP (jsdom): the words, the alt
+// text, opening and closing, the motion and reduced motion.
+import { StrictMode, forwardRef, useState, type Ref } from "react";
+import { beforeAll, expect, test, vi } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { gsap } from "gsap";
+import BookDialog from "@/components/story/BookDialog";
+import { book } from "@/content/story";
+
+vi.mock("next/image", () => ({
+  default: forwardRef(function MockImage(
+    props: { src: string; alt: string; className?: string },
+    ref: Ref<HTMLImageElement>,
+  ) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img ref={ref} src={props.src} alt={props.alt} className={props.className} />
+    );
+  }),
+}));
+
+// jsdom has no <dialog>.showModal()/close(). These stand in for the browser.
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+    this.setAttribute("open", "");
+  };
+  HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+    if (!this.hasAttribute("open")) return;
+    this.removeAttribute("open");
+    this.dispatchEvent(new Event("close"));
+  };
+});
+
+function Harness({ reducedMotion = false }: { reducedMotion?: boolean }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <StrictMode>
+      <button type="button" onClick={() => setOpen(true)}>
+        open
+      </button>
+      <BookDialog open={open} reducedMotion={reducedMotion} onClose={() => setOpen(false)} />
+    </StrictMode>
+  );
+}
+
+test("the words are exactly what the Owner supplied", () => {
+  expect(book.title).toBe("The Mountain Is You");
+  expect(book.author).toBe("Brianna Wiest");
+  expect(book.subtitle).toBe("Transforming Self-Sabotage into Self-Mastery");
+  expect(book.status).toBe("Currently reading");
+  expect(book.alt).toBe("Book cover: The Mountain Is You by Brianna Wiest");
+  expect(JSON.stringify(book)).not.toMatch(/\[\[TODO|winner|won\b/i);
+});
+
+test("closed: nothing; open: status, title, author, subtitle and the cover with its alt text", () => {
+  render(<Harness />);
+  expect(screen.queryByText(book.title, { exact: false })).toBeNull();
+
+  fireEvent.click(screen.getByRole("button", { name: "open" }));
+  expect(screen.getByText(book.title, { selector: "h2" })).toBeTruthy();
+  expect(screen.getByText(book.author)).toBeTruthy();
+  expect(screen.getByText(book.subtitle)).toBeTruthy();
+  expect(screen.getByText(book.status)).toBeTruthy();
+  const cover = screen.getByAltText(book.alt);
+  expect(cover.getAttribute("src")).toBe("/story/book-mountain-is-you.webp");
+  expect(document.querySelector("dialog")?.getAttribute("aria-label")).toBe(book.dialogLabel);
+  // Only these four lines of words (and the Close button) are in the dialog.
+  const words = [...document.querySelectorAll("[data-book-line]")].map((line) => line.textContent);
+  expect(words).toEqual([book.status, book.title, book.author, book.subtitle]);
+});
+
+test("the cover is at most 240px wide (a token), and rests at a small tilt set by a CSS class", () => {
+  render(<Harness />);
+  fireEvent.click(screen.getByRole("button", { name: "open" }));
+
+  const outer = screen.getByAltText(book.alt).parentElement!.parentElement as HTMLElement;
+  expect(outer.className).toContain("w-book-cover-w");
+  expect(outer.className).toContain("max-w-full");
+  expect(outer.className).toContain("tilt-right-md");
+  expect(readFileSync("app/globals.css", "utf8")).toMatch(/--spacing-book-cover-w:\s*240px/);
+});
+
+test("with motion: the cover slides in, fades and turns (set + to), then the words follow", () => {
+  render(<Harness />);
+  fireEvent.click(screen.getByRole("button", { name: "open" }));
+
+  const inner = screen.getByAltText(book.alt).parentElement as HTMLElement;
+  // GSAP has put it off to the right, invisible, before the first frame.
+  expect(inner.style.visibility).toBe("hidden");
+  expect(inner.style.transform).toMatch(/translate/);
+  const lines = document.querySelectorAll<HTMLElement>("[data-book-line]");
+  expect(lines).toHaveLength(4);
+  lines.forEach((line) => expect(line.style.visibility).toBe("hidden"));
+});
+
+test("reduced motion: everything is shown at once, with no GSAP at all", () => {
+  const before = gsap.globalTimeline.getChildren(true, true, false).length;
+  render(<Harness reducedMotion />);
+  fireEvent.click(screen.getByRole("button", { name: "open" }));
+
+  const inner = screen.getByAltText(book.alt).parentElement as HTMLElement;
+  expect(inner.getAttribute("style")).toBeNull();
+  document.querySelectorAll<HTMLElement>("[data-book-line]").forEach((line) => {
+    expect(line.getAttribute("style")).toBeNull();
+  });
+  expect(gsap.globalTimeline.getChildren(true, true, false).length).toBe(before);
+});
+
+test("the Close button closes it, and closing in the middle of the motion does not throw", () => {
+  const view = render(<Harness />);
+  fireEvent.click(screen.getByRole("button", { name: "open" }));
+  expect(() => fireEvent.click(screen.getByRole("button", { name: "Close" }))).not.toThrow();
+  expect(document.querySelector("dialog")?.hasAttribute("open")).toBe(false);
+  expect(screen.queryByText(book.author)).toBeNull();
+  expect(() => view.unmount()).not.toThrow();
+});
+
+test("no CSS transition on what GSAP controls, and no gsap.from", () => {
+  const source = readFileSync("components/story/BookDialog.tsx", "utf8");
+  expect(source).not.toMatch(/transition/);
+  expect(source).not.toMatch(/gsap\.from\(/);
+});

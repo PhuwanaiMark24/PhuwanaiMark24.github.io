@@ -361,19 +361,42 @@ export default function SceneThree({ reducedMotion }: SceneThreeProps) {
       <div
         ref={stageRef}
         data-shelf-stage
-        className="sticky top-0 h-screen w-full overflow-hidden bg-void"
-        style={{ containerType: "size" }}
+        className={
+          reducedMotion
+            ? "relative w-full overflow-hidden bg-void"
+            : "sticky top-0 h-screen w-full overflow-hidden bg-void"
+        }
+        style={reducedMotion ? undefined : { containerType: "size" }}
       >
         {/* `key`: the page first renders as "motion allowed" and GSAP moves and
             hides things; if the Visitor turns out to prefer reduced motion, React
             must start fresh elements, or GSAP's cleanup would put the old values
             back over the new ones. */}
-        <div key={reducedMotion ? "still" : "moving"} ref={slideRef} className="absolute inset-0">
+        <div
+          key={reducedMotion ? "still" : "moving"}
+          ref={slideRef}
+          className={reducedMotion ? "relative" : "absolute inset-0"}
+        >
           {/* The camera: fills the stage and is what GSAP moves and grows
               (origin: its top left corner). The cards are NOT inside it, so
               their text keeps its size. */}
-          <div ref={cameraRef} data-shelf-camera className="absolute inset-0">
-            <div data-shelf-box className="absolute" style={photoBox(shelf.focusX)}>
+          <div
+            ref={cameraRef}
+            data-shelf-camera
+            className={reducedMotion ? "relative" : "absolute inset-0"}
+          >
+            {/* With reduced motion the whole shelf is shown, as wide as the
+                screen and in the photo's shape (nothing is cut off, so the
+                three frame buttons are all on the screen, also on a phone). */}
+            <div
+              data-shelf-box
+              className={reducedMotion ? "relative w-full" : "absolute"}
+              style={
+                reducedMotion
+                  ? { aspectRatio: `${shelfPhoto.width} / ${shelfPhoto.height}` }
+                  : photoBox(shelf.focusX)
+              }
+            >
               <Image
                 src="/story/rooms/room-shelf.webp"
                 alt={shelfImageAlt}
@@ -434,12 +457,18 @@ export default function SceneThree({ reducedMotion }: SceneThreeProps) {
 
         <div className="vignette pointer-events-none absolute inset-0" />
 
-        {/* The hint is only a picture of what the buttons already say. */}
+        {/* The hint is only a picture of what the buttons already say. With
+            motion it floats at the bottom of the stage; with reduced motion it
+            is a line under the photo. */}
         <p
           ref={hintRef}
           data-frames-hint
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2 rounded-sm bg-paper px-4 py-2 font-typewriter text-small text-ink shadow-paper"
+          className={
+            reducedMotion
+              ? "mx-auto my-4 w-fit rounded-sm bg-paper px-4 py-2 font-typewriter text-small text-ink shadow-paper"
+              : "pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2 rounded-sm bg-paper px-4 py-2 font-typewriter text-small text-ink shadow-paper"
+          }
         >
           {shelfFramesHint}
         </p>

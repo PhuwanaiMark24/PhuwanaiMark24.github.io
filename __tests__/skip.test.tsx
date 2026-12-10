@@ -4,7 +4,15 @@ import { expect, test } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import Skip from "@/app/skip/page";
 import { site } from "@/content/site";
-import { beliefs, certificateImage, intoCards, shelfQuote, timeline } from "@/content/story";
+import {
+  beliefs,
+  book,
+  certificateImage,
+  intoCards,
+  shelfFrames,
+  shelfQuote,
+  timeline,
+} from "@/content/story";
 
 const sectionNames = [
   "What I've built",
@@ -181,6 +189,35 @@ test("Skip page shows the epigraph and both cards of scene 3", () => {
   expect(screen.getByText(shelfQuote)).toBeTruthy();
   for (const card of intoCards) {
     expect(screen.getByText(card.label)).toBeTruthy();
-    expect(screen.getByText(card.text)).toBeTruthy();
+    // The book's title is also the heading of the book card below.
+    expect(screen.getAllByText(card.text).length).toBeGreaterThan(0);
   }
+});
+
+test("Skip page lists the three shelf frames with their photos, alt text and captions, lazy loaded", () => {
+  render(<Skip />);
+
+  const section = screen.getByRole("region", { name: "What I'm into" });
+  for (const frame of shelfFrames) {
+    expect(within(section).getByRole("heading", { level: 4, name: frame.title })).toBeTruthy();
+    expect(within(section).getByText(frame.intro)).toBeTruthy();
+    for (const photo of frame.photos) {
+      const image = within(section).getByAltText(photo.alt);
+      expect(image.getAttribute("loading")).toBe("lazy");
+      expect(image.getAttribute("src")).toContain(photo.src);
+      if (photo.caption) expect(within(section).getByText(photo.caption)).toBeTruthy();
+    }
+  }
+});
+
+test("Skip page shows the book: cover, title, author, subtitle", () => {
+  render(<Skip />);
+
+  const section = screen.getByRole("region", { name: "What I'm into" });
+  expect(within(section).getByRole("heading", { level: 4, name: book.title })).toBeTruthy();
+  expect(within(section).getByText(book.author)).toBeTruthy();
+  expect(within(section).getByText(book.subtitle)).toBeTruthy();
+  expect(within(section).getByText(book.status)).toBeTruthy();
+  const cover = within(section).getByAltText(book.alt);
+  expect(cover.getAttribute("loading")).toBe("lazy");
 });

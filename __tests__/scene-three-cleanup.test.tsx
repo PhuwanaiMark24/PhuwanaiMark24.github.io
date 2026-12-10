@@ -2,8 +2,9 @@
 // GSAP calls, also while it REVERTS the timeline in the effect's cleanup, when
 // React has already set the refs to null. It must not throw there.
 import { StrictMode, forwardRef, type Ref } from "react";
-import { expect, test, vi } from "vitest";
-import { render } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { beforeAll, expect, test, vi } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { gsap } from "gsap";
 import SceneThree from "@/components/story/SceneThree";
 
@@ -18,6 +19,18 @@ vi.mock("next/image", () => ({
     );
   }),
 }));
+
+// jsdom has no <dialog>.showModal()/close(). These stand in for the browser.
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+    this.setAttribute("open", "");
+  };
+  HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+    if (!this.hasAttribute("open")) return;
+    this.removeAttribute("open");
+    this.dispatchEvent(new Event("close"));
+  };
+});
 
 window.matchMedia = vi.fn().mockReturnValue({
   matches: false,
@@ -46,4 +59,57 @@ test("switching to reduced motion and back cleans up without throwing", () => {
   expect(() => view.rerender(<SceneThree reducedMotion={true} />)).not.toThrow();
   expect(() => view.rerender(<SceneThree reducedMotion={false} />)).not.toThrow();
   expect(() => view.unmount()).not.toThrow();
+});
+
+// The dialogs hand elements to GSAP too (the photo moves, the cover). Leaving
+// the page with one open, in the middle of a move, must revert them all without
+// reading a ref that React has already set to null.
+test("Strict Mode with both dialogs used and the page left in the middle of a move leaves no tween behind", () => {
+  const view = render(
+    <StrictMode>
+      <SceneThree reducedMotion={false} />
+    </StrictMode>,
+  );
+  // Real GSAP hides the frame buttons until the scroll reaches them, so the
+  // button is found by its data attribute, not by its role.
+  fireEvent.click(document.querySelector("[data-frame-button]") as HTMLElement);
+  fireEvent.click(screen.getByRole("button", { name: "Next photo" }));
+  fireEvent.click(screen.getByRole("button", { name: "Next photo" }));
+  expect(() => view.unmount()).not.toThrow();
+  expect(gsap.globalTimeline.getChildren(false, false, true)).toHaveLength(0);
+
+  const second = render(
+    <StrictMode>
+      <SceneThree reducedMotion={false} />
+    </StrictMode>,
+  );
+  fireEvent.click(document.querySelector("[data-reading-card] button") as HTMLElement);
+  expect(() => second.unmount()).not.toThrow();
+  expect(gsap.globalTimeline.getChildren(false, false, true)).toHaveLength(0);
+});
+
+test("the scene and the dialogs never read a ref inside a function GSAP calls", () => {
+  // GSAP calls function values and `invalidateOnRefresh` functions again while it
+  // reverts, when React has already set every ref to null. So the files keep the
+  // elements in variables and only those variables are used inside GSAP's code.
+  for (const file of ["SceneThree", "PhotoGalleryDialog", "BookDialog"]) {
+    const source = readFileSync(`components/story/${file}.tsx`, "utf8");
+    // The body of every `gsap.context(() => { ... })`, found by counting braces.
+    const bodies: string[] = [];
+    for (let at = source.indexOf("gsap.context("); at !== -1; at = source.indexOf("gsap.context(", at + 1)) {
+      const open = source.indexOf("{", at);
+      let depth = 0;
+      let end = open;
+      for (; end < source.length; end += 1) {
+        if (source[end] === "{") depth += 1;
+        if (source[end] === "}") depth -= 1;
+        if (depth === 0) break;
+      }
+      bodies.push(source.slice(open, end));
+    }
+    expect(bodies.length, file).toBeGreaterThan(0);
+    // The scroll trigger may name the track (it is not read again on a revert).
+    const reads = bodies.flatMap((body) => [...body.matchAll(/(\w+Ref)\.current/g)].map((match) => match[1]));
+    expect(reads.filter((name) => name !== "trackRef"), file).toEqual([]);
+  }
 });

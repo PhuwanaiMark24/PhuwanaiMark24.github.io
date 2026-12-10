@@ -1,10 +1,10 @@
 // Scene 3 ("What I'm into"): render the scene alone with GSAP mocked and check
 // what a Visitor reads, what the scene asks GSAP to do, and the camera maths.
 // Real scrolling, the sticky stage and the pictures are checked in a browser.
-import { beforeEach, expect, test, vi } from "vitest";
+import { beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { forwardRef, type Ref } from "react";
 import { readFileSync } from "node:fs";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import SceneThree from "@/components/story/SceneThree";
 import {
   blurSteps,
@@ -12,9 +12,17 @@ import {
   shelf,
   shelfBox,
   shelfCameraFor,
+  shelfFramesPan,
   shelfStops,
 } from "@/components/story/motion";
-import { intoCards, shelfImageAlt, shelfQuote } from "@/content/story";
+import {
+  frameButtonLabel,
+  intoCards,
+  shelfFrames,
+  shelfFramesHint,
+  shelfImageAlt,
+  shelfQuote,
+} from "@/content/story";
 
 const gsapMock = vi.hoisted(() => ({
   revert: vi.fn(),
@@ -55,6 +63,18 @@ vi.mock("next/image", () => ({
     );
   }),
 }));
+
+// jsdom has no <dialog>.showModal()/close(). These stand in for the browser.
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+    this.setAttribute("open", "");
+  };
+  HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+    if (!this.hasAttribute("open")) return;
+    this.removeAttribute("open");
+    this.dispatchEvent(new Event("close"));
+  };
+});
 
 function setWide(wide: boolean) {
   window.matchMedia = vi.fn().mockReturnValue({
@@ -144,15 +164,24 @@ test("with motion: one scrubbed timeline, whip-pan first, then books, then contr
   // The photo starts off to the left, set by `set` (not by CSS).
   expect(gsapMock.set.mock.calls.some((call) => call[1]?.xPercent === -100)).toBe(true);
   const camera = steps.filter((step) => step.kind === "fromTo");
-  expect(camera.map((step) => step.at)).toEqual([shelf.toBooks.at, shelf.toController.at]);
+  expect(camera.map((step) => step.at)).toEqual([
+    shelf.toBooks.at,
+    shelf.toController.at,
+    shelf.toOverview.at,
+    shelf.frames.pan.at,
+  ]);
   // In order: whip, books, controller; the cards after the camera gets there.
   expect(shelf.whip.at + shelf.whip.duration).toBeLessThanOrEqual(shelf.toBooks.at);
   expect(shelf.toBooks.at + shelf.toBooks.duration).toBeLessThanOrEqual(shelf.reading.at);
   expect(shelf.reading.out).toBeLessThanOrEqual(shelf.toController.at);
   expect(shelf.toController.at + shelf.toController.duration).toBeLessThanOrEqual(shelf.playing.at);
-  expect(shelf.playing.at + shelf.playing.duration).toBeLessThanOrEqual(1);
-  // The second camera move starts from where the first ended (no jump back).
-  expect(camera[1].vars.immediateRender).toBe(false);
+  expect(shelf.playing.at + shelf.playing.duration).toBeLessThanOrEqual(shelf.toOverview.at);
+  // The way back to the whole shelf comes after, then the frames, then the pan.
+  expect(shelf.toOverview.at + shelf.toOverview.duration).toBeLessThanOrEqual(shelf.frames.at);
+  expect(shelf.frames.at + shelf.frames.duration).toBeLessThanOrEqual(1);
+  expect(shelf.frames.pan.at + shelf.frames.pan.duration).toBeCloseTo(1, 10);
+  // Every later camera move starts from where the one before ended (no jump back).
+  for (const move of camera.slice(1)) expect(move.vars.immediateRender).toBe(false);
 });
 
 test("a wide screen blurs the whip-pan in jumps; a narrow one has no blur", () => {
@@ -229,4 +258,159 @@ test("each stop puts its place in the middle where the photo's edges allow", () 
   const stop = shelfCameraFor(shelf.targets.books, stage, shelf.zoomMax);
   const x = stop.x + stop.scale * (box.left + (shelf.targets.books.x / 100) * box.width);
   expect(Math.abs(x - stage.width / 2)).toBeLessThan(1);
+});
+
+test("the track grew to 500vh and the old scroll distances are kept (old share times 0.75)", () => {
+  expect(readFileSync("app/globals.css", "utf8")).toMatch(/--spacing-shelf-scroll:\s*500vh/);
+  // 400vh track -> 300vh scroll; 500vh track -> 400vh scroll.
+  expect(shelf.toBooks.at).toBeCloseTo(0.22 * 0.75, 10);
+  expect(shelf.toController.at).toBeCloseTo(0.58 * 0.75, 10);
+  expect(shelf.playing.at).toBeCloseTo(0.76 * 0.75, 10);
+});
+
+test("three frame buttons, each named for what it opens, placed on the frame by % of the photo", () => {
+  render(<SceneThree reducedMotion={false} />);
+
+  const box = document.querySelector("[data-shelf-box]") as HTMLElement;
+  const buttons = box.querySelectorAll<HTMLButtonElement>("button[data-frame-button]");
+  expect(buttons).toHaveLength(3);
+  shelfFrames.forEach((frame, index) => {
+    const button = buttons[index];
+    expect(button.getAttribute("aria-label")).toBe(frameButtonLabel(frame));
+    expect(button.getAttribute("aria-label")).toBe(`Open photos: ${frame.title}`);
+    expect(button.style.left).toBe(`${frame.spot.left}%`);
+    expect(button.style.top).toBe(`${frame.spot.top}%`);
+    expect(button.style.width).toBe(`${frame.spot.width}%`);
+    expect(button.style.height).toBe(`${frame.spot.height}%`);
+    // At least 44 CSS px to press (min-w-12 / min-h-12 = 48px theme spacing).
+    expect(button.className).toContain("min-h-12");
+    expect(button.className).toContain("min-w-12");
+    expect(button.className).toContain("focus-visible:outline-accent");
+    // A small icon on the corner and a ring, both hidden from a screen reader.
+    expect(button.querySelector("svg")).toBeTruthy();
+    expect(button.querySelector("[data-frame-ring]")?.getAttribute("aria-hidden")).toBe("true");
+  });
+  // The spec's three places.
+  expect(shelfFrames.map((frame) => frame.spot)).toEqual([
+    { left: 10.47, top: 11.9, width: 9.06, height: 19.25 },
+    { left: 43.44, top: 11.9, width: 9.69, height: 19.25 },
+    { left: 73.63, top: 11.55, width: 11.91, height: 19.03 },
+  ]);
+});
+
+test("with motion the frame buttons and the hint start hidden with autoAlpha, so Tab and clicks cannot reach them", () => {
+  render(<SceneThree reducedMotion={false} />);
+
+  const layer = document.querySelector("[data-frames]");
+  const hint = document.querySelector("[data-frames-hint]");
+  const hidden = gsapMock.set.mock.calls.find(
+    (call) => Array.isArray(call[0]) && call[0].includes(layer) && call[0].includes(hint),
+  );
+  expect(hidden?.[1]).toEqual({ autoAlpha: 0 });
+  const show = steps.find((step) => Array.isArray(step.target) && step.target.includes(layer))!;
+  expect(show.vars.autoAlpha).toBe(1);
+  expect(show.at).toBe(shelf.frames.at);
+  // The layer lets clicks through; only the buttons catch them.
+  expect(layer?.className).toContain("pointer-events-none");
+  // The chapter card goes with autoAlpha too, or it would catch clicks meant for frame 1.
+  const chapter = steps.find((step) => step.target === document.querySelector("[data-chapter-card]"))!;
+  expect(chapter.vars.autoAlpha).toBe(0);
+  // The hint says what to do, and a screen reader skips it (the buttons have names).
+  expect(hint?.textContent).toBe(shelfFramesHint);
+  expect(shelfFramesHint).toBe("Tap a frame");
+  expect(hint?.getAttribute("aria-hidden")).toBe("true");
+});
+
+test("the ring and the PLAYING card go before the frames (the card would cover frame 1)", () => {
+  render(<SceneThree reducedMotion={false} />);
+
+  const out = steps.find(
+    (step) => Array.isArray(step.target) && step.target.includes(document.querySelector("[data-playing-card]")),
+  )!;
+  expect(out.vars.autoAlpha).toBe(0);
+  expect(out.at).toBe(shelf.controllerOut.at);
+});
+
+test("the frame rings breathe with their own repeating tween, and only with motion", () => {
+  render(<SceneThree reducedMotion={false} />);
+  const pulses = gsapMock.to.mock.calls.filter((call) => call[1]?.repeat === -1);
+  expect(pulses).toHaveLength(2);
+  expect(pulses[1][0]).toHaveLength(3);
+  expect(pulses[1][1].duration).toBe(shelf.frameRing.seconds);
+});
+
+test("with reduced motion the frame buttons are all there, not hidden, and the rings are still", () => {
+  render(<SceneThree reducedMotion={true} />);
+
+  const buttons = document.querySelectorAll<HTMLButtonElement>("button[data-frame-button]");
+  expect(buttons).toHaveLength(3);
+  expect(screen.getAllByRole("button", { name: /^Open photos: / })).toHaveLength(3);
+  expect(gsapMock.set).not.toHaveBeenCalled();
+  expect(gsapMock.to).not.toHaveBeenCalled();
+  // Nothing hides the hint or the layer.
+  expect((document.querySelector("[data-frames]") as HTMLElement).style.visibility).toBe("");
+  expect((document.querySelector("[data-frames-hint]") as HTMLElement).style.visibility).toBe("");
+  buttons.forEach((button) => {
+    expect(button.querySelector("[data-frame-ring]")?.className).toContain("opacity-70");
+  });
+});
+
+test("the READING card is a button that opens the book; the PLAYING card is not a button", () => {
+  render(<SceneThree reducedMotion={false} />);
+
+  const reading = document.querySelector("[data-reading-card]") as HTMLElement;
+  const button = reading.querySelector("button");
+  expect(button).toBeTruthy();
+  expect(button?.textContent).toContain(intoCards[1].label);
+  expect(button?.textContent).toContain(intoCards[1].text);
+  expect(button?.querySelector("svg")).toBeTruthy(); // BookOpen: says it can be pressed
+  expect((document.querySelector("[data-playing-card]") as HTMLElement).querySelector("button")).toBeNull();
+  // The READING card is hidden with autoAlpha until the camera is on the books.
+  expect(gsapMock.set.mock.calls.some((call) => Array.isArray(call[0]) && call[0].includes(reading) && call[1]?.autoAlpha === 0)).toBe(true);
+});
+
+test("pressing a frame opens its gallery; pressing the READING card opens the book", () => {
+  render(<SceneThree reducedMotion={true} />);
+
+  const [school, , build] = screen.getAllByRole("button", { name: /^Open photos: / });
+  fireEvent.click(build);
+  expect(screen.getByText(shelfFrames[2].title).tagName).toBe("H2");
+  fireEvent.click(screen.getByRole("button", { name: "Close" }));
+  expect(screen.queryByText(shelfFrames[2].title)).toBeNull();
+  fireEvent.click(school);
+  expect(screen.getByText(shelfFrames[0].title).tagName).toBe("H2");
+  fireEvent.click(screen.getByRole("button", { name: "Close" }));
+
+  fireEvent.click(screen.getByRole("button", { name: /The Mountain Is You/ }));
+  expect(screen.getByText("The Mountain Is You", { selector: "h2" })).toBeTruthy();
+});
+
+test("the camera along the row of frames: a phone pans, a wide screen does not, no edge ever shows, zoom 1", () => {
+  const spots = shelfFrames.map((frame) => frame.spot);
+  for (const stage of [
+    { width: 1920, height: 1080 },
+    { width: 1280, height: 650 },
+    { width: 820, height: 1180 },
+    { width: 390, height: 844 },
+    { width: 390, height: 667 },
+  ]) {
+    const box = shelfBox(stage, shelf.focusX);
+    const row = shelfFramesPan(stage, spots);
+    for (const stop of [row.from, row.to]) {
+      expect(stop.scale).toBe(1);
+      expect(box.left + stop.x).toBeLessThanOrEqual(0.5);
+      expect(box.left + box.width + stop.x).toBeGreaterThanOrEqual(stage.width - 0.5);
+      expect(stop.y).toBe(0);
+    }
+    if (stage.width >= 1280 && box.width - stage.width < 1) {
+      expect(row.from.x).toBeCloseTo(row.to.x, 5);
+    }
+  }
+  const phone = shelfFramesPan({ width: 390, height: 844 }, spots);
+  expect(phone.to.x).toBeLessThan(phone.from.x - 300);
+  // On a phone the first frame is in view at the start and the last at the end.
+  const box = shelfBox({ width: 390, height: 844 }, shelf.focusX);
+  const centre = (spot: { left: number; width: number }) => box.left + ((spot.left + spot.width / 2) / 100) * box.width;
+  expect(Math.abs(centre(spots[0]) + phone.from.x - 195)).toBeLessThan(1);
+  expect(Math.abs(centre(spots[2]) + phone.to.x - 195)).toBeLessThan(1);
 });

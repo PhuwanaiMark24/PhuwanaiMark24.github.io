@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
@@ -9,10 +10,12 @@ import Section from "@/components/ui/Section";
 import { site } from "@/content/site";
 import {
   beliefs,
+  book,
   certificate,
   certificateImage,
   howIWorkCard,
   intoCards,
+  shelfFrames,
   shelfQuote,
   skipNavLinks,
   storyContact,
@@ -79,6 +82,57 @@ export default function Skip() {
                   <Card>
                     <p className="text-caption text-text-muted">{card.label}</p>
                     <p className="mt-2 text-body">{card.text}</p>
+                  </Card>
+                </li>
+              ))}
+            </ul>
+            <h3 className="mt-12 text-h3">The book I&apos;m reading</h3>
+            <div className="mt-4">
+              <Card>
+                <div className="flex flex-col gap-4 md:flex-row">
+                  <Image
+                    src={book.src}
+                    alt={book.alt}
+                    width={book.width}
+                    height={book.height}
+                    loading="lazy"
+                    unoptimized
+                    className="h-auto w-book-cover-w max-w-full"
+                  />
+                  <div>
+                    <p className="text-caption text-text-muted">{book.status}</p>
+                    <h4 className="mt-1 text-h3">{book.title}</h4>
+                    <p className="mt-2 text-body">{book.author}</p>
+                    <p className="mt-2 text-body text-text-muted">{book.subtitle}</p>
+                  </div>
+                </div>
+              </Card>
+            </div>
+            <h3 className="mt-12 text-h3">Photos from the shelf</h3>
+            <ul className="mt-4 grid gap-6">
+              {shelfFrames.map((frame) => (
+                <li key={frame.id}>
+                  <Card>
+                    <h4 className="text-h3">{frame.title}</h4>
+                    <p className="mt-2 text-body text-text-muted">{frame.intro}</p>
+                    <ul className="mt-4 grid gap-4 md:grid-cols-3">
+                      {frame.photos.map((photo) => (
+                        <li key={photo.src}>
+                          <Image
+                            src={photo.src}
+                            alt={photo.alt}
+                            width={photo.width}
+                            height={photo.height}
+                            loading="lazy"
+                            unoptimized
+                            className="h-auto w-full"
+                          />
+                          {photo.caption && (
+                            <p className="mt-2 text-small text-text-muted">{photo.caption}</p>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
                   </Card>
                 </li>
               ))}
