@@ -789,3 +789,7 @@ export function roomTiltFor(x: number, y: number) {
     rotationX: -(clamp(y) - 0.5) * 2 * roomTilt.max,
   };
 }
+
+// The project room dialog opens softly: the paper rises `fly` px and fades in
+// over `duration` seconds (not with reduced motion).
+export const roomDialog = { fly: 16, duration: duration.base };

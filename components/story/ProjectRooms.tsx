@@ -3,6 +3,7 @@
 import { ArrowUp } from "lucide-react";
 import { useState } from "react";
 import ProjectRoom from "@/components/story/ProjectRoom";
+import RoomDialog from "@/components/story/RoomDialog";
 import { backToDeskLabel, projectRoomsLabel, storyRooms } from "@/content/story";
 
 type ProjectRoomsProps = {
@@ -12,6 +13,8 @@ type ProjectRoomsProps = {
   reducedMotion: boolean;
   // Scroll back to where the camera zoomed into the laptop.
   onBack: () => void;
+  // The rooms to show. The story passes none, so the content's rooms are used.
+  rooms?: typeof storyRooms;
 };
 
 // The three project rooms of the black and white world, in a row (a swipe row
@@ -19,10 +22,12 @@ type ProjectRoomsProps = {
 // button. It fills the box its parent gives it. The button and each room's
 // wrapper carry data-bw-reveal: SceneOne finds those and makes them appear one
 // after another (the button first), so nothing of this shows before its time.
-// State: `activeIndex` is which room has its colour back after a tap (only one
+// State: `detailIndex` is the room whose details are open; `activeIndex` is which room has its colour back after a tap (only one
 // at a time). Hover and keyboard focus colour a room by CSS, not by this state.
-export default function ProjectRooms({ open, reducedMotion, onBack }: ProjectRoomsProps) {
+export default function ProjectRooms({ open, reducedMotion, onBack, rooms = storyRooms }: ProjectRoomsProps) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  // Which room's details are open (null = none).
+  const [detailIndex, setDetailIndex] = useState<number | null>(null);
 
   return (
     <div
@@ -44,13 +49,14 @@ export default function ProjectRooms({ open, reducedMotion, onBack }: ProjectRoo
         aria-label={projectRoomsLabel}
         className="pointer-events-auto flex w-full snap-x snap-mandatory items-start gap-4 overflow-x-auto px-4 py-8 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-8"
       >
-        {storyRooms.map((room, index) => (
+        {rooms.map((room, index) => (
           <div key={room.title} data-room-item data-bw-reveal className="w-room-w shrink-0 snap-center md:w-auto">
             <ProjectRoom
               title={room.title}
               text={room.text}
               image={room.image}
               href={room.href}
+              onOpen={() => setDetailIndex(index)}
               active={activeIndex === index}
               onActiveChange={(next) => setActiveIndex(next ? index : null)}
               reducedMotion={reducedMotion}
@@ -59,6 +65,11 @@ export default function ProjectRooms({ open, reducedMotion, onBack }: ProjectRoo
           </div>
         ))}
       </div>
+      <RoomDialog
+        room={detailIndex === null ? null : rooms[detailIndex]}
+        reducedMotion={reducedMotion}
+        onClose={() => setDetailIndex(null)}
+      />
     </div>
   );
 }

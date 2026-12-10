@@ -34,3 +34,8 @@ export const projects: Project[] = [
     },
   },
 ];
+
+// Where the code of a story room lives, by the room's title (the rooms of scene 1
+// in content/story.ts). Empty on purpose: add a real GitHub address here when
+// the Owner gives one, never a guessed one. A room without one shows no link.
+export const codeUrls: Partial<Record<string, string>> = {};

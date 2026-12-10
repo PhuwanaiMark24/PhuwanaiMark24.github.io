@@ -11,6 +11,8 @@ type ProjectRoomProps = {
   image: { src: string; width: number; height: number };
   // A web address. Without one the room is a <button>, not a link.
   href?: string;
+  // Opens the room's details. Used by a room without a link.
+  onOpen: () => void;
   // True after a tap: the room has its colour back.
   active: boolean;
   // Tells the parent that this room wants its colour (true) or lets it go.
@@ -31,7 +33,8 @@ const photoPositions = ["object-left-top", "object-center", "object-left-top"];
 // three are done by CSS classes (room-gray, room-color), so no code runs for
 // them. Only the touch case needs code: on a phone the first tap gives the
 // colour back and must NOT open the link; the second tap opens it.
-// It is a link when `href` exists and a button when it does not. The picture is
+// It is a link when `href` exists; without one it is a button that opens the
+// room's details (a dialog the parent owns). The picture is
 // decoration (alt is empty): the label names the project, and the one line is
 // read as its description. The room does not move by GSAP itself (the box
 // round it does), so its tilt toward the mouse is a plain CSS transform.
@@ -40,6 +43,7 @@ export default function ProjectRoom({
   text,
   image,
   href,
+  onOpen,
   active,
   onActiveChange,
   reducedMotion,
@@ -49,18 +53,20 @@ export default function ProjectRoom({
   const lineId = useId();
 
   function handleClick(event: MouseEvent<HTMLElement>) {
-    if (!href) {
-      // A button: press to colour it, press again to let it go gray.
-      onActiveChange(!active);
+    // With a mouse (hover exists) a press opens the room (the link, or the
+    // details). On a touch screen the first tap only gives the colour back and
+    // the second opens it.
+    const canHover = window.matchMedia("(hover: hover)").matches;
+    const firstTap = !canHover && !active;
+    if (href) {
+      if (firstTap) {
+        event.preventDefault();
+        onActiveChange(true);
+      }
       return;
     }
-    // A link. With a mouse (hover exists) the click opens it. On a touch
-    // screen the first tap only gives the colour back.
-    const canHover = window.matchMedia("(hover: hover)").matches;
-    if (!canHover && !active) {
-      event.preventDefault();
-      onActiveChange(true);
-    }
+    if (firstTap) onActiveChange(true);
+    else onOpen();
   }
 
   // Tilt toward the mouse: only a real mouse, a window that can hover, and
@@ -102,7 +108,7 @@ export default function ProjectRoom({
         <span id={lineId} className="block font-typewriter text-small text-ink">
           {text}
         </span>
-        {href && active && (
+        {active && (
           <span className="mt-1 block font-typewriter text-caption text-ink">{roomTapHint}</span>
         )}
       </span>
@@ -115,7 +121,7 @@ export default function ProjectRoom({
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label={roomLabel({ title }, true)}
+        aria-label={roomLabel({ title }, "link")}
         aria-describedby={lineId}
         data-room-card
         onClick={handleClick}
@@ -130,9 +136,8 @@ export default function ProjectRoom({
   return (
     <button
       type="button"
-      aria-label={roomLabel({ title })}
+      aria-label={roomLabel({ title }, "details")}
       aria-describedby={lineId}
-      aria-pressed={active}
       data-room-card
       onClick={handleClick}
       onPointerMove={handlePointerMove}

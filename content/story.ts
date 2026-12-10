@@ -3,7 +3,7 @@
 // words live in one place. Do not add text here that the Owner has not
 // confirmed; use a `[[TODO: ...]]` Placeholder instead. Never state a rank
 // for the Hackathon: the organizer did not publish one.
-import { projects } from "@/content/projects";
+import { codeUrls, projects } from "@/content/projects";
 
 // Navbar links of the Skip the tour page. Hrefs match the Section ids there.
 // "/skip#..." (not "#...") so the same links work from /privacy too.
@@ -42,6 +42,7 @@ export const storyProjects = [
     title: "Portfolio",
     // The name of this project in content/projects.ts, where its links live.
     projectName: "Personal portfolio",
+    timelineTitle: "Website (this portfolio)",
     text: "Built from zero a simple v1, a scroll-story v2, and a 3D v3 next.",
     image: {
       src: "/story/projects/portfolio.webp",
@@ -52,6 +53,7 @@ export const storyProjects = [
   },
   {
     title: "AI Hackathon",
+    timelineTitle: "AI Hackathon",
     text: "Truck-dispatch solver. 30 finalists out of 264 teams. Honorable Mention.",
     image: {
       src: "/story/projects/ai-route-optimization-2026.webp",
@@ -62,6 +64,7 @@ export const storyProjects = [
   },
   {
     title: "CEDT Capstone",
+    timelineTitle: "CEDT Solution Capstone",
     text: "A live platform used by students, professors and TAs.",
     image: {
       src: "/story/projects/capstone.webp",
@@ -80,15 +83,6 @@ export const quietCaption = "[ the room goes quiet ]";
 export const projectRoomsLabel = "Project rooms";
 export const roomTapHint = "Tap again to open";
 export const backToDeskLabel = "back to the desk";
-export const storyRooms = storyProjects.map((project) => ({
-  ...project,
-  href: projects.find((item) => item.name === project.projectName)?.links.demo,
-}));
-// What a screen reader says for a room: the name, and what a press does.
-export function roomLabel(room: { title: string }, hasLink = false) {
-  return hasLink ? `${room.title}, open the live site` : room.title;
-}
-
 // Scene 5: "Where I've been" (content draft §4). `line` is the one line on the
 // card, `long` opens when a Visitor asks for more.
 export const timeline = [
@@ -111,6 +105,24 @@ export const timeline = [
     long: "I built this site from zero to show real progress. Version 1 was simple, with a few small features. Version 2 turns the page into a story you scroll through, scene by scene. Version 3 is planned 3D, with a full backend connected so visitors can interact.",
   },
 ];
+
+// The long text of a room is the timeline entry's `long` (the same copy as the
+// /skip page and the scene 5 dialog), found by `timelineTitle`. A room that has
+// no such entry would fall back to its one line. `codeUrl` comes from
+// content/projects.ts and is empty for now.
+export const viewCodeLabel = "View code on GitHub";
+export const storyRooms = storyProjects.map((project) => ({
+  ...project,
+  href: projects.find((item) => item.name === project.projectName)?.links.demo,
+  long: timeline.find((entry) => entry.title === project.timelineTitle)?.long ?? project.text,
+  codeUrl: codeUrls[project.title],
+}));
+// What a screen reader says for a room: the name, and what a press does.
+export function roomLabel(room: { title: string }, action: "link" | "details" | false = false) {
+  if (action === "link") return `${room.title}, open the live site`;
+  if (action === "details") return `${room.title}, open details`;
+  return room.title;
+}
 
 // Scene 5: the quote on the chapter card (content draft §1), the three times of
 // day on the badge, the three photos of the sky and their alt texts, and the

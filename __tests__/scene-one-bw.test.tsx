@@ -101,7 +101,7 @@ test("there are three rooms, named and worded exactly like the content", () => {
     expect(group.contains(card)).toBe(true);
     expect(card.textContent).toContain(room.title);
     expect(card.textContent).toContain(room.text);
-    expect(card.getAttribute("aria-label")).toBe(roomLabel(room, Boolean(room.href)));
+    expect(card.getAttribute("aria-label")).toBe(roomLabel(room, room.href ? "link" : "details"));
     expect(card.getAttribute("aria-label")).toContain(room.title);
     expect(card.getAttribute("aria-label")).not.toContain(":");
   });
@@ -196,7 +196,7 @@ test("the Tab order goes from the back button to the three rooms, in the row's o
   );
   expect(focusable.map((el) => el.getAttribute("aria-label") ?? el.textContent)).toEqual([
     backToDeskLabel,
-    ...storyRooms.map((room) => roomLabel(room, Boolean(room.href))),
+    ...storyRooms.map((room) => roomLabel(room, room.href ? "link" : "details")),
   ]);
 });
 
@@ -331,6 +331,9 @@ test("on a touch screen the first tap gives the colour back and does not open th
   media.hover = false;
   scene();
   const [portfolio, hackathon] = roomCards();
+  HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+    this.setAttribute("open", "");
+  };
   // fireEvent returns false when the click was cancelled (preventDefault).
   expect(fireEvent.click(portfolio)).toBe(false);
   expect(photoOf(portfolio).className).toMatch(/(^|\s)room-color/);
@@ -350,16 +353,11 @@ test("with a mouse the first click on a link opens it at once", () => {
   expect(fireEvent.click(roomCards()[0])).toBe(true);
 });
 
-test("a room without a link is a button that holds its colour and gives it back", () => {
+test("a room without a link is a button that opens its details (the dialog has its own tests)", () => {
   scene();
   const hackathon = roomCards()[1];
-  expect(hackathon.getAttribute("aria-pressed")).toBe("false");
-  fireEvent.click(hackathon);
-  expect(hackathon.getAttribute("aria-pressed")).toBe("true");
-  expect(photoOf(hackathon).className).toMatch(/(^|\s)room-color/);
-  expect(within(hackathon).queryByText(roomTapHint)).toBeNull(); // nothing to open
-  fireEvent.click(hackathon);
-  expect(photoOf(hackathon).className).toContain("room-gray");
+  expect(hackathon.getAttribute("aria-pressed")).toBeNull();
+  expect(hackathon.getAttribute("aria-label")).toBe(roomLabel({ title: "AI Hackathon" }, "details"));
 });
 
 // ---- tilt toward the mouse ----

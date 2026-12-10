@@ -161,7 +161,8 @@
      deskWorld in components/story/motion.ts (a test checks). */
   --spacing-desk-world-scroll: 800vh;
   --spacing-bw-scroll: 400vh;
-  --spacing-room-w: 300px; /* a project room on a narrow screen: a swipe row */
+  --spacing-room-w: 300px;
+  --spacing-room-photo-h: 40vh; /* the picture in a room's dialog */ /* a project room on a narrow screen: a swipe row */
   --spacing-chapter-card-w: 300px;
   --spacing-tape-w: 84px;
   --spacing-tape-h: 26px;
