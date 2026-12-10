@@ -39,7 +39,12 @@ export default function LaptopScreen({ projects }: LaptopScreenProps) {
     >
       {/* Narrow screens: a simple stack, one row per project. From md up: three
           Polaroids side by side, like Figma. */}
-      <ul className="flex h-full flex-col justify-center gap-6 p-4 md:flex-row md:items-start md:justify-around md:gap-4 md:p-8">
+      {/* The gap is 24 px: tilted cards (+3, -2, +1 degrees) swing their corners
+          sideways by up to about 20 px, and a 16 px gap let two corners overlap by
+          2 to 7 px. On a tall tablet (portrait) the screen is as wide as the window
+          and the chapter tabs (up to 50 px out from the right edge) would cover the
+          third card, so the side padding is 64 px there. */}
+      <ul className="flex h-full flex-col justify-center gap-6 p-4 md:flex-row md:items-start md:justify-around md:gap-6 md:p-8 md:portrait:px-16">
         {projects.map((project, index) => (
           <li key={project.title} className="md:min-w-0 md:flex-1">
             <article

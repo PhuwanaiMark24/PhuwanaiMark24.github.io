@@ -1455,7 +1455,7 @@ test("the Polaroids still fit on the screen, at 1280x720 and at a wider window",
     const screenW = Math.min(stageW, photoW * deskScreenFinalWidth);
     const screenH = screenW / deskScreenAspect;
     const inner = screenW - 64; // md:p-8 on both sides
-    const polaroidW = (inner - 2 * 16) / 3; // md:gap-4 twice
+    const polaroidW = (inner - 2 * 24) / 3; // md:gap-6 twice
     const photoFrame = ((polaroidW - 16) * 4) / 3; // p-2 on both sides, aspect 3/4
     const text = 34 * 1.2 + 14 * 1.5 * 3 + 12; // title + up to 3 lines + gap
     const polaroidH = 16 + photoFrame + text;
@@ -1566,4 +1566,21 @@ test("scene 6 is the real Contact scene: a lamp button, a letter that waits (ine
   expect(within(scene).getByRole("heading", { level: 2, name: chapters[6].name })).toBeTruthy();
   expect(scene.querySelector("[data-letter-wrap]")!.hasAttribute("inert")).toBe(true);
   expect(scene.className).not.toContain("min-h-screen");
+});
+
+// Round 1 follow-ups (found by eye at 1920x1080 and 820x1180, fixed from the numbers).
+test("the Polaroids have a gap wider than their tilted corners, and a tall tablet keeps them clear of the chapter tabs", () => {
+  render(<StoryShell />);
+  const list = polaroidList();
+  expect(list.className).toContain("md:gap-6"); // 24 px
+  // A card about 300 px wide and 500 px tall turned 3 degrees: each side swings
+  // out by about (height / 2) * sin(3 deg) + (width / 2) * (1 - cos(3 deg)). Two
+  // neighbours (+3 and -2 degrees) need less than the gap.
+  const swing = (degrees: number, width: number, height: number) =>
+    (height / 2) * Math.sin((degrees * Math.PI) / 180) + (width / 2) * (1 - Math.cos((degrees * Math.PI) / 180));
+  expect(swing(3, 300, 500) + swing(2, 300, 500)).toBeLessThan(24);
+  // The tabs stick out 70 - 20 = 50 px (the current one); the side padding of the
+  // screen on a portrait tablet is 64 px, so nothing is under them.
+  expect(list.className).toContain("md:portrait:px-16");
+  expect(70 - 20).toBeLessThan(64);
 });
