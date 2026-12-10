@@ -126,6 +126,28 @@ for room in room-1-morning room-desk-3840 room-notebook room-shelf room-board ro
   fi
 done
 
+# 1e. Round 2 (scenes 2 to 4): the handwriting pictures, the certificate photo
+#     and the board/shelf/notebook words must be served.
+for picture in handwriting/hand-lg-1 handwriting/hand-lg-2 handwriting/hand-lg-3 handwriting/hand-lg-4 certificate; do
+  status=$(curl -s -o /dev/null -w '%{http_code}' "$base_url/story/$picture.webp")
+  if [ "$status" != 200 ]; then
+    fail "Story picture missing: GET /story/$picture.webp returned HTTP $status. Add it to public/story/."
+  fi
+done
+
+# The real words of scenes 2, 3 and 4 are in the page (not only in pictures):
+# the story page, for a screen reader, and the Skip page, for everyone.
+for page in / /skip; do
+  fetch "$page"
+  if [ "$status" = 200 ]; then
+    for words in "Keep moving forward, and charge in." "The Mountain Is You" "Palworld. Where I go to build something different." "AI HACKATHON ROUTE OPTIMIZATION 2026"; do
+      if ! echo "$body" | grep -qF "$words"; then
+        fail "Round 2 text missing on $page: \"$words\". Check content/story.ts and the scene."
+      fi
+    done
+  fi
+done
+
 # 2. The Styleguide must exist, have no Placeholder and stay out of search results.
 fetch /styleguide
 if [ "$status" != 200 ]; then

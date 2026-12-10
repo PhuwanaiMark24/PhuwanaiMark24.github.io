@@ -121,3 +121,8 @@
 - การ์ดบทเอียง +1.5° ที่ (56,520) · ป้ายเทปครีมคอลัมน์ "To do/Doing/Done" Caveat Bold 26 (ใช้ `text-hand` 28 + bold) เอียง ±1.5° · "CERTIFICATE" Instrument Serif 34 ระยะอักษร 3 กลางที่ x 907 · ข้อความรองเกียรติบัตร Special Elite 15 (ใช้ `text-small` 14) · ตราปั๊ม 260×96 หมุน −8° เส้น 5 กับ 2 สี `stamp` ข้อความ Special Elite 34 (ระยะ 3) และ 30 (ระยะ 6) `mix-blend-multiply` ความทึบ 88% (ใช้ 90) · การ์ดเรื่อง 356×190 เอียง −1.5° หมุดแดง ข้อความ Caveat 28 บรรทัด 28
 - ไม่ใช้: "Hackathon · first competition", ลายเซ็นเบลอ 2 ช่อง, เส้นบรรทัดของการ์ด (การ์ดโตตามข้อความ)
 - Token ใหม่: `--spacing-board-scroll` (350vh), `--spacing-story-card-w` (356), `--spacing-seal-w/h` (260/96), `--tilt-left-xl` (−8°), `--tracking-cert/seal` (3/6), `--text-seal` (34), `--text-seal-sm` (30), `--text-cert-title` (34)
+
+## รอบ 2 — ภาพที่ฉาก 2–4 ใช้ (10 ธ.ค.)
+- ฉาก 2: `public/story/rooms/room-notebook.webp` (2560×1428) + ลายมือ `public/story/handwriting/hand-lg-1..4.webp` (WebP โปร่งใส 1894×303, 1966×291, 1736×248, 1539×191; ประโยค 4 บรรทัดเดียว) ภาพเก่า hand-1..4 ลบแล้ว · ตำแหน่ง/มุมวัดจากภาพ ไม่ใช่เฟรม Figma S2 (Figma วางสมุดต่างจากภาพจริง)
+- ฉาก 3: `public/story/rooms/room-shelf.webp` (2560×1429, 228 KB) · Figma S3 `20:37` มีป้ายลายมือ "reading: [[TODO: a real book]]" กับลูกศร — ไม่ได้ใช้ (ยังเป็น TODO) · ตำแหน่งหนังสือ/controller วัดจากภาพ
+- ฉาก 4: `room-board.webp`, `certificate.webp` (ลายเซ็นคนอื่นเบลอแล้ว)

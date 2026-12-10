@@ -6,7 +6,7 @@ Spec: v2 round 2 (`../spec-round2.md`). Design: `docs/v2/DESIGN-v2.md`. Draft nu
 
 **Blocked by:** 14 (ChapterCard)
 
-**Status:** not started
+**Status:** done locally (10 Dec 2026), waiting for the Owner to review the diff
 
 - [ ] Only story or v1 tokens used; no arbitrary values; spacing only from the theme numbers.
 - [ ] Reduced motion: final state shown still.

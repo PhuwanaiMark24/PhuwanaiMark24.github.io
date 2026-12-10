@@ -1,6 +1,7 @@
 // Opens the story page in a real browser (Edge or Chrome, headless), opens the
-// door, scrolls through scene 4, then leaves the page by the "skip the tour"
-// link (that unmounts every scene). Fails if the browser console shows any
+// door, scrolls through scenes 2, 3 and 4, walks the Tab key, reloads with
+// "reduce motion" on and scrolls the same scenes, then leaves the page by the
+// "skip the tour" link (that unmounts every scene). Fails if the browser console shows any
 // error or the page throws. No packages: it talks to the browser over the
 // Chrome DevTools Protocol with Node's built-in WebSocket and fetch.
 //
@@ -139,6 +140,30 @@ const page = {
     }
     return "scrolled";
   })()`,
+  // The same for scenes 2 (notebook) and 3 (shelf): each has a tall track.
+  scrollScene: (selector) => `(async () => {
+    const track = document.querySelector(${JSON.stringify(selector)});
+    if (!track) return "no ${selector}: the scene is missing";
+    const top = track.getBoundingClientRect().top + window.scrollY;
+    const end = top + track.offsetHeight;
+    for (let y = top - 400; y <= end; y += 120) {
+      window.scrollTo(0, y);
+      await new Promise((resolve) => setTimeout(resolve, 60));
+    }
+    return "scrolled";
+  })()`,
+  // What has the keyboard focus: its tag, and whether a Visitor could see it
+  // (not hidden by `visibility`, not inert, and it has a size).
+  focused: `(() => {
+    const element = document.activeElement;
+    if (!element || element === document.body) return { tag: "body", seeable: true };
+    const rect = element.getBoundingClientRect();
+    const style = getComputedStyle(element);
+    return {
+      tag: element.tagName.toLowerCase() + (element.textContent ? " " + element.textContent.trim().slice(0, 30) : ""),
+      seeable: style.visibility !== "hidden" && !element.closest("[inert]") && rect.width > 0 && rect.height > 0,
+    };
+  })()`,
   // The Next dev error overlay lives in a shadow root inside <nextjs-portal>.
   overlay: `(() => {
     const portal = document.querySelector("nextjs-portal");
@@ -212,6 +237,59 @@ if (noButton) {
 }
 const overlay = await run(page.overlay);
 if (overlay) problems.push(`Next error overlay: ${overlay}`);
+
+// Scenes 2 and 3 (scene 4 was scrolled above).
+for (const [name, selector] of [
+  ["scene 2", "[data-notebook-track]"],
+  ["scene 3", "[data-shelf-track]"],
+]) {
+  const result = await run(page.scrollScene(selector));
+  console.log(`${name}:`, result);
+  if (result !== "scrolled") problems.push(`${name}: ${result}`);
+  await sleep(800);
+}
+
+// The Tab key: from the top of the page, walk 14 stops. Every stop must be
+// something a Visitor can see (a button or link hidden by `visibility`, or inside
+// an `inert` section, must not take focus).
+await run("window.scrollTo(0, 0); document.activeElement && document.activeElement.blur(); 0");
+await sleep(500);
+const stops = [];
+for (let i = 0; i < 14; i++) {
+  await press("Tab", "Tab", 9);
+  await sleep(120);
+  const where = await run(page.focused);
+  stops.push(where.tag);
+  // The Next dev tools button (dev only) is not part of the site.
+  if (!where.seeable && !where.tag.startsWith("nextjs-portal")) problems.push(`Tab stop ${i + 1} is not visible: ${where.tag}`);
+}
+console.log("Tab walk:", stops.join(" | "));
+
+// Reduce motion on: the same scenes must still scroll with no errors, and the
+// scene tracks must not be tall (they show their final state, still).
+await send("Emulation.setEmulatedMedia", {
+  features: [{ name: "prefers-reduced-motion", value: "reduce" }],
+});
+await send("Page.navigate", { url: `${baseUrl}/` });
+await sleep(4000);
+const heights = await run(`(() => {
+  const tall = [];
+  for (const selector of ["[data-notebook-track]", "[data-shelf-track]", "[data-board-track]"]) {
+    const track = document.querySelector(selector);
+    if (track && track.offsetHeight > 2 * innerHeight) tall.push(selector);
+  }
+  return tall;
+})()`);
+if (heights.length > 0) problems.push(`reduced motion: tall tracks left: ${heights.join(", ")}`);
+for (const selector of ["[data-notebook-track]", "[data-shelf-track]", "[data-board-track]"]) {
+  const result = await run(page.scrollScene(selector));
+  if (result !== "scrolled") problems.push(`reduced motion ${selector}: ${result}`);
+}
+console.log("reduced motion: scenes 2, 3 and 4 shown still, no tall tracks");
+await sleep(500);
+const overlayReduced = await run(page.overlay);
+if (overlayReduced) problems.push(`Next error overlay (reduced motion): ${overlayReduced}`);
+await send("Emulation.setEmulatedMedia", { features: [] });
 if (!(await run(page.leave))) problems.push('no link to "/skip": cannot leave the story');
 await sleep(2500); // Leaving unmounts every scene: their cleanups run here.
 const overlayAfter = await run(page.overlay);
