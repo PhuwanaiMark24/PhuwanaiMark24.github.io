@@ -126,8 +126,8 @@ test("Strict Mode: the game story opens, closes and opens again, and leaving mid
   const open = () => fireEvent.click(document.querySelector("[data-controller-button]") as HTMLElement);
   open();
   expect(document.querySelector("[data-story-root]")).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: "Next picture" }));
-  fireEvent.click(screen.getByRole("button", { name: "Next picture" }));
+  fireEvent.click(screen.getByRole("button", { name: "Show picture 3 of 11" }));
+  fireEvent.click(screen.getByRole("button", { name: "Show picture 4 of 11" }));
   // Press X: a short fade starts (real GSAP), then the dialog is left open on purpose and reopened by hand.
   const dialog = document.querySelector('dialog[aria-label="The game story"]') as HTMLDialogElement;
   act(() => dialog.close());

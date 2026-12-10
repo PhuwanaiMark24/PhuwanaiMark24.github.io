@@ -276,22 +276,23 @@ export const intoCards = [
 
 // Scene 3, the game story (tickets 21 and 27): eleven stained glass pictures
 // that come after the PLAYING card, then a closing quote. The pictures are
-// decoration (alt is empty); `desc` is the same story in words, for a screen
-// reader and for the Skip page. `width` and `height` are the file's real size.
+// decoration (alt is empty); `caption` is the line shown on the picture and the
+// main text on the Skip page (the Owner will edit these); `desc` describes the
+// picture, for a screen reader. `width` and `height` are the file's real size.
 // No name, no character and no logo from any game, anywhere.
 const stainedSize = { width: 2048, height: 1143 };
 export const stainedFrames = [
-  { src: "/story/stained/stained-1.webp", desc: "At dawn a traveller in a purple cloak stands at the foot of a mountain, and a blue dragon sits on the peak." },
-  { src: "/story/stained/stained-2.webp", desc: "At noon the traveller climbs the mountain and finds the dragon on the top." },
-  { src: "/story/stained/stained-3.webp", desc: "At sunset the traveller rides the dragon low over the sea." },
-  { src: "/story/stained/stained-4.webp", desc: "At night the dragon and the traveller fly over a dark sea under the stars and a thin moon." },
-  { src: "/story/stained/stained-5.webp", desc: "On a bright new morning they fly high above a far away city." },
-  { src: "/story/stained/stained-6.webp", desc: "They land in a river, drink together, and rest in the shade of the forest." },
-  { src: "/story/stained/stained-7.webp", desc: "Near sunset they cross a burning desert while a sandstorm builds." },
-  { src: "/story/stained/stained-8.webp", desc: "In a night blizzard they push past dark shadow monsters." },
-  { src: "/story/stained/stained-9.webp", desc: "Before sunrise they climb a very high snow mountain through thick snow." },
-  { src: "/story/stained/stained-10.webp", desc: "On a summit above a sea of clouds, under the northern lights, the traveller leans on the dragon to rest." },
-  { src: "/story/stained/stained-11.webp", desc: "Shooting stars and a huge comet cross the sky. The traveller and the dragon stand side by side, looking the same way, and the traveller prays with joined hands." },
+  { src: "/story/stained/stained-1.webp", caption: "At dawn, I stood at the foot of a mountain that looked far too tall.", desc: "At dawn a traveller in a purple cloak stands at the foot of a mountain, and a blue dragon sits on the peak." },
+  { src: "/story/stained/stained-2.webp", caption: "At noon, up on the rock, I met a dragon, and we chose to go on together.", desc: "At noon the traveller climbs the mountain and finds the dragon on the top." },
+  { src: "/story/stained/stained-3.webp", caption: "By sunset, we were flying low over the sea, side by side.", desc: "At sunset the traveller rides the dragon low over the sea." },
+  { src: "/story/stained/stained-4.webp", caption: "Night came and the sea went dark. We kept flying under the stars.", desc: "At night the dragon and the traveller fly over a dark sea under the stars and a thin moon." },
+  { src: "/story/stained/stained-5.webp", caption: "A new morning, bright and hot. A far city lay below us, and it felt like hope.", desc: "On a bright new morning they fly high above a far away city." },
+  { src: "/story/stained/stained-6.webp", caption: "We landed in a river, drank together, and rested in the cool shade of the forest.", desc: "They land in a river, drink together, and rest in the shade of the forest." },
+  { src: "/story/stained/stained-7.webp", caption: "At sunset the desert burned, and a sandstorm was always ready to strike. We kept going.", desc: "Near sunset they cross a burning desert while a sandstorm builds." },
+  { src: "/story/stained/stained-8.webp", caption: "Night again, a snowstorm, and creatures hiding in the dark. We stayed close and fought through.", desc: "In a night blizzard they push past dark shadow monsters." },
+  { src: "/story/stained/stained-9.webp", caption: "Then a mountain so high that the snow never stopped. The cold was brutal, and still we did not stop.", desc: "Before sunrise they climb a very high snow mountain through thick snow." },
+  { src: "/story/stained/stained-10.webp", caption: "At the very top, above the clouds, we finally rested and watched the aurora.", desc: "On a summit above a sea of clouds, under the northern lights, the traveller leans on the dragon to rest." },
+  { src: "/story/stained/stained-11.webp", caption: "Shooting stars crossed the sky, and a great comet with them. We made a wish, together.", desc: "Shooting stars and a huge comet cross the sky. The traveller and the dragon stand side by side, looking the same way, and the traveller prays with joined hands." },
 ].map((frame) => ({ ...frame, ...stainedSize }));
 // The closing quote, two lines, as the Owner confirmed (the Thai original is
 // "เรื่องราวที่ดูเหมือนจะจบลง และสมหวัง แต่สำหรับผมและคู่หู มันกำลังเริ่มต้นต่างหาก").
@@ -307,10 +308,7 @@ export const stainedLabels = {
   hint: "Tap the controller",
   close: "Close the game story",
   back: "Back to the shelf",
-  pause: "Pause the story",
-  play: "Play the story",
-  previous: "Previous picture",
-  next: "Next picture",
+  next: "Next scene",
   show: (index: number, total: number) => `Show picture ${index + 1} of ${total}`,
   // Read out when the picture changes.
   scene: (index: number, total: number) => `Scene ${index + 1} of ${total}`,

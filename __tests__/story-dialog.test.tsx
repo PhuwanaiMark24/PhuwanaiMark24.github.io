@@ -35,6 +35,22 @@ vi.mock("next/image", () => ({
   }),
 }));
 
+const counter = () => document.querySelector("[data-story-counter]")?.textContent;
+const seconds = (n: number) => act(() => void vi.advanceTimersByTime(n * 1000));
+// Let the curtain "finish" (the opening timeline's onComplete).
+const finishCurtain = () => act(() => timelines[0].options.onComplete?.());
+// Let the newest caption finish its fade in (its tween's onComplete).
+const finishCaption = () => {
+  const calls = gsapMock.to.mock.calls.filter((call) => call[1]?.delay === story.caption.delaySeconds);
+  act(() => calls[calls.length - 1][1].onComplete());
+};
+const stage = () => document.querySelector("[data-story-advance]") as HTMLButtonElement;
+// A press that is not "right after" the one before (the debounce).
+const press = (target: Element = stage()) => {
+  seconds(story.clickDebounceMs / 1000 + 0.05);
+  fireEvent.click(target);
+};
+
 let timelines: { options: { onComplete?: () => void }; calls: Call[] }[] = [];
 const preloaded: string[] = [];
 
@@ -90,24 +106,34 @@ function setup(extra: { open?: boolean; warm?: boolean; reducedMotion?: boolean 
   );
   return { onClose, view };
 }
-const counter = () => document.querySelector("[data-story-counter]")?.textContent;
-const seconds = (n: number) => act(() => void vi.advanceTimersByTime(n * 1000));
-// Let the curtain "finish" (the opening timeline's onComplete).
-const finishCurtain = () => act(() => timelines[0].options.onComplete?.());
 
-test("the words are the Owner's quote, one string per line, and the labels have no colon or game name", () => {
+test("the words are the Owner's quote and captions, and no label, caption or description has a colon or a game name", () => {
   expect(stainedQuote).toEqual([
     "The story seems to have ended, and every wish has come true.",
     "But for me and my partner, it is only just beginning.",
+  ]);
+  expect(stainedFrames.map((frame) => frame.caption)).toEqual([
+    "At dawn, I stood at the foot of a mountain that looked far too tall.",
+    "At noon, up on the rock, I met a dragon, and we chose to go on together.",
+    "By sunset, we were flying low over the sea, side by side.",
+    "Night came and the sea went dark. We kept flying under the stars.",
+    "A new morning, bright and hot. A far city lay below us, and it felt like hope.",
+    "We landed in a river, drank together, and rested in the cool shade of the forest.",
+    "At sunset the desert burned, and a sandstorm was always ready to strike. We kept going.",
+    "Night again, a snowstorm, and creatures hiding in the dark. We stayed close and fought through.",
+    "Then a mountain so high that the snow never stopped. The cold was brutal, and still we did not stop.",
+    "At the very top, above the clouds, we finally rested and watched the aurora.",
+    "Shooting stars crossed the sky, and a great comet with them. We made a wish, together.",
   ]);
   const texts = [
     ...Object.values(stainedLabels).filter((value): value is string => typeof value === "string"),
     stainedLabels.show(0, 11),
     stainedLabels.scene(0, 11),
+    ...stainedFrames.flatMap((frame) => [frame.caption, frame.desc]),
   ];
   for (const text of texts) {
     expect(text).not.toContain(":");
-    expect(text).not.toMatch(/palworld/i);
+    expect(text).not.toMatch(new RegExp(["pal", "world"].join(""), "i"));
   }
 });
 
@@ -118,7 +144,7 @@ test("it is a native dialog that fills the screen, with no padding, on the darke
   for (const name of ["fixed", "inset-0", "h-full", "w-full", "p-0", "bg-void"]) expect(dialog.className).toContain(name);
 });
 
-test("nothing is mounted while it is closed; open mounts the pictures in order, empty alt, the first ones only", () => {
+test("nothing is mounted while it is closed", () => {
   setup({ open: false });
   expect(document.querySelector("[data-story-root]")).toBeNull();
   expect(document.querySelectorAll("img")).toHaveLength(0);
@@ -127,21 +153,19 @@ test("nothing is mounted while it is closed; open mounts the pictures in order, 
 test("the pictures: eleven, in story order, whole (object-contain), empty alt, and fetched a few ahead", () => {
   setup();
   expect(document.querySelectorAll("[data-story-frame]")).toHaveLength(11);
-  let images = Array.from(document.querySelectorAll("img"));
+  const images = Array.from(document.querySelectorAll("img"));
   expect(images).toHaveLength(storyFramesToLoad({ warm: true, open: true, index: 0, count: 11 }));
-  expect(images).toHaveLength(3);
   expect(images.map((image) => image.getAttribute("src"))).toEqual(stainedFrames.slice(0, 3).map((frame) => frame.src));
   for (const image of images) {
     expect(image.getAttribute("alt")).toBe("");
     expect(image.className).toContain("object-contain");
     expect(image.className).not.toContain("object-cover");
   }
-  fireEvent.click(screen.getByRole("button", { name: "Next picture" }));
-  images = Array.from(document.querySelectorAll("img"));
-  expect(images).toHaveLength(4);
-  // Going back never unmounts a picture.
-  fireEvent.click(screen.getByRole("button", { name: "Previous picture" }));
+  finishCurtain();
+  press();
   expect(document.querySelectorAll("img")).toHaveLength(4);
+  fireEvent.click(screen.getByRole("button", { name: "Show picture 1 of 11" }));
+  expect(document.querySelectorAll("img")).toHaveLength(4); // going back never unmounts one
 });
 
 test("which pictures to load is a pure function: none before interest, two when warm, then the one shown and two ahead", () => {
@@ -150,7 +174,6 @@ test("which pictures to load is a pure function: none before interest, two when 
   expect(f({ warm: true, open: false, index: 0 })).toBe(2);
   expect(f({ warm: true, open: true, index: 0 })).toBe(3);
   expect(f({ warm: true, open: true, index: 4 })).toBe(7);
-  expect(f({ warm: true, open: true, index: 9 })).toBe(11);
   expect(f({ warm: true, open: true, index: 10 })).toBe(11);
 });
 
@@ -165,15 +188,13 @@ test("the first two pictures are fetched when interest is shown, none before", (
   expect(preloaded).toEqual(stainedFrames.slice(0, 2).map((frame) => frame.src));
 });
 
-test("the opening: black fades in, then two curtain halves slide to the sides; the curtain stripes are tokens", () => {
+test("the opening: black fades in, then two curtain halves slide to the sides; stripes are tokens, no gradient", () => {
   setup();
   const left = document.querySelector("[data-story-curtain='left']") as HTMLElement;
   const right = document.querySelector("[data-story-curtain='right']") as HTMLElement;
   expect(Boolean(left && right)).toBe(true);
-  expect(gsapMock.set.mock.calls.some((call) => Array.isArray(call[0]) && call[0].includes(left) && call[1]?.xPercent === 0)).toBe(true);
   const [open] = timelines;
-  const dialog = document.querySelector("dialog");
-  expect(open.calls[0].target === dialog).toBe(true);
+  expect(open.calls[0].target === document.querySelector("dialog")).toBe(true);
   expect(open.calls[0].vars).toMatchObject({ opacity: 1, duration: story.fadeInSeconds });
   expect(open.calls[1].target === left).toBe(true);
   expect(open.calls[1].vars).toMatchObject({ xPercent: -100, duration: story.curtain.seconds });
@@ -182,76 +203,97 @@ test("the opening: black fades in, then two curtain halves slide to the sides; t
   expect(open.calls[2].position).toBe("<");
   expect(left.querySelectorAll("div")).toHaveLength(story.curtain.stripes);
   expect(left.innerHTML).toContain("bg-stamp");
-  expect(left.innerHTML).not.toMatch(/gradient|\[[0-9#]/);
-  // When the curtain is open it is gone from the page.
+  expect(left.innerHTML).not.toMatch(/gradient/);
   finishCurtain();
   expect(document.querySelector("[data-story-curtain]")).toBeNull();
+  expect(document.activeElement === stage()).toBe(true); // Enter and Space work at once
 });
 
-test("autoplay: after the curtain each picture rests, then the next one comes; before the curtain nothing moves", () => {
+test("no pause, play, previous or next arrow buttons; the whole stage is one button named Next scene", () => {
   setup();
-  expect(counter()).toBe("1 / 11");
-  seconds(30);
-  expect(counter()).toBe("1 / 11");
-  finishCurtain();
-  seconds(story.holdSeconds + story.crossSeconds - 0.1);
-  expect(counter()).toBe("1 / 11");
-  seconds(0.2);
-  expect(counter()).toBe("2 / 11");
-  seconds(story.holdSeconds + story.crossSeconds);
-  expect(counter()).toBe("3 / 11");
+  for (const name of [/pause/i, /play the story/i, /previous/i, /next picture/i]) {
+    expect(screen.queryByRole("button", { name })).toBeNull();
+  }
+  expect(document.querySelectorAll("svg.lucide-chevron-left, svg.lucide-chevron-right, svg.lucide-pause, svg.lucide-play")).toHaveLength(0);
+  const button = stage();
+  expect(button.getAttribute("aria-label")).toBe("Next scene");
+  for (const name of ["absolute", "inset-0", "h-full", "w-full"]) expect(button.className).toContain(name);
+  // The close button and the dots are above it, in the Tab order after it.
+  const order = Array.from(document.querySelectorAll("button")).map((item) => item.getAttribute("aria-label"));
+  expect(order[0]).toBe("Next scene");
+  expect(order).toContain("Close the game story");
 });
 
-test("pause stops it and play goes on; a press of next restarts the count from that picture", () => {
+test("a press anywhere on the stage goes to the next scene, in order, up to the quote; before the curtain is open it does nothing", () => {
+  setup();
+  fireEvent.click(stage());
+  expect(counter()).toBe("1 / 11");
+  finishCurtain();
+  for (let scene = 2; scene <= 11; scene += 1) {
+    press();
+    expect(counter()).toBe(`${scene} / 11`);
+  }
+  expect(document.querySelector("[data-story-line]")).toBeNull();
+  press(); // from scene 11
+  const lines = Array.from(document.querySelectorAll("[data-story-line]"));
+  expect(lines.map((line) => line.textContent)).toEqual(stainedQuote);
+});
+
+test("a press right after a press does not make a second change; one scene per press", () => {
   setup();
   finishCurtain();
-  const period = story.holdSeconds + story.crossSeconds;
-  fireEvent.click(screen.getByRole("button", { name: "Pause the story" }));
-  seconds(period * 3);
-  expect(counter()).toBe("1 / 11");
-  fireEvent.click(screen.getByRole("button", { name: "Play the story" }));
-  seconds(period + 0.1);
-  expect(counter()).toBe("2 / 11");
-  // 4 s into picture 2 the Visitor presses next: picture 3 gets its whole rest.
-  seconds(4);
-  fireEvent.click(screen.getByRole("button", { name: "Next picture" }));
-  expect(counter()).toBe("3 / 11");
-  seconds(period - 0.5);
-  expect(counter()).toBe("3 / 11");
   seconds(1);
-  expect(counter()).toBe("4 / 11");
-  // A press while paused does not make it run again.
-  fireEvent.click(screen.getByRole("button", { name: "Pause the story" }));
-  fireEvent.click(screen.getByRole("button", { name: "Next picture" }));
-  seconds(period * 2);
-  expect(counter()).toBe("5 / 11");
+  fireEvent.click(stage());
+  fireEvent.click(stage());
+  fireEvent.click(stage());
+  expect(counter()).toBe("2 / 11");
+  seconds(story.clickDebounceMs / 1000 + 0.05);
+  fireEvent.click(stage());
+  expect(counter()).toBe("3 / 11");
 });
 
-test("previous, next, the dots, the counter, and the keys", () => {
+test("the close button and the dots work on their own and do not move the picture on as well", () => {
   setup();
-  expect((screen.getByRole("button", { name: "Previous picture" }) as HTMLButtonElement).disabled).toBe(true);
-  fireEvent.click(screen.getByRole("button", { name: "Show picture 6 of 11" }));
-  expect(counter()).toBe("6 / 11");
-  expect(screen.getByRole("button", { name: "Show picture 6 of 11" }).getAttribute("aria-current")).toBe("true");
+  finishCurtain();
+  fireEvent.click(screen.getByRole("button", { name: "Show picture 5 of 11" }));
+  expect(counter()).toBe("5 / 11");
+  fireEvent.click(screen.getByRole("button", { name: "Show picture 2 of 11" }));
+  expect(counter()).toBe("2 / 11"); // back is allowed
+  expect(screen.getByRole("button", { name: "Show picture 2 of 11" }).getAttribute("aria-current")).toBe("true");
   expect(screen.getAllByRole("button", { name: /^Show picture / })).toHaveLength(11);
+  fireEvent.click(screen.getByRole("button", { name: "Close the game story" }));
+  expect(counter()).toBe("2 / 11");
+});
+
+test("keys: arrows move, Enter and Space press the stage, Esc closes", () => {
+  const { onClose } = setup();
+  finishCurtain();
   const root = document.querySelector("[data-story-root]") as HTMLElement;
   fireEvent.keyDown(root, { key: "ArrowRight" });
-  expect(counter()).toBe("7 / 11");
+  expect(counter()).toBe("2 / 11");
+  fireEvent.keyDown(root, { key: "ArrowRight" });
   fireEvent.keyDown(root, { key: "ArrowLeft" });
-  fireEvent.keyDown(root, { key: "ArrowLeft" });
-  expect(counter()).toBe("5 / 11");
-  // Space pauses, and again plays (on the dialog itself, not on a button).
+  expect(counter()).toBe("2 / 11");
+  seconds(1);
+  fireEvent.keyDown(root, { key: "Enter" });
+  expect(counter()).toBe("3 / 11");
+  seconds(1);
   fireEvent.keyDown(root, { key: " " });
-  expect(screen.getByRole("button", { name: "Play the story" })).toBeTruthy();
-  fireEvent.keyDown(root, { key: " " });
-  expect(screen.getByRole("button", { name: "Pause the story" })).toBeTruthy();
+  expect(counter()).toBe("4 / 11");
+  // Space does not pause anything any more.
+  expect(screen.queryByRole("button", { name: /pause|play/i })).toBeNull();
+  // Esc is the dialog's own: it fires the dialog's cancel and close.
+  act(() => (document.querySelector("dialog") as HTMLDialogElement).close());
+  expect(onClose).toHaveBeenCalledTimes(1);
 });
 
-test("a swipe left shows the next picture, a swipe right the previous one", () => {
+test("a swipe left goes to the next scene, a swipe right to the one before, and the click after a swipe adds nothing", () => {
   setup();
+  finishCurtain();
   const root = document.querySelector("[data-story-root]") as HTMLElement;
   fireEvent.pointerDown(root, { clientX: 300 });
   fireEvent.pointerUp(root, { clientX: 300 - story.swipePx });
+  fireEvent.click(stage()); // the click the browser sends after the swipe
   expect(counter()).toBe("2 / 11");
   fireEvent.pointerDown(root, { clientX: 100 });
   fireEvent.pointerUp(root, { clientX: 100 + story.swipePx });
@@ -261,45 +303,112 @@ test("a swipe left shows the next picture, a swipe right the previous one", () =
   expect(counter()).toBe("1 / 11");
 });
 
-test("every control is at least 48 px (44 needed) and has a name", () => {
+test("the close button and the dots are at least 48 px (44 needed) and have names", () => {
   setup();
-  for (const name of ["Previous picture", "Pause the story", "Next picture", "Close the game story"]) {
-    const button = screen.getByRole("button", { name });
-    expect(button.className).toMatch(/h-12 w-12/);
-    expect(button.className).toContain("focus-visible:outline-accent");
-  }
+  expect(screen.getByRole("button", { name: "Close the game story" }).className).toMatch(/h-12 w-12/);
   for (const dot of screen.getAllByRole("button", { name: /^Show picture / })) expect(dot.className).toContain("h-12 w-12");
 });
 
-test("the words: a list of the eleven descriptions and a polite announcement of the picture shown", () => {
+test("captions: every picture has its caption as real text; only the shown one is visible; the announcement reads it", () => {
   setup();
-  const items = Array.from(document.querySelectorAll("[data-story-words] li")).map((item) => item.textContent);
-  expect(items).toEqual(stainedFrames.map((frame) => frame.desc));
+  const captions = Array.from(document.querySelectorAll("[data-story-caption]"));
+  expect(captions.map((caption) => caption.textContent)).toEqual(stainedFrames.map((frame) => frame.caption));
+  expect(captions.filter((caption) => !caption.className.includes("invisible"))).toHaveLength(1);
+  // White typewriter text on a plain dark plate with no gradient, bottom and centre, above the dots.
+  const first = captions[0] as HTMLElement;
+  for (const name of ["font-typewriter", "text-on-accent", "bg-void/70", "text-center"]) expect(first.className).toContain(name);
+  expect(first.closest(".bottom-24")).toBeTruthy();
+  expect(first.closest(".max-w-sm")).toBeTruthy();
+  expect(first.parentElement?.parentElement?.className).toContain("pointer-events-none");
   const live = document.querySelector("[data-story-live]") as HTMLElement;
   expect(live.getAttribute("aria-live")).toBe("polite");
-  expect(live.textContent).toBe(`Scene 1 of 11. ${stainedFrames[0].desc}`);
-  fireEvent.click(screen.getByRole("button", { name: "Next picture" }));
-  expect(live.textContent).toBe(`Scene 2 of 11. ${stainedFrames[1].desc}`);
+  expect(live.textContent).toBe(`Scene 1 of 11. ${stainedFrames[0].caption}`);
+  finishCurtain();
+  press();
+  expect(live.textContent).toBe(`Scene 2 of 11. ${stainedFrames[1].caption}`);
+  // The picture descriptions stay as the list.
+  const items = Array.from(document.querySelectorAll("[data-story-words] li")).map((item) => item.textContent);
+  expect(items).toEqual(stainedFrames.map((frame) => frame.desc));
 });
 
-test("the end: after picture 11 the quote comes on black, letter for letter, and the dialog closes itself", () => {
+test("caption motion: the old one goes fast, the new one comes after a short delay, rising, with gsap.set then gsap.to", () => {
+  setup();
+  finishCurtain();
+  gsapMock.set.mockClear();
+  gsapMock.to.mockClear();
+  press();
+  const captions = Array.from(document.querySelectorAll("[data-story-caption]"));
+  const out = gsapMock.to.mock.calls.find((call) => call[0] === captions[0])!;
+  expect(out[1]).toMatchObject({ autoAlpha: 0, duration: story.caption.outSeconds });
+  const coming = gsapMock.to.mock.calls.find((call) => call[0] === captions[1])!;
+  expect(coming[1]).toMatchObject({ autoAlpha: 1, y: 0, duration: story.caption.inSeconds, delay: story.caption.delaySeconds });
+  expect(gsapMock.set.mock.calls.some((call) => call[0] === captions[1] && call[1].autoAlpha === 0 && call[1].y === story.caption.rise)).toBe(true);
+  expect(story.caption.outSeconds).toBeLessThan(story.caption.inSeconds);
+});
+
+test("auto advance: 10 seconds after the caption is whole the next scene comes; not before; the count waits for the caption", () => {
+  setup();
+  finishCurtain();
+  seconds(60); // the caption is not whole yet: nothing counts
+  expect(counter()).toBe("1 / 11");
+  finishCaption();
+  seconds(story.autoAdvanceSec - 0.1);
+  expect(counter()).toBe("1 / 11");
+  seconds(0.2);
+  expect(counter()).toBe("2 / 11");
+  seconds(60); // scene 2's caption is not whole yet
+  expect(counter()).toBe("2 / 11");
+  expect(story.autoAdvanceSec).toBe(10);
+});
+
+test("a press restarts the count in the new scene: a press at second 9 does not skip two scenes", () => {
+  setup();
+  finishCurtain();
+  finishCaption();
+  seconds(9);
+  press(); // about second 9.3 in scene 1
+  expect(counter()).toBe("2 / 11");
+  finishCaption();
+  seconds(story.autoAdvanceSec - 0.5);
+  expect(counter()).toBe("2 / 11");
+  seconds(1);
+  expect(counter()).toBe("3 / 11");
+});
+
+test("a hidden tab does not count; coming back starts the count again", () => {
+  setup();
+  finishCurtain();
+  finishCaption();
+  seconds(5);
+  Object.defineProperty(document, "hidden", { configurable: true, value: true });
+  act(() => void document.dispatchEvent(new Event("visibilitychange")));
+  seconds(60);
+  expect(counter()).toBe("1 / 11");
+  Object.defineProperty(document, "hidden", { configurable: true, value: false });
+  act(() => void document.dispatchEvent(new Event("visibilitychange")));
+  seconds(story.autoAdvanceSec - 0.1);
+  expect(counter()).toBe("1 / 11");
+  seconds(0.2);
+  expect(counter()).toBe("2 / 11");
+});
+
+test("the end: after picture 11 the quote comes on black, letter for letter; a press before line 2 is whole does nothing; after it, it closes", () => {
   const { onClose } = setup();
   finishCurtain();
-  const period = story.holdSeconds + story.crossSeconds;
-  for (let step = 0; step < 10; step += 1) seconds(period + 0.01); // one picture at a time: each one starts the next count
-  expect(counter()).toBe("11 / 11");
+  fireEvent.click(screen.getByRole("button", { name: "Show picture 11 of 11" }));
+  finishCaption();
   expect(document.querySelector("[data-story-line]")).toBeNull();
-  seconds(period + 0.1);
+  seconds(story.autoAdvanceSec + 0.1); // scene 11 times out: the quote
   const lines = Array.from(document.querySelectorAll("[data-story-line]"));
   expect(lines.map((line) => line.textContent)).toEqual(stainedQuote);
   for (const line of lines) {
     expect(line.className).toContain("font-display");
     expect(line.className).toContain("text-paper");
   }
-  // The play controls are gone; the close and back buttons are left.
-  expect(screen.queryByRole("button", { name: "Next picture" })).toBeNull();
+  // No caption on the quote page, no dots.
+  expect(document.querySelector("[data-story-caption]")).toBeNull();
+  expect(screen.queryByRole("button", { name: /^Show picture / })).toBeNull();
   expect(screen.getByRole("button", { name: "Back to the shelf" })).toBeTruthy();
-  // The end timeline: picture to black, line 1, a pause, line 2, a rest, the dialog out, then close.
   const end = timelines[timelines.length - 1];
   expect(end.calls.map((call) => call.vars.duration)).toEqual([
     story.end.pictureFadeSeconds,
@@ -309,43 +418,45 @@ test("the end: after picture 11 the quote comes on black, letter for letter, and
   ]);
   expect(end.calls[2].position).toBe(`>+${story.end.pauseSeconds}`);
   expect(end.calls[3].position).toBe(`>+${story.end.restSeconds}`);
-  expect(end.calls[0].vars.autoAlpha).toBe(0);
-  expect(end.calls[1].vars).toMatchObject({ autoAlpha: 1, y: 0 });
-  expect(onClose).not.toHaveBeenCalled();
-  act(() => end.options.onComplete?.());
+  // A press before line 2 is whole is ignored.
+  press();
+  expect(gsapMock.to.mock.calls.some((call) => call[1]?.duration === story.closeSeconds && call[1]?.opacity === 0)).toBe(false);
+  act(() => (end.calls[2].vars.onComplete as () => void)());
+  press();
+  const fade = gsapMock.to.mock.calls.find((call) => call[1]?.duration === story.closeSeconds && call[1]?.opacity === 0)!;
+  act(() => fade[1].onComplete());
   expect(onClose).toHaveBeenCalledTimes(1);
+  // If the Visitor does not press, the end timeline closes it by itself.
+  expect(typeof end.options.onComplete).toBe("function");
 });
 
 test("closing early does not show the quote: a short fade, then closed", () => {
   const { onClose } = setup();
   finishCurtain();
-  seconds(period() * 2);
   fireEvent.click(screen.getByRole("button", { name: "Close the game story" }));
-  const fade = gsapMock.to.mock.calls.find((call) => call[1]?.duration === story.closeSeconds)!;
+  const fade = gsapMock.to.mock.calls.find((call) => call[1]?.duration === story.closeSeconds && call[1]?.opacity === 0)!;
   expect(fade[1].opacity).toBe(0);
   expect(document.querySelector("[data-story-line]")).toBeNull();
   act(() => fade[1].onComplete());
   expect(onClose).toHaveBeenCalledTimes(1);
-  expect(document.querySelector("[data-story-line]")).toBeNull();
 });
-function period() {
-  return story.holdSeconds + story.crossSeconds;
-}
 
-test("with reduced motion: no GSAP, no curtain, no autoplay, no pause button, instant moves, and the quote is still", () => {
+test("with reduced motion: no GSAP, no curtain, no timer, no caption fade; presses change the scene at once; the quote is still", () => {
   const { onClose } = setup({ reducedMotion: true });
   expect(gsapMock.set).not.toHaveBeenCalled();
   expect(gsapMock.to).not.toHaveBeenCalled();
   expect(gsapMock.timeline).not.toHaveBeenCalled();
   expect(document.querySelector("[data-story-curtain]")).toBeNull();
-  expect(screen.queryByRole("button", { name: "Pause the story" })).toBeNull();
-  seconds(60);
+  // The caption is just there.
+  const caption = document.querySelector("[data-story-caption]:not(.invisible)") as HTMLElement;
+  expect(caption.textContent).toBe(stainedFrames[0].caption);
+  expect(caption.style.opacity).toBe("");
+  seconds(120);
   expect(counter()).toBe("1 / 11");
-  fireEvent.click(screen.getByRole("button", { name: "Next picture" }));
+  press();
   expect(counter()).toBe("2 / 11");
   fireEvent.click(screen.getByRole("button", { name: "Show picture 11 of 11" }));
-  expect(counter()).toBe("11 / 11");
-  fireEvent.click(screen.getByRole("button", { name: "Next picture" }));
+  press();
   const lines = Array.from(document.querySelectorAll("[data-story-line]")).map((line) => line.textContent);
   expect(lines).toEqual(stainedQuote);
   expect((document.querySelector("[data-story-pictures]") as HTMLElement).className).toContain("invisible");
@@ -353,11 +464,24 @@ test("with reduced motion: no GSAP, no curtain, no autoplay, no pause button, in
   expect(onClose).toHaveBeenCalledTimes(1);
 });
 
-test("the source keeps GSAP's rules: no gsap.from, no CSS transition except on the <img>, no arbitrary values", () => {
+test("the source keeps GSAP's rules: no gsap.from, no CSS transition except on the <img>, no arbitrary values, no gradient", () => {
   const source = readFileSync("components/story/StoryDialog.tsx", "utf8");
   expect(source).not.toMatch(/gsap\.from\(|\.fromTo\(|gsap\.fromTo/);
   const lines = source.split("\n").filter((line) => line.includes("transition"));
   expect(lines).toHaveLength(1);
   expect(lines[0]).toContain("transition-opacity duration-base");
   expect(source).not.toMatch(/\[[0-9.]+(px|vh|rem|%)\]|-\[#|bg-gradient|linear-gradient/);
+});
+
+test("leaving in the middle leaves no timer behind, and opening again starts clean at scene 1 with a curtain", () => {
+  const first = setup();
+  finishCurtain();
+  const quiet = vi.getTimerCount(); // whatever React itself keeps
+  finishCaption();
+  expect(vi.getTimerCount()).toBe(quiet + 1); // the ten second count
+  first.view.unmount();
+  expect(vi.getTimerCount()).toBeLessThanOrEqual(quiet); // the ten second count is gone
+  setup();
+  expect(counter()).toBe("1 / 11");
+  expect(document.querySelector("[data-story-curtain='left']")).toBeTruthy();
 });

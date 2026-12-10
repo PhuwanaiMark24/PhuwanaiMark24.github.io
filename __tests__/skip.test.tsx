@@ -240,7 +240,8 @@ test("Skip page tells the game story in words, from the same content as the stor
 
   const section = screen.getByRole("region", { name: "What I'm into" });
   expect(within(section).getByRole("heading", { level: 3, name: stainedLabels.story })).toBeTruthy();
-  for (const frame of stainedFrames) expect(within(section).getByText(frame.desc)).toBeTruthy();
+  // The captions are the main text of the list.
+  for (const frame of stainedFrames) expect(within(section).getByText(frame.caption)).toBeTruthy();
   for (const line of stainedQuote) expect(within(section).getByText(line)).toBeTruthy();
   // Only the last picture, lazy and decorative.
   const pictures = Array.from(section.querySelectorAll("img")).filter((image) =>

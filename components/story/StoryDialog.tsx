@@ -2,20 +2,17 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import Image from "next/image";
-import { ChevronLeft, ChevronRight, Pause, Play, X } from "lucide-react";
+import { X } from "lucide-react";
 import { gsap } from "@/components/story/gsap-setup";
 import { story, storyFramesToLoad } from "@/components/story/motion";
 import { useModalDialog } from "@/components/story/useModalDialog";
 
-type StoryFrame = { src: string; width: number; height: number; desc: string };
+type StoryFrame = { src: string; width: number; height: number; desc: string; caption: string };
 
 type StoryLabels = {
   story: string;
   close: string;
   back: string;
-  pause: string;
-  play: string;
-  previous: string;
   next: string;
   show: (index: number, total: number) => string;
   scene: (index: number, total: number) => string;
@@ -81,7 +78,7 @@ type StoryBodyProps = {
 };
 
 const buttonLook =
-  "flex h-12 w-12 items-center justify-center rounded-sm bg-void/70 text-paper hover:bg-paper hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-40 disabled:hover:bg-void/70 disabled:hover:text-paper";
+  "flex h-12 w-12 items-center justify-center rounded-sm bg-void/70 text-paper hover:bg-paper hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 // A picture that shows once it is fetched. Until then it is clear, so the one
 // under it stays in view. The CSS fade is on the <img>; GSAP moves its parents.
@@ -103,25 +100,34 @@ function StoryPicture({ frame }: { frame: StoryFrame }) {
 }
 
 // The inside. State: `index` is the picture shown, `started` is the curtain
-// being open (the pictures play after it), `paused` is the Visitor's pause,
-// `ended` is the quote on black. React's classes say which picture is shown;
-// GSAP only plays the moves between them, so a reverted move leaves the page right.
+// being open (presses count after it), `ended` is the quote on black,
+// `captionDone` is the picture whose caption is whole (the 10 second count
+// starts then), `quoteDone` is the quote whole (then a press closes it).
+// React's classes say which picture and caption are shown; GSAP only plays the
+// moves between them, so a reverted move leaves the page right.
 function StoryBody({ frames, quote, labels, reducedMotion, close }: StoryBodyProps) {
   const total = frames.length;
   const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
   const [started, setStarted] = useState(reducedMotion);
   const [ended, setEnded] = useState(false);
+  const [quoteDone, setQuoteDone] = useState(reducedMotion);
+  const [captionDone, setCaptionDone] = useState<number | null>(null);
+  const [hidden, setHidden] = useState(() => document.hidden);
   const [peak, setPeak] = useState(0);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const layerRef = useRef<HTMLDivElement>(null);
+  const advanceRef = useRef<HTMLButtonElement>(null);
   const curtainLeftRef = useRef<HTMLDivElement>(null);
   const curtainRightRef = useRef<HTMLDivElement>(null);
   const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
   const zoomRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const captionRefs = useRef<(HTMLParagraphElement | null)[]>([]);
   const shownRef = useRef(0);
   const touchStartRef = useRef<number | null>(null);
+  const swipedRef = useRef(false);
+  // Non-zero (a timer id) for a moment after a press: presses in it do nothing.
+  const lockedRef = useRef(0);
   const closeContextRef = useRef<gsap.Context | null>(null);
 
   // Pictures mounted (and so fetched): the one on screen and some ahead. It
@@ -131,11 +137,34 @@ function StoryBody({ frames, quote, labels, reducedMotion, close }: StoryBodyPro
   if (want > peak) setPeak(want);
   const mounted = Math.max(peak, want);
 
+  // Go to picture `next` (any direction). Past the last one is the quote.
   const go = (next: number) => {
     if (ended || next < 0) return;
+    setCaptionDone(null);
     if (next >= total) setEnded(true);
     else setIndex(next);
   };
+  // One press of the stage: the next picture, and on the quote, close (once
+  // line 2 is whole). Nothing while the curtain opens, and not twice in a row.
+  const advance = () => {
+    if (!started) return;
+    if (lockedRef.current) return;
+    lockedRef.current = window.setTimeout(() => {
+      lockedRef.current = 0;
+    }, story.clickDebounceMs);
+    if (ended) {
+      if (quoteDone) closeNow();
+      return;
+    }
+    go(index + 1);
+  };
+
+  // Watch the tab: while it is in the background nothing counts down.
+  useEffect(() => {
+    const onChange = () => setHidden(document.hidden);
+    document.addEventListener("visibilitychange", onChange);
+    return () => document.removeEventListener("visibilitychange", onChange);
+  }, []);
 
   // Opening: the black fades in, then the two curtain halves slide apart.
   useLayoutEffect(() => {
@@ -156,19 +185,21 @@ function StoryBody({ frames, quote, labels, reducedMotion, close }: StoryBodyPro
     return () => ctx.revert();
   }, [reducedMotion]);
 
-  // Autoplay: after the curtain, every picture rests and the next one comes.
-  // Any press of a control changes `index` (or `paused`), which starts the
-  // count again from that picture.
+  // When the curtain is open the stage button has the focus, so Enter and Space work at once.
   useEffect(() => {
-    if (reducedMotion || !started || paused || ended) return;
-    const timer = window.setTimeout(
-      () => go(index + 1),
-      (story.holdSeconds + story.crossSeconds) * 1000,
-    );
+    if (started) advanceRef.current?.focus();
+  }, [started]);
+
+  // The count to the next picture: starts when the caption is whole, starts
+  // again after any press (the index changes) and while the tab is hidden it
+  // does not run. Never with reduced motion (the Visitor decides the pace).
+  useEffect(() => {
+    if (reducedMotion || !started || ended || hidden || captionDone !== index) return;
+    const timer = window.setTimeout(() => go(index + 1), story.autoAdvanceSec * 1000);
     return () => window.clearTimeout(timer);
     // `go` is rebuilt on every render and only reads `index` and `ended`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [index, paused, started, ended, reducedMotion, total]);
+  }, [index, captionDone, started, ended, hidden, reducedMotion, total]);
 
   // Changing picture: the new one fades in over the old one, which goes when it
   // is covered. A layout effect, so there is no frame between React and GSAP.
@@ -188,6 +219,35 @@ function StoryBody({ frames, quote, labels, reducedMotion, close }: StoryBodyPro
     return () => ctx.revert();
   }, [index, reducedMotion]);
 
+  // The caption: the old one goes quickly, the new one comes a little after
+  // the picture starts to change. When it is whole, the count to the next
+  // picture can start. (With reduced motion it is just there.)
+  const captionShownRef = useRef(0);
+  useLayoutEffect(() => {
+    if (reducedMotion || !started || ended) return;
+    const previous = captionShownRef.current;
+    captionShownRef.current = index;
+    const coming = captionRefs.current[index];
+    const leaving = previous === index ? null : captionRefs.current[previous];
+    if (!coming) return;
+    const ctx = gsap.context(() => {
+      if (leaving) {
+        gsap.set(leaving, { autoAlpha: 1 });
+        gsap.to(leaving, { autoAlpha: 0, duration: story.caption.outSeconds });
+      }
+      gsap.set(coming, { autoAlpha: 0, y: story.caption.rise });
+      gsap.to(coming, {
+        autoAlpha: 1,
+        y: 0,
+        duration: story.caption.inSeconds,
+        delay: story.caption.delaySeconds,
+        ease: "power2.out",
+        onComplete: () => setCaptionDone(index),
+      });
+    });
+    return () => ctx.revert();
+  }, [index, started, ended, reducedMotion]);
+
   // The slow camera: the picture on screen grows a little. It is stopped (not
   // reverted) when the picture changes, so the old one keeps its size while it fades.
   useLayoutEffect(() => {
@@ -196,13 +256,13 @@ function StoryBody({ frames, quote, labels, reducedMotion, close }: StoryBodyPro
     if (!zoom) return;
     const ctx = gsap.context(() => {
       gsap.set(zoom, { scale: 1 });
-      gsap.to(zoom, { scale: story.zoom, duration: story.holdSeconds + story.crossSeconds, ease: "none" });
+      gsap.to(zoom, { scale: story.zoom, duration: story.zoomSeconds, ease: "none" });
     });
     return () => ctx.kill();
   }, [index, started, ended, reducedMotion]);
 
   // The end: the picture fades to black, the quote comes line by line and rests,
-  // then the whole dialog fades out and closes.
+  // then the whole dialog fades out and closes. A press after line 2 is whole closes it at once.
   useLayoutEffect(() => {
     if (!ended || reducedMotion) return;
     const root = rootRef.current;
@@ -215,7 +275,11 @@ function StoryBody({ frames, quote, labels, reducedMotion, close }: StoryBodyPro
       const tl = gsap.timeline({ onComplete: close });
       tl.to(layer, { autoAlpha: 0, duration: story.end.pictureFadeSeconds });
       tl.to(lines[0], { autoAlpha: 1, y: 0, duration: story.end.lineSeconds, ease: "power2.out" });
-      tl.to(lines[1], { autoAlpha: 1, y: 0, duration: story.end.lineSeconds, ease: "power2.out" }, `>+${story.end.pauseSeconds}`);
+      tl.to(
+        lines[1],
+        { autoAlpha: 1, y: 0, duration: story.end.lineSeconds, ease: "power2.out", onComplete: () => setQuoteDone(true) },
+        `>+${story.end.pauseSeconds}`,
+      );
       tl.to(dialog, { opacity: 0, duration: story.end.outSeconds }, `>+${story.end.restSeconds}`);
     });
     return () => ctx.revert();
@@ -223,8 +287,8 @@ function StoryBody({ frames, quote, labels, reducedMotion, close }: StoryBodyPro
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ended, reducedMotion]);
 
-  // Closing before the end: a short fade, no quote.
-  const closeNow = () => {
+  // Closing before the end (or a press on the finished quote): a short fade, no quote.
+  function closeNow() {
     const dialog = rootRef.current?.closest("dialog");
     if (reducedMotion || !dialog) {
       close();
@@ -234,19 +298,27 @@ function StoryBody({ frames, quote, labels, reducedMotion, close }: StoryBodyPro
     closeContextRef.current = gsap.context(() => {
       gsap.to(dialog, { opacity: 0, duration: story.closeSeconds, onComplete: close });
     });
-  };
-  useEffect(() => () => closeContextRef.current?.revert(), []);
+  }
+  useEffect(
+    () => () => {
+      closeContextRef.current?.revert();
+      window.clearTimeout(lockedRef.current);
+    },
+    [],
+  );
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "ArrowRight") go(index + 1);
     else if (event.key === "ArrowLeft") go(index - 1);
-    else if (event.key === " " && !reducedMotion && !ended && !(event.target instanceof HTMLButtonElement)) {
+    else if ((event.key === " " || event.key === "Enter") && !(event.target instanceof HTMLButtonElement)) {
+      // A button does its own Enter and Space; anywhere else they press the stage.
       event.preventDefault();
-      setPaused((before) => !before);
+      advance();
     }
   };
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     touchStartRef.current = event.clientX;
+    swipedRef.current = false;
   };
   const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
     const start = touchStartRef.current;
@@ -254,8 +326,14 @@ function StoryBody({ frames, quote, labels, reducedMotion, close }: StoryBodyPro
     if (start === null) return;
     const moved = event.clientX - start;
     // A swipe to the left shows the next picture, to the right the previous one.
-    if (moved <= -story.swipePx) go(index + 1);
-    else if (moved >= story.swipePx) go(index - 1);
+    // The click that follows a swipe must not press the stage as well.
+    if (moved <= -story.swipePx) {
+      swipedRef.current = true;
+      go(index + 1);
+    } else if (moved >= story.swipePx) {
+      swipedRef.current = true;
+      go(index - 1);
+    }
   };
 
   const stripes = Array.from({ length: story.curtain.stripes }, (_, position) => position);
@@ -300,6 +378,25 @@ function StoryBody({ frames, quote, labels, reducedMotion, close }: StoryBodyPro
         ))}
       </div>
 
+      {/* The whole stage is one button: a press goes to the next picture (on the
+          quote, closes). The close button, the dots and the caption are above it. */}
+      <button
+        ref={advanceRef}
+        type="button"
+        data-story-advance
+        onClick={() => {
+          if (swipedRef.current) {
+            swipedRef.current = false;
+            return;
+          }
+          advance();
+        }}
+        aria-label={labels.next}
+        aria-hidden={ended ? true : undefined}
+        tabIndex={ended ? -1 : undefined}
+        className="absolute inset-0 h-full w-full cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-accent"
+      />
+
       {/* The story in words: a list, and the picture shown is read out. */}
       <div className="sr-only">
         <ol data-story-words>
@@ -308,13 +405,13 @@ function StoryBody({ frames, quote, labels, reducedMotion, close }: StoryBodyPro
           ))}
         </ol>
         <p aria-live="polite" aria-atomic="true" data-story-live>
-          {labels.scene(index, total)}. {frames[index].desc}
+          {labels.scene(index, total)}. {frames[index].caption}
         </p>
       </div>
 
       {ended ? (
         <>
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-6 pl-6 pr-6 text-center md:px-12">
+          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-6 pl-6 pr-6 text-center md:px-12">
             {quote.map((line) => (
               <p key={line} data-story-line className="max-w-prose font-display text-h1 text-paper md:text-quote">
                 {line}
@@ -330,69 +427,58 @@ function StoryBody({ frames, quote, labels, reducedMotion, close }: StoryBodyPro
           </button>
         </>
       ) : (
-        <div className="absolute inset-x-4 bottom-4 z-10 flex items-center justify-between gap-4">
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => go(index - 1)}
-              disabled={index === 0}
-              aria-label={labels.previous}
-              className={buttonLook}
-            >
-              <ChevronLeft size={20} aria-hidden="true" />
-            </button>
-            {!reducedMotion && (
-              <button
-                type="button"
-                autoFocus
-                onClick={() => setPaused((before) => !before)}
-                aria-label={paused ? labels.play : labels.pause}
-                aria-pressed={paused}
-                className={buttonLook}
-              >
-                {paused ? <Play size={20} aria-hidden="true" /> : <Pause size={20} aria-hidden="true" />}
-              </button>
-            )}
-            <button
-              type="button"
-              autoFocus={reducedMotion}
-              onClick={() => go(index + 1)}
-              aria-label={labels.next}
-              className={buttonLook}
-            >
-              <ChevronRight size={20} aria-hidden="true" />
-            </button>
-          </div>
-          {/* The dots are on a wide screen only: 11 buttons of 48 px do not fit
-              a phone, which has the swipe and the counter. */}
-          <div className="hidden md:flex">
-            {frames.map((frame, position) => (
-              <button
-                key={frame.src}
-                type="button"
-                onClick={() => setIndex(position)}
-                aria-label={labels.show(position, total)}
-                aria-current={position === index ? "true" : undefined}
-                className="flex h-12 w-12 items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              >
-                <span
+        <>
+          {/* The captions, one on top of the other; React says which is shown.
+              Bottom and centre, above the dots, on a plain dark plate so it
+              reads on a bright picture. On a phone held upright it falls in the
+              black bar under the picture. The words are real text. */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-24 flex justify-center px-6">
+            <div className="relative grid w-full max-w-sm justify-items-center md:max-w-md">
+              {frames.map((frame, position) => (
+                <p
+                  key={frame.src}
+                  ref={(element) => {
+                    captionRefs.current[position] = element;
+                  }}
+                  data-story-caption
                   aria-hidden="true"
-                  className={`block h-2 w-2 rounded-full border border-paper ${position === index ? "bg-paper" : "bg-transparent"}`}
-                />
-              </button>
-            ))}
+                  className={`col-start-1 row-start-1 rounded-sm bg-void/70 px-4 py-2 text-center font-typewriter text-body text-on-accent md:text-h3 ${position === index ? "" : "invisible"}`}
+                >
+                  {frame.caption}
+                </p>
+              ))}
+            </div>
           </div>
-          <p aria-hidden="true" data-story-counter className="rounded-sm bg-void/70 px-2 py-1 font-typewriter text-small text-paper">
-            {index + 1} / {total}
-          </p>
-        </div>
+          <div className="pointer-events-none absolute inset-x-4 bottom-4 flex items-center justify-center gap-4">
+            <div className="pointer-events-auto hidden md:flex">
+              {frames.map((frame, position) => (
+                <button
+                  key={frame.src}
+                  type="button"
+                  onClick={() => go(position)}
+                  aria-label={labels.show(position, total)}
+                  aria-current={position === index ? "true" : undefined}
+                  className="flex h-12 w-12 items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`block h-2 w-2 rounded-full border border-paper ${position === index ? "bg-paper" : "bg-transparent"}`}
+                  />
+                </button>
+              ))}
+            </div>
+            <p aria-hidden="true" data-story-counter className="rounded-sm bg-void/70 px-2 py-1 font-typewriter text-small text-paper">
+              {index + 1} / {total}
+            </p>
+          </div>
+        </>
       )}
 
       <button
         type="button"
         onClick={closeNow}
         aria-label={labels.close}
-        className={`absolute right-4 top-4 z-10 ${buttonLook}`}
+        className={`absolute right-4 top-4 ${buttonLook}`}
       >
         <X size={20} aria-hidden="true" />
       </button>

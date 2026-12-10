@@ -647,17 +647,24 @@ export const gallery = {
 
 // The game story dialog (scene 3, tickets 21 and 27), opened by the ring on
 // the controller. Times are seconds. The dialog's black fades in, then the two
-// curtain halves slide apart (to the sides), then the pictures play one after
-// another: each rests `holdSeconds` and the next fades in over it for
-// `crossSeconds`. After the last one the picture fades to black, the quote
-// comes line by line and rests, and the dialog fades out and closes.
+// curtain halves slide apart (to the sides), then the Visitor goes through the
+// pictures by pressing anywhere (or the dots, a swipe, the arrow keys). Each
+// picture's caption comes `caption.delaySeconds` after the picture starts to
+// fade in; `autoAdvanceSec` after the caption is whole, the next picture comes
+// by itself. After the last one the picture fades to black, the quote comes line
+// by line and rests, and the dialog fades out and closes.
 export const story = {
   fadeInSeconds: 0.4, // the black
   curtain: { seconds: 1.6, ease: "power2.inOut", stripes: 6 }, // stripes per half
-  holdSeconds: 4.5,
-  crossSeconds: 1.2,
-  zoom: 1.05, // a picture grows slowly from 1 to this
+  crossSeconds: 1.2, // the next picture fades in over the one before
+  zoomSeconds: 12, // a picture grows slowly from 1 to `zoom` while it is shown
+  zoom: 1.05,
   swipePx: 48,
+  // The caption: the old one goes quickly, the new one comes `delaySeconds`
+  // after the picture starts to change, rising `rise` px.
+  caption: { delaySeconds: 0.4, inSeconds: 0.6, outSeconds: 0.3, rise: 8 },
+  autoAdvanceSec: 10, // counted from the end of the caption's fade in
+  clickDebounceMs: 250, // a press right after a press does nothing
   preload: { first: 2, ahead: 2 },
   end: {
     pictureFadeSeconds: 1.5,

@@ -126,7 +126,7 @@ export default function Skip() {
             <h3 className="mt-12 text-h3">{stainedLabels.story}</h3>
             <ol className="mt-4 grid gap-2 text-body">
               {stainedFrames.map((frame) => (
-                <li key={frame.src}>{frame.desc}</li>
+                <li key={frame.src}>{frame.caption}</li>
               ))}
             </ol>
             <Image
