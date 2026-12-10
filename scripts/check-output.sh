@@ -140,7 +140,7 @@ done
 for page in / /skip; do
   fetch "$page"
   if [ "$status" = 200 ]; then
-    for words in "Keep moving forward, and charge in." "The Mountain Is You" "Palworld. Where I go to build something different." "AI HACKATHON ROUTE OPTIMIZATION 2026"; do
+    for words in "Keep moving forward, and charge in." "The Mountain Is You" "I like action RPGs where I catch monsters, fight, farm for hours, and build something new." "AI HACKATHON ROUTE OPTIMIZATION 2026"; do
       if ! echo "$body" | grep -qF "$words"; then
         fail "Round 2 text missing on $page: \"$words\". Check content/story.ts and the scene."
       fi

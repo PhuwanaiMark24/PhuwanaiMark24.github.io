@@ -4,7 +4,7 @@
 import { StrictMode, forwardRef, type Ref } from "react";
 import { readFileSync } from "node:fs";
 import { beforeAll, expect, test, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { gsap } from "gsap";
 import SceneThree from "@/components/story/SceneThree";
 
@@ -92,7 +92,7 @@ test("the scene and the dialogs never read a ref inside a function GSAP calls", 
   // GSAP calls function values and `invalidateOnRefresh` functions again while it
   // reverts, when React has already set every ref to null. So the files keep the
   // elements in variables and only those variables are used inside GSAP's code.
-  for (const file of ["SceneThree", "PhotoGalleryDialog", "BookDialog"]) {
+  for (const file of ["SceneThree", "StoryDialog", "PhotoGalleryDialog", "BookDialog"]) {
     const source = readFileSync(`components/story/${file}.tsx`, "utf8");
     // The body of every `gsap.context(() => { ... })`, found by counting braces.
     const bodies: string[] = [];
@@ -112,4 +112,30 @@ test("the scene and the dialogs never read a ref inside a function GSAP calls", 
     const reads = bodies.flatMap((body) => [...body.matchAll(/(\w+Ref)\.current/g)].map((match) => match[1]));
     expect(reads.filter((name) => name !== "trackRef"), file).toEqual([]);
   }
+});
+
+// The game story dialog uses real GSAP here (Strict Mode runs every effect twice).
+// Opening, closing and opening again must leave no tween behind, and leaving the
+// page in the middle of the curtain must not read a ref that React has cleared.
+test("Strict Mode: the game story opens, closes and opens again, and leaving mid-move leaves no tween behind", () => {
+  const view = render(
+    <StrictMode>
+      <SceneThree reducedMotion={false} />
+    </StrictMode>,
+  );
+  const open = () => fireEvent.click(document.querySelector("[data-controller-button]") as HTMLElement);
+  open();
+  expect(document.querySelector("[data-story-root]")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Next picture" }));
+  fireEvent.click(screen.getByRole("button", { name: "Next picture" }));
+  // Press X: a short fade starts (real GSAP), then the dialog is left open on purpose and reopened by hand.
+  const dialog = document.querySelector('dialog[aria-label="The game story"]') as HTMLDialogElement;
+  act(() => dialog.close());
+  expect(document.querySelector("[data-story-root]")).toBeNull();
+  open();
+  // A new opening starts again at picture 1 with a curtain.
+  expect(document.querySelector("[data-story-counter]")?.textContent).toBe("1 / 11");
+  expect(document.querySelector("[data-story-curtain='left']")).toBeTruthy();
+  expect(() => view.unmount()).not.toThrow();
+  expect(gsap.globalTimeline.getChildren(false, false, true)).toHaveLength(0);
 });

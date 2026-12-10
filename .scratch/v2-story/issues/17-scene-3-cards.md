@@ -1,6 +1,6 @@
 # 17: Scene 3: PLAYING and READING cards, controller ring
 
-**What to build:** PLAYING card (Palworld line) pinned, READING card (The Mountain Is You, no author), plain pulsing ring on the controller, hand label and arrow as in Figma. No game character or logo.
+**What to build:** PLAYING card (a line about a monster-catching action RPG) pinned, READING card (The Mountain Is You, no author), plain pulsing ring on the controller, hand label and arrow as in Figma. No game character or logo.
 
 Spec: v2 round 2 (`../spec-round2.md`). Design: `docs/v2/DESIGN-v2.md`. Draft number: 2.04.
 

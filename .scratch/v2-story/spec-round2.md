@@ -17,7 +17,7 @@ Round 1 spec: `spec.md`. Design: `docs/v2/DESIGN-v2.md`. Content: `docs/v2/v2-co
 
 ## Scene 3 — "What I'm into" (`room-shelf`, 228 KB, already compressed)
 - Whip-pan = the photo slides in from the left at the start of this scene's own track (not joined to scene 2's track), stepped blur (`blurSteps`, off below `blurMinWidth`), then two zoom stops (books, then the game controller), scale at most 1.5, using `lampCameraShift` so the photo edge never shows.
-- Cards: PLAYING "Palworld. Where I go to build something different." and READING "The Mountain Is You" (title only, no author until the Owner checks). Hand label "books": as in Figma; if it is a `[[TODO]]`, report it, never invent.
+- Cards: PLAYING "I like action RPGs where I catch monsters, fight, farm for hours, and build something new." and READING "The Mountain Is You" (title only, no author until the Owner checks). Hand label "books": as in Figma; if it is a `[[TODO]]`, report it, never invent.
 - No game character, logo or brand drawing anywhere. The controller ring is a plain ring.
 - Alt text describes "a white game controller", no brand.
 

@@ -117,7 +117,7 @@ base1–5.webp (เช้า/sunset/dusk/night/ไฟเปิด) · room-b-she
 ## รอบ 2 — ตัดสินใจ 10 ธ.ค. 2026 (Owner)
 - **ฉาก 2:** belief 1 = ประโยคคำคมหัวฉาก 2 · ลายมือ 4 บรรทัดเป็นภาพ WebP พื้นโปร่งใส (`public/story/handwriting/hand-1..4.webp`) ไม่ใช่ SVG จึงไม่ใช้ stroke-dashoffset: component `HandwritingLine` ปัดเปิดจากซ้ายไปขวาด้วย `clip-path` (GSAP scrub) ข้อความจริงเป็น `<p class="sr-only">` ภาพ `aria-hidden` · ถ้าบรรทัด 1 ซ้ำกับคำคมดูเกินใน screenshot ให้รายงาน
 - **ซับ "[ pen scratching softly ]":** ไม่แสดงจนกว่าจะมีไฟล์เสียงจริง
-- **ฉาก 3:** การ์ด PLAYING "Palworld. Where I go to build something different." · การ์ด READING "The Mountain Is You" (ชื่อหนังสือเท่านั้น ไม่ใส่ผู้เขียนจน Owner ตรวจ) · ห้ามวาด/ใช้ตัวละครหรือโลโก้ของเกมใด · whip-pan เป็นการไถเข้าช่วงต้น track ของฉาก 3 (ไม่รวม track กับฉาก 2) เบลอแบบขั้นบันได ซูม ≤ 1.5 · `room-shelf.webp` ถูกบีบแล้ว 314 → 228 KB
+- **ฉาก 3:** การ์ด PLAYING "I like action RPGs where I catch monsters, fight, farm for hours, and build something new." · การ์ด READING "The Mountain Is You" (ชื่อหนังสือเท่านั้น ไม่ใส่ผู้เขียนจน Owner ตรวจ) · ห้ามวาด/ใช้ตัวละครหรือโลโก้ของเกมใด · whip-pan เป็นการไถเข้าช่วงต้น track ของฉาก 3 (ไม่รวม track กับฉาก 2) เบลอแบบขั้นบันได ซูม ≤ 1.5 · `room-shelf.webp` ถูกบีบแล้ว 314 → 228 KB
 - **ฉาก 3b (stub ticket 21):** ภาพกระจกสี 6 เฟรม Owner เจนเอง คนเดินทางกับมังกรฟ้าต้นแบบของ Owner ห้ามตัวละคร/ชื่อ/โลโก้ของเกม
 - **/skip:** เพิ่มเนื้อหาฉาก 2–4 ทีละฉากพร้อมฉากนั้น ใช้ `content/story.ts` ร่วมกัน · ฉาก 4 เพิ่มหัวข้อ "How I work" ระหว่าง "What I've built" กับ "Where I've been" · เทสต์ Navbar เปลี่ยนจาก "ลิงก์ = ทุก section" เป็น "ทุกลิงก์ชี้ไป section ที่มีจริง" (navbar ยัง 3 ลิงก์)
 - **ChapterCard** (`components/story/ChapterCard.tsx`) ใช้เฉพาะฉาก 2–4 ไม่แตะฉาก 1/5

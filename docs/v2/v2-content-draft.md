@@ -56,7 +56,7 @@
 - ไม่ใส่เบอร์โทรบนเว็บ
 
 ## 6. TODO ที่เหลือของ Owner
-- ~~belief ข้อ 2–3 (ฉาก 2) · เกม + หนังสือ (ฉาก 3)~~ **Owner ให้แล้ว 10 ธ.ค.:** ลายมือฉาก 2 มี 4 บรรทัด (1: Anyone can build a website now. Thinking it through is different. · 2: The knowledge is free for everyone. Doing the work is what sets you apart. · 3: A website is your face. "Wow" is not enough. People should see how it works. · 4: Keep moving forward, and charge in.) เป็นภาพลายมือ · ฉาก 3: PLAYING "Palworld. Where I go to build something different." · READING "The Mountain Is You" (ชื่อเรื่องอย่างเดียว) · ข้อความป้าย "books" ใน Figma ยังรอตรวจ
+- ~~belief ข้อ 2–3 (ฉาก 2) · เกม + หนังสือ (ฉาก 3)~~ **Owner ให้แล้ว 10 ธ.ค.:** ลายมือฉาก 2 มี 4 บรรทัด (1: Anyone can build a website now. Thinking it through is different. · 2: The knowledge is free for everyone. Doing the work is what sets you apart. · 3: A website is your face. "Wow" is not enough. People should see how it works. · 4: Keep moving forward, and charge in.) เป็นภาพลายมือ · ฉาก 3: PLAYING "I like action RPGs where I catch monsters, fight, farm for hours, and build something new." · READING "The Mountain Is You" (ชื่อเรื่องอย่างเดียว) · ข้อความป้าย "books" ใน Figma ยังรอตรวจ
 - **เนื้อหารอบ 1 (ฉาก 0, 1, 5, 6) ครบพร้อมใช้แล้ว**
 
 ## 7. หลักฐาน (ทำภายหลัง)
@@ -64,6 +64,6 @@
 
 ## อัปเดต 10 ธ.ค. — เนื้อหาฉาก 2–4 ที่ใส่ในโค้ดแล้ว
 - ฉาก 2: ลายมือ 4 ประโยค (ข้อความตรงกับภาพทุกตัวอักษร) อยู่ใน `content/story.ts` (`beliefs`) · ประโยค 1 = คำคมบนการ์ดบท
-- ฉาก 3: การ์ด PLAYING "Palworld. Where I go to build something different." · READING "The Mountain Is You" (ชื่อหนังสือเท่านั้น ยังไม่มีผู้เขียน) · ป้ายลายมือ "books" ยังไม่มีข้อความจริง ไม่แสดง
+- ฉาก 3: การ์ด PLAYING "I like action RPGs where I catch monsters, fight, farm for hours, and build something new." · READING "The Mountain Is You" (ชื่อหนังสือเท่านั้น ยังไม่มีผู้เขียน) · ป้ายลายมือ "books" ยังไม่มีข้อความจริง ไม่แสดง
 - ฉาก 4: ดู `howIWorkCard` / `certificate` ใน `content/story.ts`
 - `/skip` มีหัวข้อ "I believe", "What I'm into", "How I work" ตามลำดับฉาก

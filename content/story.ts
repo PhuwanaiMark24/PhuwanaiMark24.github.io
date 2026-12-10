@@ -266,7 +266,7 @@ export const shelfImageAlt =
 export const intoCards = [
   {
     label: "PLAYING",
-    text: "Palworld. Where I go to build something different.",
+    text: "I like action RPGs where I catch monsters, fight, farm for hours, and build something new.",
   },
   {
     label: "READING",
@@ -300,9 +300,20 @@ export const stainedQuote = [
   "But for me and my partner, it is only just beginning.",
 ];
 export const stainedLabels = {
-  skip: "Skip the game story",
   // The heading of the words-only version (screen reader and Skip page).
   story: "The game story",
+  // The ring on the controller, its hint, and the buttons of the dialog it opens.
+  open: "Open the game story",
+  hint: "Tap the controller",
+  close: "Close the game story",
+  back: "Back to the shelf",
+  pause: "Pause the story",
+  play: "Play the story",
+  previous: "Previous picture",
+  next: "Next picture",
+  show: (index: number, total: number) => `Show picture ${index + 1} of ${total}`,
+  // Read out when the picture changes.
+  scene: (index: number, total: number) => `Scene ${index + 1} of ${total}`,
 };
 
 // Scene 3: the three picture frames on the top row of the shelf photo, each a

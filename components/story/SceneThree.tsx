@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
-import { BookOpen, Images } from "lucide-react";
+import { BookOpen, Images, Play } from "lucide-react";
 import BookDialog from "@/components/story/BookDialog";
 import ChapterCard from "@/components/story/ChapterCard";
 import { chapters } from "@/components/story/chapters";
@@ -17,6 +17,7 @@ import {
   shelfStops,
 } from "@/components/story/motion";
 import PhotoGalleryDialog from "@/components/story/PhotoGalleryDialog";
+import StoryDialog from "@/components/story/StoryDialog";
 import {
   book,
   chapterLabel,
@@ -27,6 +28,9 @@ import {
   shelfImageAlt,
   shelfLogo,
   shelfQuote,
+  stainedFrames,
+  stainedLabels,
+  stainedQuote,
 } from "@/content/story";
 
 type SceneThreeProps = {
@@ -116,7 +120,7 @@ export default function SceneThree({ reducedMotion }: SceneThreeProps) {
   const slideRef = useRef<HTMLDivElement>(null);
   const cameraRef = useRef<HTMLDivElement>(null);
   const ringWrapRef = useRef<HTMLDivElement>(null);
-  const ringRef = useRef<HTMLDivElement>(null);
+  const ringRef = useRef<HTMLSpanElement>(null);
   const chapterRef = useRef<HTMLDivElement>(null);
   const readingRef = useRef<HTMLDivElement>(null);
   const playingRef = useRef<HTMLDivElement>(null);
@@ -127,6 +131,12 @@ export default function SceneThree({ reducedMotion }: SceneThreeProps) {
   const [frameId, setFrameId] = useState(shelfFrames[0].id);
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [bookOpen, setBookOpen] = useState(false);
+  // The game story dialog: is it open, and has the Visitor shown interest in the
+  // controller (then the first pictures are fetched, not before)?
+  const [storyOpen, setStoryOpen] = useState(false);
+  const [storyWarm, setStoryWarm] = useState(false);
+  const controllerButtonRef = useRef<HTMLButtonElement>(null);
+  const controllerHintRef = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
     if (reducedMotion) return;
@@ -143,8 +153,9 @@ export default function SceneThree({ reducedMotion }: SceneThreeProps) {
     const playing = playingRef.current;
     const frames = framesRef.current;
     const hint = hintRef.current;
+    const controllerHint = controllerHintRef.current;
     if (!stage || !slide || !camera || !ringWrap || !ring) return;
-    if (!chapterCard || !reading || !playing || !frames || !hint) return;
+    if (!chapterCard || !reading || !playing || !frames || !hint || !controllerHint) return;
     const frameRings = Array.from(frames.querySelectorAll("[data-frame-ring]"));
     setupGsap();
     const wide = window.matchMedia(blurMinWidth).matches;
@@ -168,6 +179,7 @@ export default function SceneThree({ reducedMotion }: SceneThreeProps) {
       gsap.set([reading, playing], { autoAlpha: 0, y: shelf.rise });
       // `autoAlpha` also makes a hidden button impossible to focus or click.
       gsap.set([frames, hint], { autoAlpha: 0 });
+      gsap.set(controllerHint, { autoAlpha: 0 });
 
       // The plain ring breathes (one tween, not tied to the scroll).
       gsap.set(ring, { opacity: shelf.ring.low });
@@ -257,16 +269,18 @@ export default function SceneThree({ reducedMotion }: SceneThreeProps) {
       tl.to(reading, { autoAlpha: 0, duration: shelf.reading.duration }, shelf.reading.out);
 
       // The ring and the PLAYING card come when the camera is on the controller.
-      tl.to(ringWrap, { autoAlpha: 1, duration: shelf.ring.duration }, shelf.ring.at);
+      // The ring is a button (it opens the game story) and its hint comes with it.
+      tl.to([ringWrap, controllerHint], { autoAlpha: 1, duration: shelf.ring.duration }, shelf.ring.at);
       tl.to(
         playing,
         { autoAlpha: 1, y: 0, duration: shelf.playing.duration, ease: "power2.out" },
         shelf.playing.at,
       );
 
-      // The way back: the ring and the PLAYING card go, the camera backs out to
-      // the whole shelf (a narrow screen: to the first frame).
-      tl.to([ringWrap, playing], { autoAlpha: 0, duration: shelf.controllerOut.duration }, shelf.controllerOut.at);
+      // The way back: the PLAYING card and the hint go, the camera backs out to
+      // the whole shelf (a narrow screen: to the first frame). The ring stays,
+      // so the controller can be pressed also in the overview.
+      tl.to([controllerHint, playing], { autoAlpha: 0, duration: shelf.controllerOut.duration }, shelf.controllerOut.at);
       tl.fromTo(
         camera,
         {
@@ -428,14 +442,38 @@ export default function SceneThree({ reducedMotion }: SceneThreeProps) {
                   className="object-contain"
                 />
               </div>
-              {/* The plain ring on the controller: no logo, no drawing. */}
+              {/* The ring on the controller is a button: it opens the game story.
+                  It is in the photo's layer, so it stays on the controller when
+                  the camera moves. While it is hidden (autoAlpha) it cannot take
+                  focus or clicks. Showing interest (focus, hover, touch) starts
+                  fetching the first pictures. */}
               <div
                 ref={ringWrapRef}
-                aria-hidden="true"
                 className="absolute aspect-square -translate-x-1/2 -translate-y-1/2"
                 style={{ ...ringSpot, width: `${shelf.ring.size}%` }}
               >
-                <div ref={ringRef} className="h-full w-full rounded-full border-2 border-paper" />
+                <button
+                  ref={controllerButtonRef}
+                  type="button"
+                  data-controller-button
+                  aria-label={stainedLabels.open}
+                  onFocus={() => setStoryWarm(true)}
+                  onPointerEnter={() => setStoryWarm(true)}
+                  onPointerDown={() => setStoryWarm(true)}
+                  onClick={() => {
+                    setStoryWarm(true);
+                    setStoryOpen(true);
+                  }}
+                  className="relative block h-full min-h-12 w-full min-w-12 rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+                >
+                  <span ref={ringRef} aria-hidden="true" className="block h-full w-full rounded-full border-2 border-paper" />
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-1/2 top-1/2 block -translate-x-1/2 -translate-y-1/2 rounded-full bg-void/70 p-2 text-paper"
+                  >
+                    <Play size={16} aria-hidden="true" />
+                  </span>
+                </button>
               </div>
               {/* The three frame buttons, over the frames. They are in the photo's
                   layer, so they zoom and pan with it and stay on their frames.
@@ -496,6 +534,19 @@ export default function SceneThree({ reducedMotion }: SceneThreeProps) {
           {shelfFramesHint}
         </p>
 
+        <p
+          ref={controllerHintRef}
+          data-controller-hint
+          aria-hidden="true"
+          className={
+            reducedMotion
+              ? "hidden"
+              : "pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2 rounded-sm bg-paper px-4 py-2 font-typewriter text-small text-ink shadow-paper"
+          }
+        >
+          {stainedLabels.hint}
+        </p>
+
         {!reducedMotion && cards}
       </div>
       <PhotoGalleryDialog
@@ -503,6 +554,19 @@ export default function SceneThree({ reducedMotion }: SceneThreeProps) {
         open={galleryOpen}
         onClose={() => setGalleryOpen(false)}
         reducedMotion={reducedMotion}
+      />
+      <StoryDialog
+        frames={stainedFrames}
+        quote={stainedQuote}
+        labels={stainedLabels}
+        open={storyOpen}
+        warm={storyWarm}
+        reducedMotion={reducedMotion}
+        onClose={() => {
+          setStoryOpen(false);
+          // Back to the controller, where the Visitor pressed.
+          controllerButtonRef.current?.focus();
+        }}
       />
       <BookDialog open={bookOpen} onClose={() => setBookOpen(false)} reducedMotion={reducedMotion} />
       {reducedMotion && (

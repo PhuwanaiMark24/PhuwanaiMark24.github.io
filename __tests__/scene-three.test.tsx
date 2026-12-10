@@ -115,7 +115,7 @@ beforeEach(() => {
 test("the words are exactly the Owner's confirmed text", () => {
   expect(shelfQuote).toBe("The only hope in code never stop thinking new.");
   expect(intoCards).toEqual([
-    { label: "PLAYING", text: "Palworld. Where I go to build something different." },
+    { label: "PLAYING", text: "I like action RPGs where I catch monsters, fight, farm for hours, and build something new." },
     { label: "READING", text: "The Mountain Is You" },
   ]);
 });
@@ -143,15 +143,40 @@ test("no game character, logo or brand in the words or the alt text, and no auth
   expect(intoCards[1].text).toBe("The Mountain Is You");
 });
 
-test("the ring is plain: a border on the controller, hidden from a screen reader", () => {
+test("the ring on the controller is a button with a Play icon, an accessible name and a hint, placed by % of the photo", () => {
   render(<SceneThree reducedMotion={false} />);
 
-  const ring = document.querySelector("[data-shelf-box] [aria-hidden='true'].aspect-square") as HTMLElement;
-  expect(ring).toBeTruthy();
-  expect(ring.style.left).toBe(`${shelf.targets.controller.x}%`);
-  expect(ring.style.top).toBe(`${shelf.targets.controller.y}%`);
-  expect(ring.querySelector("img, svg")).toBeNull();
-  expect(ring.textContent).toBe("");
+  const button = document.querySelector("[data-shelf-box] [data-controller-button]") as HTMLButtonElement;
+  expect(button.getAttribute("aria-label")).toBe("Open the game story");
+  expect(button.className).toContain("min-h-12");
+  expect(button.className).toContain("min-w-12");
+  expect(button.className).toContain("focus-visible:outline-accent");
+  expect(button.querySelector("svg")).toBeTruthy();
+  const wrap = button.parentElement as HTMLElement;
+  expect(wrap.style.left).toBe(`${shelf.targets.controller.x}%`);
+  expect(wrap.style.top).toBe(`${shelf.targets.controller.y}%`);
+  // The wrapper is hidden with autoAlpha until the camera is on the controller, so the button cannot take focus.
+  expect(gsapMock.set.mock.calls.some((call) => call[0] === wrap && call[1]?.autoAlpha === 0)).toBe(true);
+  const show = steps.find((step) => Array.isArray(step.target) && step.target.includes(wrap))!;
+  expect(show.vars.autoAlpha).toBe(1);
+  expect(show.at).toBe(shelf.ring.at);
+  // The ring is not hidden again with the PLAYING card: it stays up to the overview.
+  expect(steps.some((step) => Array.isArray(step.target) && step.target.includes(wrap) && step.vars.autoAlpha === 0)).toBe(false);
+  const hint = document.querySelector("[data-controller-hint]") as HTMLElement;
+  expect(hint.textContent).toBe("Tap the controller");
+  expect(hint.getAttribute("aria-hidden")).toBe("true");
+});
+
+test("pressing the controller ring opens the game story dialog, closing gives focus back", () => {
+  render(<SceneThree reducedMotion={true} />);
+  const button = document.querySelector("[data-controller-button]") as HTMLButtonElement;
+  const dialog = document.querySelector('dialog[aria-label="The game story"]') as HTMLDialogElement;
+  expect(dialog.hasAttribute("open")).toBe(false);
+  fireEvent.click(button);
+  expect(dialog.hasAttribute("open")).toBe(true);
+  fireEvent.click(screen.getByRole("button", { name: "Close the game story" }));
+  expect(dialog.hasAttribute("open")).toBe(false);
+  expect(document.activeElement).toBe(button);
 });
 
 test("with motion: one scrubbed timeline, whip-pan first, then books, then controller", () => {

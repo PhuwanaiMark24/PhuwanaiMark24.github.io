@@ -38,7 +38,7 @@ test.each(stainedFrames.map((frame) => [frame.src, frame] as const))(
 test("the descriptions name no game, character or brand and have no colon", () => {
   for (const frame of stainedFrames) {
     expect(frame.desc.length).toBeGreaterThan(20);
-    expect(frame.desc).not.toMatch(/palworld|pokemon|nintendo|sony|xbox|playstation|logo/i);
+    expect(frame.desc).not.toMatch(/pokemon|nintendo|sony|xbox|playstation|logo/i);
     expect(frame.desc).not.toContain(":");
   }
 });

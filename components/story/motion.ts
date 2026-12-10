@@ -645,6 +645,39 @@ export const gallery = {
   open: { rise: 16, duration: duration.base, stagger: 0.12 },
 };
 
+// The game story dialog (scene 3, tickets 21 and 27), opened by the ring on
+// the controller. Times are seconds. The dialog's black fades in, then the two
+// curtain halves slide apart (to the sides), then the pictures play one after
+// another: each rests `holdSeconds` and the next fades in over it for
+// `crossSeconds`. After the last one the picture fades to black, the quote
+// comes line by line and rests, and the dialog fades out and closes.
+export const story = {
+  fadeInSeconds: 0.4, // the black
+  curtain: { seconds: 1.6, ease: "power2.inOut", stripes: 6 }, // stripes per half
+  holdSeconds: 4.5,
+  crossSeconds: 1.2,
+  zoom: 1.05, // a picture grows slowly from 1 to this
+  swipePx: 48,
+  preload: { first: 2, ahead: 2 },
+  end: {
+    pictureFadeSeconds: 1.5,
+    lineSeconds: 0.9,
+    lineRise: 12, // px a line rises while it fades in
+    pauseSeconds: 0.8, // between line 1 and line 2
+    restSeconds: 5, // both lines stay
+    outSeconds: 1.2, // the dialog fades out
+  },
+  closeSeconds: 0.3, // a short fade when the Visitor closes it early
+};
+
+// How many pictures to have loaded. Before the Visitor shows interest (focus,
+// hover, touch or press on the ring) none. Once warm, the first few. While the
+// dialog plays, the one on screen and a few ahead. A pure function for testing.
+export function storyFramesToLoad(state: { warm: boolean; open: boolean; index: number; count: number }) {
+  if (!state.open) return state.warm ? Math.min(state.count, story.preload.first) : 0;
+  return Math.min(state.count, Math.max(story.preload.first, state.index + 1 + story.preload.ahead));
+}
+
 // The book dialog (scene 3): the cover slides in from the right while it fades
 // and turns a little, then rests (the resting tilt is a CSS class). The words
 // follow one after another.
