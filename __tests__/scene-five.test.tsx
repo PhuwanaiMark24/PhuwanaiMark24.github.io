@@ -125,7 +125,7 @@ const draft = [
     date: "17 Oct 2026",
     title: "AI Hackathon",
     line: "Honorable Mention, 30 finalists from 264 teams. My dispatch solver hit the target 4 of 4 days (baseline 0).",
-    long: "At the AI Hackathon Route Optimization 2026, hosted by Bangkok University, 264 teams competed and 30 reached the final. We earned an Honorable Mention. My part I collected the data, studied routing algorithms and chose how to adapt them, then briefed AI to write the code. I read that code to check it was correct. The solver hit the service target on 4 of 4 days (baseline 0), raised contribution by 26.4%, and wasted no concrete.",
+    long: "At the AI Hackathon Route Optimization 2026, hosted by Bangkok University, 264 teams competed and 30 reached the final. We earned an Honorable Mention. My part was to collect the data, study routing algorithms and choose how to adapt them, then brief AI to write the code. I read that code to check it was correct. The solver hit the service target on 4 of 4 days (baseline 0), raised contribution by 26.4%, and wasted no concrete.",
   },
   {
     date: "Oct 2026 – present",

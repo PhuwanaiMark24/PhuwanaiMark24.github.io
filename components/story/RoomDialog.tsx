@@ -6,13 +6,13 @@ import { useEffect, useRef } from "react";
 import { gsap } from "@/components/story/gsap-setup";
 import { roomDialog } from "@/components/story/motion";
 import { useModalDialog } from "@/components/story/useModalDialog";
-import { closeLabel, viewCodeLabel } from "@/content/story";
+import { closeLabel, viewCodeAriaLabel, viewCodeLabel } from "@/content/story";
 
 type Room = {
   title: string;
   long: string;
   image: { src: string; width: number; height: number };
-  // Empty until the Owner gives a real address: then no link is shown.
+  // No address: no link is shown.
   codeUrl?: string;
 };
 
@@ -124,7 +124,8 @@ function RoomBody({ room, reducedMotion, onCloseClick }: RoomBodyProps) {
           href={room.codeUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-4 inline-flex items-center gap-2 font-typewriter text-small text-ink underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          aria-label={viewCodeAriaLabel(room.title)}
+          className="mt-4 inline-flex min-h-12 items-center gap-2 font-typewriter text-small text-ink underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           {viewCodeLabel}
           <ExternalLink size={16} aria-hidden="true" />

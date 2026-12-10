@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { ExternalLink } from "lucide-react";
 import Link from "next/link";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
@@ -7,6 +8,7 @@ import Card from "@/components/ui/Card";
 import Container from "@/components/ui/Container";
 import Navbar from "@/components/ui/Navbar";
 import Section from "@/components/ui/Section";
+import { codeUrls } from "@/content/projects";
 import { site } from "@/content/site";
 import {
   beliefs,
@@ -25,6 +27,8 @@ import {
   storyContact,
   storyProjects,
   timeline,
+  viewCodeAriaLabel,
+  viewCodeLabel,
 } from "@/content/story";
 
 // "Skip the tour": every round-1 item of the story as a still page. It is also
@@ -62,6 +66,18 @@ export default function Skip() {
                     <p className="mt-2 text-body text-text-muted">
                       {project.text}
                     </p>
+                    {codeUrls[project.title] && (
+                      <a
+                        href={codeUrls[project.title]}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={viewCodeAriaLabel(project.title)}
+                        className="mt-2 inline-flex min-h-12 items-center gap-2 text-accent underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      >
+                        {viewCodeLabel}
+                        <ExternalLink size={16} aria-hidden="true" />
+                      </a>
+                    )}
                   </Card>
                 </li>
               ))}

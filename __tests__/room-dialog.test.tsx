@@ -114,26 +114,51 @@ test("Esc (the dialog's close event) and a click on the padding close it too", (
   expect(within(dialog()).queryByText(capstoneRoom.long)).toBeNull(); // the body is gone
 });
 
-test("a room without a code address shows no link at all", () => {
-  expect(Object.keys(codeUrls)).toHaveLength(0);
+const hackathonUrl = "https://github.com/PhuwanaiMark24/AI-Hackathon-Route-Optimization-2026";
+const capstoneUrl = "https://github.com/PhuwanaiMark24/cedt-capstone-frontend";
+
+test("the two dialog rooms have their exact GitHub link, opened in a new tab", () => {
+  expect(codeUrls["AI Hackathon"]).toBe(hackathonUrl);
+  expect(codeUrls["CEDT Capstone"]).toBe(capstoneUrl);
   show();
-  fireEvent.click(cards()[1]);
-  expect(dialog().querySelector("a")).toBeNull();
-  expect(dialog().textContent).not.toContain(viewCodeLabel);
+  for (const [index, url] of [[1, hackathonUrl], [2, capstoneUrl]] as const) {
+    fireEvent.click(cards()[index]);
+    const links = dialog().querySelectorAll("a");
+    expect(links).toHaveLength(1);
+    const link = links[0];
+    expect(link.getAttribute("href")).toBe(url);
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+    expect(link.getAttribute("aria-label")).toContain(viewCodeLabel);
+    expect(link.textContent).toBe(viewCodeLabel);
+    expect(link.className).toContain("min-h-12"); // 48px, at least 44px to press
+    expect(link.querySelector("svg")!.getAttribute("aria-hidden")).toBe("true");
+    // Same layout in both: picture, long text, then the link row last.
+    const paper = dialog().querySelector("[data-room-dialog]")!;
+    expect(paper.querySelector("img")).toBeTruthy();
+    expect(paper.lastElementChild).toBe(link);
+    fireEvent.click(within(dialog()).getByRole("button", { name: closeLabel }));
+  }
 });
 
-test("a room with a (made-up) code address shows the right link, opened in a new tab", () => {
-  const rooms = storyRooms.map((room, index) => (index === 1 ? { ...room, codeUrl: "https://example.test/code" } : room));
+test("no web text has a colon, a repo description or a test team name", () => {
+  const texts = [...storyRooms.flatMap((room) => [room.long, room.text, room.title]), viewCodeLabel];
+  for (const text of texts) {
+    expect(text).not.toContain(":");
+    expect(text).not.toMatch(/เท่สเทส|ทดสอบ/);
+  }
+  show();
+  for (const index of [1, 2]) {
+    fireEvent.click(cards()[index]);
+    expect(dialog().textContent).not.toMatch(/เท่สเทส|ทดสอบ|:/);
+    fireEvent.click(within(dialog()).getByRole("button", { name: closeLabel }));
+  }
+});
+
+test("a room without a code address shows no link at all", () => {
+  const rooms = storyRooms.map((room, index) => (index === 1 ? { ...room, codeUrl: undefined } : room));
   show({ rooms });
   fireEvent.click(cards()[1]);
-  const link = within(dialog()).getByRole("link", { name: viewCodeLabel });
-  expect(link.getAttribute("href")).toBe("https://example.test/code");
-  expect(link.getAttribute("target")).toBe("_blank");
-  expect(link.getAttribute("rel")).toBe("noopener noreferrer");
-  expect(link.querySelector("svg")!.getAttribute("aria-hidden")).toBe("true");
-  // The next room, without one, still has no link.
-  fireEvent.click(within(dialog()).getByRole("button", { name: closeLabel }));
-  fireEvent.click(cards()[2]);
   expect(dialog().querySelector("a")).toBeNull();
 });
 

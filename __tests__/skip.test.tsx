@@ -252,3 +252,12 @@ test("Skip page tells the game story in words, from the same content as the stor
   expect(pictures[0].getAttribute("loading")).toBe("lazy");
   expect(pictures[0].getAttribute("alt")).toBe("");
 });
+
+test("Skip page shows the same GitHub links as the project rooms", () => {
+  render(<Skip />);
+  const links = screen.getAllByRole("link").filter((link) => link.getAttribute("href")?.startsWith("https://github.com/PhuwanaiMark24/") && link.getAttribute("target") === "_blank");
+  const hrefs = links.map((link) => link.getAttribute("href"));
+  expect(hrefs).toContain("https://github.com/PhuwanaiMark24/AI-Hackathon-Route-Optimization-2026");
+  expect(hrefs).toContain("https://github.com/PhuwanaiMark24/cedt-capstone-frontend");
+  for (const link of links) expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+});
