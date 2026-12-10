@@ -225,9 +225,8 @@ export const notebookImageAlt =
   "An open notebook with empty cream pages and a black pen on a white desk, with a pink alarm clock, a window and a pen holder around it.";
 
 // Scene 3: "What I'm into". The epigraph (content draft §1), the two cards the
-// Owner supplied, and the alt text of the shelf photo. Not used from Figma: the
-// hand label "reading: [[TODO: a real book]]" (still a Placeholder, and the
-// READING card now says it). The book has no author until the Owner checks.
+// Owner supplied, and the alt text of the shelf photo. The READING card shows
+// only the title: no hand label and no arrow, and no author is given.
 // No game character, logo or brand anywhere: the controller is "white".
 export const shelfQuote = "The only hope in code: never stop thinking new.";
 export const shelfImageAlt =
