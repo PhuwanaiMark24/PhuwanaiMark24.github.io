@@ -162,7 +162,7 @@
   --spacing-desk-world-scroll: 800vh;
   --spacing-bw-scroll: 400vh;
   --spacing-room-w: 300px;
-  --spacing-room-photo-h: 40vh; /* the picture in a room's dialog */ /* a project room on a narrow screen: a swipe row */
+  --spacing-room-photo-h: 40dvh; /* the picture in a room's dialog (dvh: the visible height) */ /* a project room on a narrow screen: a swipe row */
   --spacing-chapter-card-w: 300px;
   --spacing-tape-w: 84px;
   --spacing-tape-h: 26px;
@@ -211,10 +211,16 @@
   /* Scene 3 (Figma S3): a 500vh track for the whip-pan, two zoom stops and the
      way back to the shelf with its three frames. */
   --spacing-shelf-scroll: 500vh;
-  /* Scene 3: the photo gallery's picture is at most 70vh high; the book cover
-     is at most 240px wide. */
-  --spacing-gallery-h: 70vh;
+  /* Scene 3: the photo gallery's picture is at most 70dvh high, and on a short
+     screen what is left after the title (about 80px), the buttons (about 80px),
+     the paddings and the gaps (18rem in all); at least 12rem. The book cover is at
+     most 240px wide and, on a short screen, 100dvh less 24rem high. The
+     certificate photo is 100dvh less 12rem high at most. dvh is the height you
+     can see (vh is the tall one, with the browser's bar hidden). */
+  --spacing-gallery-h: clamp(12rem, calc(100dvh - 18rem), 70dvh);
   --spacing-book-cover-w: 240px;
+  --spacing-book-cover-max-h: max(12rem, calc(100dvh - 24rem));
+  --spacing-cert-photo-h: max(10rem, calc(100dvh - 12rem));
   /* Scene 2: a 300vh track; the handwriting is turned in motion.ts. */
   --spacing-believe-scroll: 300vh;
   --spacing-story-card-w: 356px;

@@ -38,7 +38,7 @@ export default function PhotoGalleryDialog({
       onClick={(event) => {
         if (event.target === event.currentTarget) dialogRef.current?.close();
       }}
-      className="m-auto max-h-full w-full max-w-page bg-transparent p-4 text-ink backdrop:bg-void/70"
+      className="m-auto max-h-dvh w-full max-w-page overflow-y-auto bg-transparent p-4 text-ink backdrop:bg-void/70"
     >
       {open && (
         <GalleryBody
@@ -162,7 +162,9 @@ function GalleryBody({ frame, reducedMotion, onCloseClick }: GalleryBodyProps) {
         if (event.key === "ArrowLeft") go(index - 1);
       }}
     >
-      <div className="flex items-start justify-between gap-4">
+      {/* The title row sticks to the top of the dialog when it scrolls (a very
+          short screen), so the close button is always on the screen. */}
+      <div className="sticky top-0 z-10 flex items-start justify-between gap-4 bg-paper">
         <div ref={headerRef}>
           <h2 className="font-display text-card-title text-ink">{frame.title}</h2>
           <p className="mt-1 font-typewriter text-small text-ink/80">{frame.intro}</p>

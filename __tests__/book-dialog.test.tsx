@@ -75,7 +75,10 @@ test("the cover is at most 240px wide (a token), and rests at a small tilt set b
   fireEvent.click(screen.getByRole("button", { name: "open" }));
 
   const outer = screen.getByAltText(book.alt).parentElement!.parentElement as HTMLElement;
-  expect(outer.className).toContain("w-book-cover-w");
+  // The picture is at most 240 px wide and, on a short screen, at most the token's height.
+  expect(screen.getByAltText(book.alt).className).toContain("max-w-book-cover-w");
+  expect(screen.getByAltText(book.alt).className).toContain("max-h-book-cover-max-h");
+  expect(outer.className).toContain("w-fit");
   expect(outer.className).toContain("max-w-full");
   expect(outer.className).toContain("tilt-right-md");
   expect(readFileSync("app/globals.css", "utf8")).toMatch(/--spacing-book-cover-w:\s*240px/);

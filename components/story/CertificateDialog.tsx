@@ -27,7 +27,7 @@ export default function CertificateDialog({ open, onClose }: CertificateDialogPr
       onClick={(event) => {
         if (event.target === event.currentTarget) dialogRef.current?.close();
       }}
-      className="m-auto max-h-full w-full max-w-page bg-transparent p-4 text-ink backdrop:bg-void/70"
+      className="m-auto max-h-dvh w-full max-w-page overflow-y-auto bg-transparent p-4 text-ink backdrop:bg-void/70"
     >
       <div className="rounded-sm bg-paper p-4 shadow-paper">
         {/* Unoptimized on purpose: the file is already the size we show. */}
@@ -38,12 +38,12 @@ export default function CertificateDialog({ open, onClose }: CertificateDialogPr
           height={certificateImage.height}
           unoptimized
           sizes="100vw"
-          className="h-auto w-full"
+          className="mx-auto h-auto max-h-cert-photo-h w-auto max-w-full"
         />
         <button
           type="button"
           onClick={() => dialogRef.current?.close()}
-          className="mt-4 rounded-sm border border-ink px-4 py-2 font-typewriter text-small text-ink hover:bg-ink hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="sticky bottom-0 mt-4 rounded-sm border border-ink bg-paper px-4 py-2 font-typewriter text-small text-ink hover:bg-ink hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           {closeLabel}
         </button>

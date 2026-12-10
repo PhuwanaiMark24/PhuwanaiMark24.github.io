@@ -178,7 +178,7 @@ test("the dialog fits a short window: the picture is capped and the dialog scrol
   show();
   fireEvent.click(cards()[1]);
   expect(dialog().className).toContain("overflow-y-auto");
-  expect(dialog().className).toContain("max-h-full");
+  expect(dialog().className).toContain("max-h-dvh");
   expect(dialog().querySelector("img")!.className).toContain("max-h-room-photo-h");
-  expect(readFileSync("app/globals.css", "utf8")).toMatch(/--spacing-room-photo-h:\s*40vh/);
+  expect(readFileSync("app/globals.css", "utf8")).toMatch(/--spacing-room-photo-h:\s*40dvh/);
 });

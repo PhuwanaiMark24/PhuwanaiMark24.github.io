@@ -30,7 +30,7 @@ export default function BookDialog({ open, reducedMotion, onClose }: BookDialogP
       onClick={(event) => {
         if (event.target === event.currentTarget) dialogRef.current?.close();
       }}
-      className="m-auto max-h-full w-full max-w-page bg-transparent p-4 text-ink backdrop:bg-void/70"
+      className="m-auto max-h-dvh w-full max-w-page overflow-y-auto bg-transparent p-4 text-ink backdrop:bg-void/70"
     >
       {open && (
         <BookBody reducedMotion={reducedMotion} onCloseClick={() => dialogRef.current?.close()} />
@@ -82,16 +82,20 @@ function BookBody({ reducedMotion, onCloseClick }: BookBodyProps) {
 
   return (
     <div className="relative rounded-sm bg-paper p-6 shadow-paper">
-      <button
-        type="button"
-        onClick={onCloseClick}
-        aria-label={closeLabel}
-        className="absolute right-4 top-4 flex h-12 w-12 items-center justify-center rounded-sm border border-ink text-ink hover:bg-ink hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-      >
-        <X size={20} aria-hidden="true" />
-      </button>
+      {/* A row with no height that sticks to the top of the dialog when it
+          scrolls, so the close button is always on the screen. */}
+      <div className="sticky top-4 z-10 -mt-2 flex h-0 justify-end">
+        <button
+          type="button"
+          onClick={onCloseClick}
+          aria-label={closeLabel}
+          className="flex h-12 w-12 items-center justify-center rounded-sm border border-ink bg-paper text-ink hover:bg-ink hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          <X size={20} aria-hidden="true" />
+        </button>
+      </div>
       <div className="flex flex-col items-center gap-6 pt-12 md:flex-row md:items-start md:pt-0">
-        <div className="tilt-right-md w-book-cover-w max-w-full shrink-0 shadow-paper">
+        <div className="tilt-right-md w-fit max-w-full shrink-0 shadow-paper">
           <div ref={coverRef}>
             <Image
               src={book.src}
@@ -100,7 +104,7 @@ function BookBody({ reducedMotion, onCloseClick }: BookBodyProps) {
               height={book.height}
               unoptimized
               sizes="240px"
-              className="h-auto w-full"
+              className="h-auto max-h-book-cover-max-h w-auto max-w-book-cover-w"
             />
           </div>
         </div>

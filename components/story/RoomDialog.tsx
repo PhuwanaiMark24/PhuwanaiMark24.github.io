@@ -41,7 +41,7 @@ export default function RoomDialog({ room, reducedMotion, onClose }: RoomDialogP
         if (event.target === event.currentTarget) dialogRef.current?.close();
       }}
       // The rooms layer round it ignores the pointer; the dialog takes it back.
-      className="pointer-events-auto m-auto max-h-full w-full max-w-prose overflow-y-auto bg-transparent p-4 text-ink backdrop:bg-void/70"
+      className="pointer-events-auto m-auto max-h-dvh w-full max-w-prose overflow-y-auto bg-transparent p-4 text-ink backdrop:bg-void/70"
     >
       {room && (
         <RoomBody
@@ -95,7 +95,7 @@ function RoomBody({ room, reducedMotion, onCloseClick }: RoomBodyProps) {
 
   return (
     <div ref={paperRef} data-room-dialog className="rounded-sm bg-paper p-6 shadow-paper">
-      <div className="flex items-start justify-between gap-4">
+      <div className="sticky top-0 z-10 flex items-start justify-between gap-4 bg-paper">
         <h2 className="font-display text-entry-title text-ink">{room.title}</h2>
         <button
           ref={closeRef}
