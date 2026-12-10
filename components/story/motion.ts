@@ -85,6 +85,12 @@ export const eyes = {
   full: { at: 3.0, duration: 2.0, openness: 1 }, // wide awake: blur goes to sharp
 };
 
+// The whole wake-up in seconds from the press: the page cannot scroll until it
+// ends. If its timeline never ends (it did not run), the page is unlocked after
+// `scrollLockFailSafeSeconds` more, so a Visitor is never stuck.
+export const wakeTotalSeconds = wakeStart + eyes.full.at + eyes.full.duration;
+export const scrollLockFailSafeSeconds = 2;
+
 // Blur while sleepy. A narrow screen (below `blurMinWidth`, Tailwind's md
 // breakpoint) shows the picture smaller, so it gets a smaller blur.
 export const eyesBlurPx = { wide: 10, narrow: 5 };

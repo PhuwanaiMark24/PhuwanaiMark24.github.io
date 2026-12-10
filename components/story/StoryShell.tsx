@@ -12,6 +12,8 @@ import SceneSix from "@/components/story/SceneSix";
 import SceneThree from "@/components/story/SceneThree";
 import SceneTwo from "@/components/story/SceneTwo";
 import SceneZero from "@/components/story/SceneZero";
+import { scrollLockFailSafeSeconds, wakeTotalSeconds } from "@/components/story/motion";
+import { useScrollLock } from "@/components/story/useScrollLock";
 import { site } from "@/content/site";
 
 const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
@@ -47,15 +49,17 @@ export default function StoryShell() {
   const [currentChapter, setCurrentChapter] = useState(0);
 
   // opened: the Visitor pressed "Open the door". released: the loader gave up
-  // waiting for the image. While neither is true (and motion is allowed), the
-  // page cannot be scrolled. Reduced motion never locks, and counts as opened.
+  // waiting for the image. While the door is not open, and for the whole wake-up
+  // after it, the page cannot be scrolled (no scrollbar). It is released when the
+  // wake-up ends (awake), when the loader gave up, after a fail-safe timer, when
+  // the page opens half way down, or when the Visitor presses "skip the tour".
+  // Reduced motion never locks, and counts as opened.
   const [opened, setOpened] = useState(false);
   // awake: scene 0 finished its wake-up. The chapter tabs show up then, or
   // when the loader gave up (released), or with reduced motion.
   const [awake, setAwake] = useState(false);
   const [released, setReleased] = useState(false);
-  const isOpen = opened || reducedMotion;
-  const locked = !isOpen && !released;
+  const locked = !reducedMotion && !awake && !released;
 
   // Ref: a handle to the real <div> in the page. It does not trigger a
   // re-render when it changes. GSAP uses it to find only elements inside it.
@@ -66,26 +70,43 @@ export default function StoryShell() {
   // Effect: code that runs in the browser after the component is on screen.
   // The function it returns is the cleanup: React runs it before the effect
   // runs again and when the component is removed.
-  // Lock the page scroll while `locked`. The cleanup gives the old value back
-  // whenever the lock ends or the shell goes away, so scroll is never stuck.
+  // Lock the page scroll while `locked` (see useScrollLock).
+  useScrollLock(locked);
+
+  // Fail-safe: if the wake-up never ends, unlock a little after it should have.
+  // The timer is cleared when the door was not pressed, and on cleanup.
   useEffect(() => {
-    if (!locked) return;
-    const html = document.documentElement;
-    const before = html.style.overflow;
-    html.style.overflow = "hidden";
-    return () => {
-      html.style.overflow = before;
-    };
-  }, [locked]);
+    if (!opened || reducedMotion) return;
+    const timer = setTimeout(
+      () => setReleased(true),
+      (wakeTotalSeconds + scrollLockFailSafeSeconds) * 1000,
+    );
+    return () => clearTimeout(timer);
+  }, [opened, reducedMotion]);
+
+  // Ends the scroll lock for good (a plain function, so effects can call it).
+  function release() {
+    setReleased(true);
+  }
 
   // The story always starts at the top, so the Visitor can reach the "Open the
   // door" button. The browser must not put an old scroll position back after a
   // reload or Back. This is only for the story page: the cleanup gives the old
   // setting back when the Visitor leaves (to /skip, /privacy, ...).
+  // An exception: a page that opens half way down (a restored position, or a
+  // #hash in the address) is not locked, and is not moved to the top.
   useEffect(() => {
     const before = history.scrollRestoration;
     history.scrollRestoration = "manual";
-    window.scrollTo(0, 0);
+    if (window.scrollY > 0 || window.location.hash !== "") {
+      // The scroll position is only known in the browser, after mount, so this
+      // has to be read in an effect (reading it while rendering would not match
+      // the server HTML).
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      release();
+    } else {
+      window.scrollTo(0, 0);
+    }
     return () => {
       history.scrollRestoration = before;
     };
@@ -158,6 +179,7 @@ export default function StoryShell() {
       )}
       <Link
         href="/skip"
+        onClick={release}
         className="fixed bottom-4 left-8 z-30 rounded-sm bg-void/80 px-6 py-2 font-handwriting text-hand text-paper shadow-paper hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         skip the tour →

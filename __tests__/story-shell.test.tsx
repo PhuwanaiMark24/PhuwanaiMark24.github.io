@@ -57,6 +57,7 @@ import {
 const gsapMock = vi.hoisted(() => ({
   revert: vi.fn(),
   create: vi.fn(),
+  refresh: vi.fn(),
   registerPlugin: vi.fn(),
   to: vi.fn(),
   from: vi.fn(),
@@ -79,7 +80,7 @@ vi.mock("gsap", () => ({
   },
 }));
 vi.mock("gsap/ScrollTrigger", () => ({
-  ScrollTrigger: { create: gsapMock.create },
+  ScrollTrigger: { create: gsapMock.create, refresh: gsapMock.refresh },
 }));
 
 // next/image needs a Next.js server. Here it is a plain <img>.
@@ -170,6 +171,7 @@ beforeEach(() => {
   );
   gsapMock.revert.mockClear();
   gsapMock.create.mockClear();
+  gsapMock.refresh.mockClear();
   gsapMock.to.mockClear();
   gsapMock.from.mockClear();
   gsapMock.set.mockClear();
