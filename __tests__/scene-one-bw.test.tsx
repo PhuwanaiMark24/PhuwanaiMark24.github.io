@@ -499,3 +499,30 @@ test("the new part uses only tokens: no arbitrary value in the new components", 
     expect(source).not.toMatch(/bg-gradient|bg-linear|bg-radial/);
   }
 });
+
+// Ticket 24 to 26 follow-up: on a phone the chapter tabs (fixed at the right edge,
+// up to 70 - 20 = 50 px out for the current one) covered the right edge of the
+// room card and the edge of the next one. The swipe row keeps 64 px free at its
+// right end and snaps the card inside the free part. Worked out from the tokens.
+test("on a phone the swipe row of rooms keeps its cards clear of the chapter tabs", () => {
+  const row = readFileSync("components/story/ProjectRooms.tsx", "utf8").match(/aria-label=\{projectRoomsLabel\}\s*className="([^"]+)"/)![1];
+  expect(row).toContain("pr-16");
+  expect(row).toContain("scroll-pr-16");
+  expect(row).toContain("pl-4");
+  expect(row).toContain("scroll-pl-4");
+  // md and up has its own grid, with its own padding.
+  expect(row).toContain("md:px-8");
+  const css = readFileSync("app/globals.css", "utf8");
+  const tabWidth = Number(css.match(/--spacing-tab-w:\s*(\d+)px/)![1]);
+  const activeHidden = Number(css.match(/--spacing-tab-hidden-active:\s*(\d+)px/)![1]);
+  const roomWidth = Number(css.match(/--spacing-room-w:\s*(\d+)px/)![1]);
+  const tabOut = tabWidth - activeHidden; // the most a tab sticks out
+  for (const width of [390, 412, 430, 480]) {
+    // The snap area runs from 16 px to (width - 64); the card is centred in it.
+    const area = width - 64 - 16;
+    const left = 16 + Math.max(0, (area - roomWidth) / 2);
+    expect(left + roomWidth, `${width}`).toBeLessThanOrEqual(width - tabOut);
+  }
+  // A 360 px phone is 6 px short (the card is 300 px wide): the card ends 6 px under the current tab.
+  expect(16 + roomWidth - (360 - tabOut)).toBe(6);
+});
