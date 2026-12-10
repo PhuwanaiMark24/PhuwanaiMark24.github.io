@@ -4,7 +4,7 @@
 import { beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { forwardRef, type Ref } from "react";
 import { readFileSync } from "node:fs";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import SceneThree from "@/components/story/SceneThree";
 import {
   blurSteps,
@@ -21,6 +21,7 @@ import {
   shelfFrames,
   shelfFramesHint,
   shelfImageAlt,
+  shelfLogo,
   shelfQuote,
 } from "@/content/story";
 
@@ -413,4 +414,23 @@ test("the camera along the row of frames: a phone pans, a wide screen does not, 
   const centre = (spot: { left: number; width: number }) => box.left + ((spot.left + spot.width / 2) / 100) * box.width;
   expect(Math.abs(centre(spots[0]) + phone.from.x - 195)).toBeLessThan(1);
   expect(Math.abs(centre(spots[2]) + phone.to.x - 195)).toBeLessThan(1);
+});
+
+test("the CEDT logo is on the black frame in the middle: not a button, in the photo's layer, same with reduced motion", () => {
+  for (const reduced of [false, true]) {
+    const view = render(<SceneThree reducedMotion={reduced} />);
+    const plate = document.querySelector("[data-shelf-logo]") as HTMLElement;
+    expect(plate.parentElement).toBe(document.querySelector("[data-shelf-box]"));
+    expect(plate.style.left).toBe(`${shelfLogo.spot.left}%`);
+    expect(plate.style.top).toBe(`${shelfLogo.spot.top}%`);
+    expect(plate.style.width).toBe(`${shelfLogo.spot.width}%`);
+    expect(plate.style.height).toBe(`${shelfLogo.spot.height}%`);
+    expect(plate.className).toContain("bg-void");
+    const image = within(plate).getByAltText(shelfLogo.alt);
+    expect(image.getAttribute("src")).toBe("/story/frames/frame-cedt.webp");
+    expect(image.className).toContain("object-contain");
+    expect(plate.closest("button")).toBeNull();
+    view.unmount();
+  }
+  expect(shelfLogo.spot).toEqual({ left: 37.81, top: 43.39, width: 9.92, height: 18.54 });
 });

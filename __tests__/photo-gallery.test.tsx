@@ -83,11 +83,15 @@ test("every photo has its own alt text, and its picture loads whole (not cropped
   school.photos.forEach((photo) => {
     const image = screen.getByAltText(photo.alt);
     expect(image.getAttribute("src")).toBe(photo.src);
-    expect(image.className).toContain("object-contain");
+    // Each picture keeps its own shape and has a thin line (white photos must not melt into the paper).
+    expect(image.className).toContain("max-w-full");
+    expect(image.className).toContain("border-ink/20");
   });
   const viewer = document.querySelector("[data-gallery-viewer]") as HTMLElement;
   expect(viewer.className).toContain("h-gallery-h");
-  expect(viewer.className).toContain("bg-void");
+  // The backdrop is the panel's own paper, not a dark box.
+  expect(viewer.className).toContain("bg-paper");
+  expect(viewer.className).not.toContain("bg-void");
 });
 
 test("next and previous move one photo; the first has no previous, the last has no next", () => {

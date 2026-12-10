@@ -16,6 +16,7 @@ import {
   howIWorkCard,
   intoCards,
   shelfFrames,
+  shelfLogo,
   shelfQuote,
   skipNavLinks,
   storyContact,
@@ -86,6 +87,17 @@ export default function Skip() {
                 </li>
               ))}
             </ul>
+            <h3 className="mt-12 text-h3">{shelfLogo.label}</h3>
+            <p className="mt-2 text-body text-text-muted">The black frame in the middle of the shelf.</p>
+            <Image
+              src={shelfLogo.src}
+              alt={shelfLogo.alt}
+              width={shelfLogo.width}
+              height={shelfLogo.height}
+              loading="lazy"
+              unoptimized
+              className="mt-4 h-auto w-book-cover-w max-w-full"
+            />
             <h3 className="mt-12 text-h3">The book I&apos;m reading</h3>
             <div className="mt-4">
               <Card>

@@ -172,7 +172,8 @@ function GalleryBody({ frame, reducedMotion, onCloseClick }: GalleryBodyProps) {
         </button>
       </div>
 
-      {/* The viewer: dark, as high as the tallest photo may be. `touch-pan-y`
+      {/* The viewer: the same paper as the panel, as high as the tallest photo
+          may be. `touch-pan-y`
           leaves up and down to the page and gives left and right to the swipe. */}
       <div
         ref={viewerRef}
@@ -182,7 +183,7 @@ function GalleryBody({ frame, reducedMotion, onCloseClick }: GalleryBodyProps) {
         onPointerCancel={() => {
           touchStartRef.current = null;
         }}
-        className="relative mt-4 h-gallery-h touch-pan-y select-none overflow-hidden rounded-sm bg-void"
+        className="relative mt-4 h-gallery-h touch-pan-y select-none overflow-hidden bg-paper"
       >
         {frame.photos.map((item, position) => (
           <div
@@ -191,16 +192,16 @@ function GalleryBody({ frame, reducedMotion, onCloseClick }: GalleryBodyProps) {
               slideRefs.current[position] = element;
             }}
             data-gallery-slide
-            className={`absolute inset-0 ${position === index ? "" : "invisible"}`}
+            className={`absolute inset-0 flex items-center justify-center ${position === index ? "" : "invisible"}`}
           >
             <Image
               src={item.src}
               alt={item.alt}
-              fill
+              width={item.width}
+              height={item.height}
               unoptimized
-              sizes="100vw"
               draggable={false}
-              className="object-contain"
+              className="h-auto max-h-full w-auto max-w-full border border-ink/20"
             />
           </div>
         ))}

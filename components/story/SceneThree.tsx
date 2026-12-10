@@ -25,6 +25,7 @@ import {
   shelfFrames,
   shelfFramesHint,
   shelfImageAlt,
+  shelfLogo,
   shelfQuote,
 } from "@/content/story";
 
@@ -405,6 +406,28 @@ export default function SceneThree({ reducedMotion }: SceneThreeProps) {
                 loading="lazy"
                 className="object-cover"
               />
+              {/* The CEDT logo in the black frame in the middle: a dark plate on the
+                  frame's white paper, not a button. In the photo's layer, so it stays
+                  on the frame when the camera moves. */}
+              <div
+                data-shelf-logo
+                className="absolute bg-void"
+                style={{
+                  left: `${shelfLogo.spot.left}%`,
+                  top: `${shelfLogo.spot.top}%`,
+                  width: `${shelfLogo.spot.width}%`,
+                  height: `${shelfLogo.spot.height}%`,
+                }}
+              >
+                <Image
+                  src={shelfLogo.src}
+                  alt={shelfLogo.alt}
+                  fill
+                  unoptimized
+                  sizes="20vw"
+                  className="object-contain"
+                />
+              </div>
               {/* The plain ring on the controller: no logo, no drawing. */}
               <div
                 ref={ringWrapRef}

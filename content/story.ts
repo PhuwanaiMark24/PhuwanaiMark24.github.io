@@ -247,6 +247,16 @@ export const intoCards = [
 // the photo (so a button put there follows the frame on every screen). `width`
 // and `height` of a photo are the file's real size in px. `caption` is optional.
 // No names of other people and no numbers beyond what the Owner wrote.
+// The black frame in the middle of the shelf holds the CEDT logo. `spot` is the
+// white paper area inside the frame, as % of the photo (2560x1429). Not a button.
+export const shelfLogo = {
+  src: "/story/frames/frame-cedt.webp",
+  width: 2088,
+  height: 784,
+  alt: "CEDT, Computer Engineering and Digital Technology, Chulalongkorn University",
+  label: "CEDT",
+  spot: { left: 37.81, top: 43.39, width: 9.92, height: 18.54 },
+};
 export const shelfFramesHint = "Tap a frame";
 export const shelfFrames = [
   {

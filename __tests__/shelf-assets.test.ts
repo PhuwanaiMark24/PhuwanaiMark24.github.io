@@ -3,7 +3,7 @@
 // what next/image uses to reserve the space).
 import { expect, test } from "vitest";
 import { readFileSync, statSync } from "node:fs";
-import { book, shelfFrames } from "@/content/story";
+import { book, shelfFrames, shelfLogo } from "@/content/story";
 
 // The size of a WebP file, read from its header (lossy VP8, lossless VP8L or
 // extended VP8X), so no image package is needed.
@@ -26,11 +26,12 @@ function webpSize(file: string) {
 const pictures = [
   ...shelfFrames.flatMap((frame) => frame.photos),
   { src: book.src, width: book.width, height: book.height },
+  shelfLogo,
 ];
 
-test("there are nine frame photos and one cover", () => {
+test("there are nine frame photos, one cover and the CEDT logo", () => {
   expect(shelfFrames.map((frame) => frame.photos.length)).toEqual([3, 3, 3]);
-  expect(pictures).toHaveLength(10);
+  expect(pictures).toHaveLength(11);
 });
 
 test.each(pictures.map((picture) => [picture.src, picture] as const))(

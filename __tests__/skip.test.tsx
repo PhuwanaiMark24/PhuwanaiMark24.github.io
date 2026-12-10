@@ -10,6 +10,7 @@ import {
   certificateImage,
   intoCards,
   shelfFrames,
+  shelfLogo,
   shelfQuote,
   timeline,
 } from "@/content/story";
@@ -220,4 +221,13 @@ test("Skip page shows the book: cover, title, author, subtitle", () => {
   expect(within(section).getByText(book.status)).toBeTruthy();
   const cover = within(section).getByAltText(book.alt);
   expect(cover.getAttribute("loading")).toBe("lazy");
+});
+
+test("Skip page names the CEDT logo in the shelf frame, with its picture and alt text", () => {
+  render(<Skip />);
+
+  const section = screen.getByRole("region", { name: "What I'm into" });
+  expect(within(section).getByRole("heading", { level: 3, name: "CEDT" })).toBeTruthy();
+  const logo = within(section).getByAltText(shelfLogo.alt);
+  expect(logo.getAttribute("loading")).toBe("lazy");
 });
