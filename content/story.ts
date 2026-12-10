@@ -3,6 +3,7 @@
 // words live in one place. Do not add text here that the Owner has not
 // confirmed; use a `[[TODO: ...]]` Placeholder instead. Never state a rank
 // for the Hackathon: the organizer did not publish one.
+import { projects } from "@/content/projects";
 
 // Navbar links of the Skip the tour page. Hrefs match the Section ids there.
 // "/skip#..." (not "#...") so the same links work from /privacy too.
@@ -39,6 +40,8 @@ export const loaderImageAlt =
 export const storyProjects = [
   {
     title: "Portfolio",
+    // The name of this project in content/projects.ts, where its links live.
+    projectName: "Personal portfolio",
     text: "Built from zero a simple v1, a scroll-story v2, and a 3D v3 next.",
     image: {
       src: "/story/projects/portfolio.webp",
@@ -68,6 +71,23 @@ export const storyProjects = [
     },
   },
 ];
+
+// Scene 1, part two: the black and white world (tickets 24 and 25). The
+// subtitle types in while the room fades to gray (no sound file, so none is
+// played). The three rooms are the same projects as the Polaroids; a room is a
+// link only when content/projects.ts has a link for that project.
+export const quietCaption = "[ the room goes quiet ]";
+export const projectRoomsLabel = "Project rooms";
+export const roomTapHint = "Tap again to open";
+export const backToDeskLabel = "back to the desk";
+export const storyRooms = storyProjects.map((project) => ({
+  ...project,
+  href: projects.find((item) => item.name === project.projectName)?.links.demo,
+}));
+// What a screen reader says for a room: the name, and what a press does.
+export function roomLabel(room: { title: string }, hasLink = false) {
+  return hasLink ? `${room.title}, open the live site` : room.title;
+}
 
 // Scene 5: "Where I've been" (content draft §4). `line` is the one line on the
 // card, `long` opens when a Visitor asks for more.

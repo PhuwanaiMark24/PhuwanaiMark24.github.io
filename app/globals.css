@@ -121,6 +121,8 @@
   /* Scene 5 cards turn 1.5 degrees (Figma S5: chapter card and entries) */
   --tilt-left-md: -1.5deg;
   --tilt-right-md: 1.5deg;
+  /* The black and white world: how gray a gray room is (100% = no colour). */
+  --grayscale-full: 100%;
 
   /* Hand-lettered labels (Figma: 28px). Font is Caveat until the Owner's SVG. */
   --text-hand: 28px;
@@ -151,6 +153,15 @@
      walk, zoom into the laptop and rest while the Polaroids are read; the
      chapter card is 300px wide; the tape on it is 84x26. */
   --spacing-desk-scroll: 500vh;
+  /* Scene 1 goes on after the zoom into the laptop: the screen fills the stage,
+     the room fades to black and white and the three project rooms show up.
+     The scene's total height is the desk part (500vh) plus 300vh of scroll
+     for the new part (--spacing-bw-scroll is that part plus one screen, so a
+     trigger that spans it scrolls exactly 300vh). Same numbers as
+     deskWorld in components/story/motion.ts (a test checks). */
+  --spacing-desk-world-scroll: 800vh;
+  --spacing-bw-scroll: 400vh;
+  --spacing-room-w: 300px; /* a project room on a narrow screen: a swipe row */
   --spacing-chapter-card-w: 300px;
   --spacing-tape-w: 84px;
   --spacing-tape-h: 26px;
@@ -331,6 +342,43 @@
     rgb(0 0 0 / 0) 55%,
     rgb(0 0 0 / 0.5) 100%
   );
+}
+
+/* Gradient exception E4 (DESIGN-v2): the edge of the black and white world
+   closing in. Clear until 35% of the way out, then up to 80% black. Used on
+   one element, whose opacity GSAP scrubs from 0 to 1. */
+@utility vignette-deep {
+  background-image: radial-gradient(
+    ellipse at center,
+    rgb(0 0 0 / 0) 35%,
+    rgb(0 0 0 / 0.8) 100%
+  );
+}
+
+/* Exception E5 (DESIGN-v2): the black and white world. A project room is gray
+   by default (room-gray) and takes its colour back (room-color) on hover, on
+   keyboard focus or after a first tap. They are named so no class holds an
+   arbitrary value. `transition-tint` fades only the filter, on a picture that
+   GSAP does not control (GSAP only moves the card around it). */
+@utility room-gray {
+  filter: grayscale(var(--grayscale-full));
+}
+@utility room-color {
+  filter: grayscale(0);
+}
+@utility transition-tint {
+  transition-property: filter;
+  transition-duration: var(--duration-base);
+  transition-timing-function: var(--ease-story-out);
+}
+
+/* A project room follows the mouse a little (desktop only). The card is not
+   controlled by GSAP (only the box round it is), so `transform` may change by
+   CSS here. Never use it on an element GSAP animates. */
+@utility transition-tilt {
+  transition-property: transform, box-shadow;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-story-out);
 }
 
 /* Gradient exception E4 (DESIGN-v2): the light blooming from the lamp in scene

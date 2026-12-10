@@ -1487,11 +1487,14 @@ test("nothing on the stage blocks the hover on the Polaroids", () => {
   expect(sceneOne().querySelector(".vignette")!.className).toContain("pointer-events-none");
   const cardWrapper = sceneOne().querySelector("h2")!.parentElement!.parentElement as HTMLElement;
   expect(cardWrapper.className).toContain("pointer-events-none");
-  // Layers drawn after the screen (later in the DOM) are only these two.
+  // Layers drawn after the screen (later in the DOM): the black and white part
+  // (the dark layer, its vignette, the layer with the rooms, the subtitle), the
+  // vignette and the card's wrapper. All let the pointer through; the rooms
+  // layer gives it back only to the rooms and the back button.
   const stage = deskStage();
   const layers = Array.from(stage.children);
   const after = layers.slice(layers.indexOf(screenBox.parentElement!) + 1);
-  expect(after).toHaveLength(2);
+  expect(after).toHaveLength(6);
   for (const layer of after) expect(layer.className).toContain("pointer-events-none");
 });
 
@@ -1503,7 +1506,8 @@ test("with reduced motion all three Polaroids are shown, still, on the screen ov
   expect(items).toHaveLength(3);
   for (const project of storyProjects) {
     expect(within(sceneOne()).getByRole("heading", { level: 3, name: project.title })).toBeTruthy();
-    expect(within(sceneOne()).getByText(project.text)).toBeTruthy();
+    // (The same line is also on the project's room, further down.)
+    expect(within(polaroidList()).getByText(project.text)).toBeTruthy();
   }
   const screenBox = sceneOne().querySelector("[data-desk-screen]") as HTMLElement;
   expect(screenBox.className).not.toContain("opacity-0");

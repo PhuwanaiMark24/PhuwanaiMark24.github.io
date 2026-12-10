@@ -708,3 +708,84 @@ export function shelfStops(stage: ShelfStage) {
     controller: shelfCameraFor(shelf.targets.controller, stage, shelf.zoomMax),
   };
 }
+
+// Scene 1, part two (tickets 24 and 25): the black and white world. After the
+// zoom into the laptop the scene goes on for 300vh more. The desk part (the
+// camera, the screen, the Polaroids) keeps its own scroll range, the first
+// `deskVh` screens; the new part is the last `worldVh` screens. They repeat
+// --spacing-desk-world-scroll (800vh) and --spacing-bw-scroll (400vh) in
+// app/globals.css, so change both together (a test checks).
+export const deskWorld = { deskVh: 5, worldVh: 3 };
+
+// The new part is a scrub with these steps. Each number is a share of that
+// part (0 = the zoom is done, 1 = the scene lets go). Tune by eye here.
+// - caption: the subtitle appears, types until `typed`, and goes at `out`.
+// - fill: the laptop screen grows until it fills the stage.
+// - gray: the picture fades from colour to gray (and the edge goes dark).
+// - screenOut / dim: the paper screen fades away, a dark layer comes in.
+// - rooms: the three rooms appear one after another (`stagger` is the gap
+//   between two starts, in the same unit as `duration`, one room's own time;
+//   `fly` is how far below its place a room starts, px).
+export const bwWorld = {
+  caption: { at: 0.04, typed: 0.28, out: 0.5 },
+  fill: { from: 0, to: 0.35 },
+  gray: { from: 0.1, to: 0.5 },
+  screenOut: { from: 0.45, to: 0.6 },
+  rooms: { from: 0.6, to: 0.9, duration: 1, stagger: 0.35, fly: 24 },
+  scrub: 0.5, // seconds the picture takes to catch up (soft follow)
+  // How much bigger than a perfect fit the screen grows, so no edge of the
+  // stage shows (on a narrow screen the screen is not exactly centred).
+  fillMargin: 1.15,
+  // Below `blurMinWidth` the gray changes in this many jumps, not smoothly:
+  // fewer repaints of the big picture on a phone.
+  coarseSteps: 8,
+};
+
+// A px offset below the top of a trigger for a share of its scroll distance
+// (its height minus one screen), like polaroidsStartOffset.
+export const bwOffset = (share: number, trackHeight: number, viewportHeight: number) =>
+  Math.round(share * Math.max(0, trackHeight - viewportHeight));
+
+// The gray level (0 to 1) the picture really gets: as it is, or rounded to
+// `steps` jumps (0 or none: smooth).
+export const bwGrayLevel = (level: number, steps = 0) =>
+  steps > 0 ? Math.round(Math.min(1, Math.max(0, level)) * steps) / steps : level;
+
+// The subtitle's opacity over its own scroll range (0 to 1): it fades in over
+// the first tenth, stays, and fades out over the last tenth. It is the ease of
+// ONE tween that goes to 1, so there are never two tweens on one opacity.
+export const bwCaptionEase = (progress: number) =>
+  Math.min(1, progress / 0.1, (1 - progress) / 0.1);
+
+// How much the screen must grow to cover the stage (with the margin). A box of
+// size 0 (nothing measured yet) does not grow.
+export function bwFillScale(stage: { width: number; height: number }, box: { width: number; height: number }) {
+  if (box.width <= 0 || box.height <= 0) return 1;
+  return Math.max(1, Math.max(stage.width / box.width, stage.height / box.height) * bwWorld.fillMargin);
+}
+
+// "back to the desk": the scroll position (px from the top of the page) where
+// the camera has finished zooming into the laptop and the Polaroids come in:
+// `deskPolaroids.at` of the desk part's scroll distance.
+export function deskZoomScrollTop({
+  trackTop,
+  trackHeight,
+  viewport,
+}: {
+  trackTop: number;
+  trackHeight: number;
+  viewport: number;
+}) {
+  return trackTop + polaroidsStartOffset(trackHeight, viewport);
+}
+
+// A room tilts toward the mouse: `x` and `y` are the pointer's place in the
+// card (0 to 1, from the top left). The card turns at most `max` degrees.
+export const roomTilt = { max: 4, perspective: 800 };
+export function roomTiltFor(x: number, y: number) {
+  const clamp = (value: number) => Math.min(1, Math.max(0, value));
+  return {
+    rotationY: (clamp(x) - 0.5) * 2 * roomTilt.max,
+    rotationX: -(clamp(y) - 0.5) * 2 * roomTilt.max,
+  };
+}

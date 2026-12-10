@@ -1,12 +1,18 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { chapters } from "@/components/story/chapters";
 import { gsap, setupGsap } from "@/components/story/gsap-setup";
 import LaptopScreen from "@/components/story/LaptopScreen";
+import ProjectRooms from "@/components/story/ProjectRooms";
 import {
   blurMinWidth,
+  bwCaptionEase,
+  bwFillScale,
+  bwGrayLevel,
+  bwOffset,
+  bwWorld,
   deskCamera,
   deskCameraEase,
   deskEntrance,
@@ -16,12 +22,14 @@ import {
   deskScreenFadeEase,
   deskScreenStart,
   deskZoom,
+  deskZoomScrollTop,
   polaroidsStartOffset,
 } from "@/components/story/motion";
 import {
   chapterLabel,
   comeCloserHint,
   deskImageAlt,
+  quietCaption,
   storyProjects,
 } from "@/content/story";
 
@@ -54,8 +62,14 @@ const screenLayerClass =
 // (the picture grows), then zooms into the laptop: the screen drawn in the DOM
 // fades in over the photo and the three Polaroids fly in. The chapter card falls
 // in first, then "come closer" and an arrow fade in; the card fades out again
-// as the screen takes over. With reduced motion: the still desk with
-// everything visible, then the still screen with the Polaroids below it.
+// as the screen takes over. The scene then goes on (ticket 24 and 25): the
+// screen grows to fill the stage, the picture fades to black and white (a
+// scrubbed grayscale on the two picture layers only), a subtitle types in, and
+// three gray project rooms appear (ProjectRooms). The stage is one sticky stage
+// for the whole scene; two invisible "range" boxes (the desk part and the new
+// part) give ScrollTrigger its two scroll ranges.
+// With reduced motion: the still desk with everything visible, then the still
+// screen with the Polaroids below it, then the still gray rooms.
 export default function SceneOne({ reducedMotion, ownerName }: SceneOneProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const cameraRef = useRef<HTMLDivElement>(null);
@@ -66,6 +80,20 @@ export default function SceneOne({ reducedMotion, ownerName }: SceneOneProps) {
   const hintsRef = useRef<HTMLDivElement>(null);
   const cardWrapRef = useRef<HTMLDivElement>(null);
   const screenRef = useRef<HTMLDivElement>(null);
+  // The black and white part.
+  const stageRef = useRef<HTMLDivElement>(null);
+  const bwTrackRef = useRef<HTMLDivElement>(null);
+  const cameraLayerRef = useRef<HTMLDivElement>(null);
+  const screenLayerRef = useRef<HTMLDivElement>(null);
+  const dimRef = useRef<HTMLDivElement>(null);
+  const deepVignetteRef = useRef<HTMLDivElement>(null);
+  const roomsRef = useRef<HTMLDivElement>(null);
+  const captionBoxRef = useRef<HTMLDivElement>(null);
+  const captionRef = useRef<HTMLSpanElement>(null);
+  const stillRef = useRef<HTMLDivElement>(null);
+  // State: have the rooms started to appear? Until then nothing in them can be
+  // reached. With reduced motion they are always open.
+  const [roomsOpen, setRoomsOpen] = useState(false);
 
   useEffect(() => {
     if (reducedMotion) return;
@@ -160,6 +188,112 @@ export default function SceneOne({ reducedMotion, ownerName }: SceneOneProps) {
         },
       });
 
+      // ---- The black and white world ----
+      // Every element is taken into a variable now: GSAP calls the functions
+      // below later (and again while it reverts), when React may have set the
+      // refs to null.
+      const stage = stageRef.current!;
+      const bwTrack = bwTrackRef.current!;
+      const screenBox = screenRef.current!;
+      const cameraLayer = cameraLayerRef.current!;
+      const screenLayer = screenLayerRef.current!;
+      const dim = dimRef.current!;
+      const deepVignette = deepVignetteRef.current!;
+      const captionBox = captionBoxRef.current!;
+      const caption = captionRef.current!;
+      const revealed = Array.from(roomsRef.current!.querySelectorAll("[data-bw-reveal]"));
+      const narrow = !window.matchMedia(blurMinWidth).matches;
+      // One scroll range of the new part: from `from` to `to` (shares of it).
+      const span = (from: number, to: number) => ({
+        trigger: bwTrack,
+        start: () => `top+=${bwOffset(from, bwTrack.offsetHeight, window.innerHeight)} top`,
+        end: () => `top+=${bwOffset(to, bwTrack.offsetHeight, window.innerHeight)} top`,
+        scrub: bwWorld.scrub,
+        invalidateOnRefresh: true,
+      });
+
+      // The laptop screen grows until it fills the stage. It is the screen's
+      // layer that grows (the screen box inside is already tweened above).
+      gsap.to(screenLayer, {
+        scale: () =>
+          bwFillScale(
+            { width: stage.clientWidth, height: stage.clientHeight },
+            { width: screenBox.offsetWidth, height: screenBox.offsetHeight },
+          ),
+        ease: "none",
+        scrollTrigger: span(bwWorld.fill.from, bwWorld.fill.to),
+      });
+
+      // The colour drains out of the two picture layers. A plain number goes
+      // from 0 to 1 and each update writes it as a grayscale filter (none while
+      // it is 0, so the big picture carries no filter until the fade starts).
+      // On a narrow screen it moves in a few jumps (fewer repaints).
+      const gray = { level: 0 };
+      gsap.to(gray, {
+        level: 1,
+        ease: "none",
+        onUpdate: () => {
+          const level = bwGrayLevel(gray.level, narrow ? bwWorld.coarseSteps : 0);
+          const filter = level > 0 ? `grayscale(${level})` : "";
+          cameraLayer.style.filter = filter;
+          screenLayer.style.filter = filter;
+        },
+        scrollTrigger: span(bwWorld.gray.from, bwWorld.gray.to),
+      });
+      gsap.to(deepVignette, {
+        opacity: 1,
+        ease: "none",
+        scrollTrigger: span(bwWorld.gray.from, bwWorld.gray.to),
+      });
+
+      // The paper screen fades away and a dark layer comes in behind the rooms.
+      gsap.to(screenLayer, {
+        opacity: 0,
+        ease: "none",
+        scrollTrigger: span(bwWorld.screenOut.from, bwWorld.screenOut.to),
+      });
+      gsap.to(dim, {
+        opacity: 1,
+        ease: "none",
+        scrollTrigger: span(bwWorld.screenOut.from, bwWorld.screenOut.to),
+      });
+
+      // The subtitle: its box fades in and out (one tween, one ease), and the
+      // letters type in while the scroll goes from `at` to `typed`.
+      gsap.to(captionBox, {
+        opacity: 1,
+        ease: bwCaptionEase,
+        scrollTrigger: span(bwWorld.caption.at, bwWorld.caption.out),
+      });
+      const typed = { count: 0 };
+      gsap.to(typed, {
+        count: quietCaption.length,
+        ease: "none",
+        onUpdate: () => {
+          caption.textContent = quietCaption.slice(0, Math.round(typed.count));
+        },
+        scrollTrigger: span(bwWorld.caption.at, bwWorld.caption.typed),
+      });
+
+      // The back button and the rooms come up one after another. Hidden by `set`, shown by `to`
+      // (never `from`). autoAlpha also sets visibility, so a hidden room cannot
+      // be tabbed to; `roomsOpen` makes the whole layer inert until then.
+      gsap.set(revealed, { autoAlpha: 0, y: bwWorld.rooms.fly });
+      // (GSAP may draw the first frame before `gsap.to` has returned, so the
+      // update must cope with the tween not being there yet.)
+      const shown: { tween?: gsap.core.Tween } = {};
+      shown.tween = gsap.to(revealed, {
+        autoAlpha: 1,
+        y: 0,
+        duration: bwWorld.rooms.duration,
+        stagger: bwWorld.rooms.stagger,
+        ease: "power2.out",
+        onUpdate: () => {
+          if (shown.tween) setRoomsOpen(shown.tween.progress() > 0);
+        },
+        scrollTrigger: span(bwWorld.rooms.from, bwWorld.rooms.to),
+      });
+
       // The entrance: plays once, when the scene comes into view.
       const enter = {
         trigger: trackRef.current,
@@ -192,25 +326,75 @@ export default function SceneOne({ reducedMotion, ownerName }: SceneOneProps) {
         scrollTrigger: enter,
       });
     }, trackRef);
-    return () => ctx.revert();
+    // Leave no filter behind on the two picture layers (reverting a plain
+    // number does not undo what its updates wrote).
+    const cameraLayer = cameraLayerRef.current;
+    const screenLayer = screenLayerRef.current;
+    return () => {
+      ctx.revert();
+      if (cameraLayer) cameraLayer.style.filter = "";
+      if (screenLayer) screenLayer.style.filter = "";
+    };
   }, [reducedMotion]);
+
+  // "back to the desk": scroll to where the camera has finished zooming into
+  // the laptop (with reduced motion: to the still screen), at once when motion
+  // is reduced and smoothly otherwise.
+  function handleBack() {
+    const track = trackRef.current;
+    const still = stillRef.current;
+    if (!track) return;
+    const top =
+      reducedMotion && still
+        ? still.getBoundingClientRect().top + window.scrollY
+        : deskZoomScrollTop({
+            trackTop: track.getBoundingClientRect().top + window.scrollY,
+            trackHeight: track.offsetHeight,
+            viewport: window.innerHeight,
+          });
+    window.scrollTo({ top, behavior: reducedMotion ? "instant" : "smooth" });
+  }
 
   return (
     <>
+      {/* The whole scene: tall, with one sticky stage. Inside it two empty
+          boxes only measure scroll for ScrollTrigger: the desk part (the first
+          500vh: the camera, the screen, the Polaroids) and the black and white
+          part (the last 400vh, which ends when the stage lets go). With
+          reduced motion the scene is one screen tall. */}
       <div
-        ref={trackRef}
-        data-desk-track
-        className={`relative w-full ${reducedMotion ? "h-screen" : "h-desk-scroll"}`}
+        data-desk-world
+        className={`relative w-full ${reducedMotion ? "h-screen" : "h-desk-world-scroll"}`}
       >
-        {/* The stage sticks to the top of the screen while the track scrolls
+        <div
+          ref={trackRef}
+          data-desk-track
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-x-0 top-0 ${reducedMotion ? "h-screen" : "h-desk-scroll"}`}
+        />
+        {!reducedMotion && (
+          <div
+            ref={bwTrackRef}
+            data-bw-track
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-bw-scroll"
+          />
+        )}
+        {/* The stage sticks to the top of the screen while the scene scrolls
             past. Nothing above it may have overflow hidden/auto, or sticky
             stops working. The stage itself clips the grown picture. */}
         <div
+          ref={stageRef}
           data-desk-stage
           className="sticky top-0 h-screen w-full overflow-hidden bg-void"
         >
-          {/* The camera: the picture, the hint and the arrow grow together. */}
-          <div className="absolute inset-0 flex items-center justify-center">
+          {/* The camera: the picture, the hint and the arrow grow together.
+              This layer also carries the grayscale (the camera inside grows
+              by GSAP; a filter here costs a screen-sized surface only). */}
+          <div
+            ref={cameraLayerRef}
+            className="absolute inset-0 flex items-center justify-center"
+          >
             <div
               ref={cameraRef}
               data-desk-camera
@@ -263,7 +447,7 @@ export default function SceneOne({ reducedMotion, ownerName }: SceneOneProps) {
               grows by GSAP, so its text keeps its normal size. Hidden
               (opacity-0) until GSAP fades it in. */}
           {!reducedMotion && (
-            <div className={screenLayerClass}>
+            <div ref={screenLayerRef} className={screenLayerClass}>
               <div
                 ref={screenRef}
                 data-desk-screen
@@ -274,7 +458,53 @@ export default function SceneOne({ reducedMotion, ownerName }: SceneOneProps) {
             </div>
           )}
 
+          {/* The black and white part (not with reduced motion: that gets its
+              own still screen below). All of it is drawn after the screen, so
+              it must let the pointer through, except the rooms. */}
+          {!reducedMotion && (
+            <>
+              <div
+                ref={dimRef}
+                data-bw-dim
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-void/80 opacity-0"
+              />
+              <div
+                ref={deepVignetteRef}
+                data-bw-vignette
+                aria-hidden="true"
+                className="vignette-deep pointer-events-none absolute inset-0 opacity-0"
+              />
+              {/* The subtitle, like the door's in scene 0: a screen reader gets
+                  the whole sentence at once, the typed copy is hidden from it,
+                  and an invisible copy keeps the box one size. */}
+              <div
+                ref={captionBoxRef}
+                data-bw-caption
+                className="pointer-events-none absolute bottom-24 left-1/2 z-20 grid -translate-x-1/2 rounded-sm bg-void/80 px-6 py-2 font-typewriter text-body text-paper opacity-0 shadow-paper"
+              >
+                <span className="sr-only">{quietCaption}</span>
+                <span aria-hidden="true" className="invisible col-start-1 row-start-1">
+                  {quietCaption}
+                </span>
+                <span
+                  ref={captionRef}
+                  aria-hidden="true"
+                  className="col-start-1 row-start-1 text-center"
+                />
+              </div>
+            </>
+          )}
+
           <div className="vignette pointer-events-none absolute inset-0" />
+
+          {/* The rooms layer is drawn after the vignettes, so they do not darken
+              the rooms or the back button. */}
+          {!reducedMotion && (
+            <div ref={roomsRef} data-bw-world className="pointer-events-none absolute inset-0">
+              <ProjectRooms open={roomsOpen} reducedMotion={false} onBack={handleBack} />
+            </div>
+          )}
 
           {/* The chapter card, taped at the top. The Owner's name is the
               page's one <h1>. The wrapper lets the card fade out later
@@ -311,6 +541,7 @@ export default function SceneOne({ reducedMotion, ownerName }: SceneOneProps) {
           Polaroids on it, all visible. */}
       {reducedMotion && (
         <div
+          ref={stillRef}
           data-desk-still
           className="relative h-screen w-full overflow-hidden bg-void"
         >
@@ -339,6 +570,14 @@ export default function SceneOne({ reducedMotion, ownerName }: SceneOneProps) {
             </div>
           </div>
           <div className="vignette pointer-events-none absolute inset-0" />
+        </div>
+      )}
+      {/* Reduced motion: the black and white world is a still screen too, with
+          the three gray rooms already there (they still change colour when
+          pointed at, focused or tapped). */}
+      {reducedMotion && (
+        <div data-bw-still className="relative h-screen w-full overflow-hidden bg-void-mono">
+          <ProjectRooms open reducedMotion onBack={handleBack} />
         </div>
       )}
     </>
