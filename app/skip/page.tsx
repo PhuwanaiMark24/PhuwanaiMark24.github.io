@@ -19,6 +19,9 @@ import {
   shelfLogo,
   shelfQuote,
   skipNavLinks,
+  stainedFrames,
+  stainedLabels,
+  stainedQuote,
   storyContact,
   storyProjects,
   timeline,
@@ -119,6 +122,26 @@ export default function Skip() {
                   </div>
                 </div>
               </Card>
+            </div>
+            <h3 className="mt-12 text-h3">{stainedLabels.story}</h3>
+            <ol className="mt-4 grid gap-2 text-body">
+              {stainedFrames.map((frame) => (
+                <li key={frame.src}>{frame.desc}</li>
+              ))}
+            </ol>
+            <Image
+              src={stainedFrames[stainedFrames.length - 1].src}
+              alt=""
+              width={stainedFrames[stainedFrames.length - 1].width}
+              height={stainedFrames[stainedFrames.length - 1].height}
+              loading="lazy"
+              unoptimized
+              className="mt-4 h-auto w-full"
+            />
+            <div className="mt-4 grid gap-2 text-h3">
+              {stainedQuote.map((line) => (
+                <p key={line}>{line}</p>
+              ))}
             </div>
             <h3 className="mt-12 text-h3">Photos from the shelf</h3>
             <ul className="mt-4 grid gap-6">

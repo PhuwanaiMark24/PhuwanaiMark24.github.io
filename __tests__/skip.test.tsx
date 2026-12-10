@@ -12,6 +12,9 @@ import {
   shelfFrames,
   shelfLogo,
   shelfQuote,
+  stainedFrames,
+  stainedLabels,
+  stainedQuote,
   timeline,
 } from "@/content/story";
 
@@ -230,4 +233,21 @@ test("Skip page names the CEDT logo in the shelf frame, with its picture and alt
   expect(within(section).getByRole("heading", { level: 3, name: "CEDT" })).toBeTruthy();
   const logo = within(section).getByAltText(shelfLogo.alt);
   expect(logo.getAttribute("loading")).toBe("lazy");
+});
+
+test("Skip page tells the game story in words, from the same content as the story, with the closing quote and one lazy picture", () => {
+  render(<Skip />);
+
+  const section = screen.getByRole("region", { name: "What I'm into" });
+  expect(within(section).getByRole("heading", { level: 3, name: stainedLabels.story })).toBeTruthy();
+  for (const frame of stainedFrames) expect(within(section).getByText(frame.desc)).toBeTruthy();
+  for (const line of stainedQuote) expect(within(section).getByText(line)).toBeTruthy();
+  // Only the last picture, lazy and decorative.
+  const pictures = Array.from(section.querySelectorAll("img")).filter((image) =>
+    (image.getAttribute("src") ?? "").includes("stained"),
+  );
+  expect(pictures).toHaveLength(1);
+  expect(pictures[0].getAttribute("src")).toContain("stained-11");
+  expect(pictures[0].getAttribute("loading")).toBe("lazy");
+  expect(pictures[0].getAttribute("alt")).toBe("");
 });
