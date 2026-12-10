@@ -241,3 +241,128 @@ export const intoCards = [
     text: "The Mountain Is You",
   },
 ];
+
+// Scene 3: the three picture frames on the top row of the shelf photo, each a
+// small photo gallery. `spot` is where the frame is in room-shelf.webp, as % of
+// the photo (so a button put there follows the frame on every screen). `width`
+// and `height` of a photo are the file's real size in px. `caption` is optional.
+// No names of other people and no numbers beyond what the Owner wrote.
+export const shelfFramesHint = "Tap a frame";
+export const shelfFrames = [
+  {
+    id: "school",
+    title: "Chonradsadornumrung School, Chonburi",
+    intro: "Where I finished school.",
+    spot: { left: 10.47, top: 11.9, width: 9.06, height: 19.25 },
+    photos: [
+      {
+        src: "/story/frames/frame-school-1.webp",
+        width: 1108,
+        height: 1477,
+        alt: "Graduation day in school uniform with a Gifted Gen XVII sash",
+        caption: "Graduation day" as string | undefined,
+      },
+      {
+        src: "/story/frames/frame-school-2.webp",
+        width: 1477,
+        height: 1108,
+        alt: "Friends lying together in a ball pit",
+        caption: "Fun with friends" as string | undefined,
+      },
+      {
+        src: "/story/frames/frame-school-3.webp",
+        width: 1108,
+        height: 1477,
+        alt: "Standing on a beach at sunset",
+        caption: undefined as string | undefined,
+      },
+    ],
+  },
+  {
+    id: "chula",
+    title: "Chulalongkorn University, Bangkok",
+    intro: "Stepping through the gates of Chamchuri.",
+    spot: { left: 43.44, top: 11.9, width: 9.69, height: 19.25 },
+    photos: [
+      {
+        src: "/story/frames/frame-chula-1.webp",
+        width: 600,
+        height: 800,
+        alt: "Portrait in Chulalongkorn uniform",
+        caption: undefined as string | undefined,
+      },
+      {
+        src: "/story/frames/frame-chula-2.webp",
+        width: 1477,
+        height: 1108,
+        alt: "Auditorium during Hello Computer Engineering World 2026",
+        caption: "Hello Computer Engineering World 2026" as string | undefined,
+      },
+      {
+        src: "/story/frames/frame-chula-3.webp",
+        width: 1108,
+        height: 1477,
+        alt: "Talk in a meeting room with a presentation on screen",
+        caption: undefined as string | undefined,
+      },
+    ],
+  },
+  {
+    id: "build",
+    title: "Building projects",
+    intro: "Where ideas turn into working things.",
+    spot: { left: 73.63, top: 11.55, width: 11.91, height: 19.03 },
+    photos: [
+      {
+        src: "/story/frames/frame-build-1.webp",
+        width: 1108,
+        height: 1477,
+        alt: "Selfie at the AI Hackathon Route Optimization 2026",
+        caption: "AI Hackathon, Route Optimization 2026" as string | undefined,
+      },
+      {
+        src: "/story/frames/frame-build-2.webp",
+        width: 1108,
+        height: 1477,
+        alt: "Hand holding a breadboard full of jumper wires",
+        caption: "Wiring a circuit" as string | undefined,
+      },
+      {
+        src: "/story/frames/frame-build-3.webp",
+        width: 1477,
+        height: 1108,
+        alt: "Team standing in front of the AI Hackathon banner",
+        caption: undefined as string | undefined,
+      },
+    ],
+  },
+];
+// The name of a frame's button (and its dialog): it says what happens.
+export function frameButtonLabel(frame: { title: string }) {
+  return `Open photos: ${frame.title}`;
+}
+export const galleryLabels = {
+  previous: "Previous photo",
+  next: "Next photo",
+  // "Photo 2 of 3", read out by a screen reader when the photo changes.
+  position: (index: number, total: number) => `Photo ${index + 1} of ${total}`,
+  showPhoto: (index: number, total: number) => `Show photo ${index + 1} of ${total}`,
+};
+
+// Scene 3: the book behind the READING card. Only what the Owner supplied: the
+// cover, the title, the author and the subtitle. No review, no quote.
+export const book = {
+  src: "/story/book-mountain-is-you.webp",
+  width: 667,
+  height: 1000,
+  alt: "Book cover: The Mountain Is You by Brianna Wiest",
+  status: "Currently reading",
+  title: "The Mountain Is You",
+  author: "Brianna Wiest",
+  subtitle: "Transforming Self-Sabotage into Self-Mastery",
+  buttonLabel: "About this book",
+  dialogLabel: "The book I am reading",
+};
+
+// One entry of `shelfFrames` (the dialog takes it as a prop).
+export type ShelfFrame = (typeof shelfFrames)[number];

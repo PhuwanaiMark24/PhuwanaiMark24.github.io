@@ -585,12 +585,17 @@ export function notebookZoom(
   return Math.max(1, most);
 }
 
-// Scene 3: the shelf. A 400vh track (--spacing-shelf-scroll). While the Visitor
+// Scene 3: the shelf. A 500vh track (--spacing-shelf-scroll). While the Visitor
 // scrolls: the photo whips in from the left (blurred in steps on a wide screen,
 // like the wake-up), the chapter card goes, the camera zooms on the books (the
 // READING card appears) and then on the game controller (a plain ring and the
-// PLAYING card appear). Every `at` and `duration` is a share of the track (0 to
-// 1). Places are % of the PHOTO (room-shelf.webp, 2560x1429). TUNE BY EYE here.
+// PLAYING card appear). Then the camera backs out to the whole shelf and the
+// three picture frames on the top row become buttons (a hint says "Tap a
+// frame"). Every `at` and `duration` is a share of the track (0 to 1). Places
+// are % of the PHOTO (room-shelf.webp, 2560x1429). TUNE BY EYE here.
+// The track grew from 400vh to 500vh for the last part. The scroll distance is
+// the track minus one screen (300vh -> 400vh), so every number up to `playing`
+// is the old one times 0.75: the same scroll distances as before.
 export const shelfPhoto = { width: 2560, height: 1429 };
 export const shelf = {
   scrub: 0.6,
@@ -601,7 +606,7 @@ export const shelf = {
   // The whip-pan: the photo slides in from the left over this share of the
   // track. The blur (the wake-up's `eyesBlurPx.wide` in `blurSteps.wide` jumps)
   // goes with it; a screen below `blurMinWidth` gets no blur.
-  whip: { at: 0, duration: 0.12 },
+  whip: { at: 0, duration: 0.09 },
   // The two places the camera looks at (% of the photo) and the most it grows.
   // The photo is 2560 px wide: sharp up to about 1.5 on a 1920 px screen.
   zoomMax: 1.5,
@@ -609,13 +614,45 @@ export const shelf = {
     books: { x: 65.2, y: 19.6 }, // the books on the top shelf, right column
     controller: { x: 63.9, y: 86.4 }, // the white controller
   },
-  chapterCard: { out: 0.2, duration: 0.05 }, // goes as the camera starts to move
-  toBooks: { at: 0.22, duration: 0.14 },
-  reading: { at: 0.38, duration: 0.05, out: 0.54 }, // appears, stays until `out`
-  toController: { at: 0.58, duration: 0.14 },
-  ring: { at: 0.72, duration: 0.05, size: 13, low: 0.35, seconds: 1.2 }, // size: % of the photo's width
-  playing: { at: 0.76, duration: 0.05 },
+  chapterCard: { out: 0.15, duration: 0.0375 }, // goes as the camera starts to move
+  toBooks: { at: 0.165, duration: 0.105 },
+  reading: { at: 0.285, duration: 0.0375, out: 0.405 }, // appears, stays until `out`
+  toController: { at: 0.435, duration: 0.105 },
+  ring: { at: 0.54, duration: 0.0375, size: 13, low: 0.35, seconds: 1.2 }, // size: % of the photo's width
+  playing: { at: 0.57, duration: 0.0375 },
+  // The camera backs out to the whole shelf, and the ring and the PLAYING card
+  // go (the PLAYING card would sit on the first frame).
+  toOverview: { at: 0.75, duration: 0.105 },
+  controllerOut: { at: 0.75, duration: 0.0375 },
+  // The three frame buttons and the hint appear, then (on a screen narrower
+  // than the photo) the camera pans along the row of frames until the end.
+  frames: { at: 0.86, duration: 0.04, pan: { at: 0.86, duration: 0.14 } },
+  // The ring around each frame breathes (opacity, seconds one way), like the
+  // controller's ring.
+  frameRing: { low: 0.35, seconds: 1.2 },
   rise: 24, // px a card rises while it fades in
+};
+
+// The photo gallery dialog (scene 3). `swipePx`: how far a finger must move
+// sideways to change photo. A photo slides out by `slideXPercent` of its own
+// width while it fades, and the next one slides in from the other side.
+export const gallery = {
+  swipePx: 48,
+  slideXPercent: 12,
+  slideDuration: duration.base,
+  // On opening: the title and the photo fade in and rise a little, one after
+  // the other.
+  open: { rise: 16, duration: duration.base, stagger: 0.12 },
+};
+
+// The book dialog (scene 3): the cover slides in from the right while it fades
+// and turns a little, then rests (the resting tilt is a CSS class). The words
+// follow one after another.
+export const bookDialog = {
+  coverX: 48, // px it starts to the right
+  coverTurn: 6, // degrees it starts turned beyond its resting tilt
+  coverDuration: duration.slow,
+  lines: { rise: 12, duration: duration.base, stagger: 0.12, delay: 0.3 },
 };
 
 export type ShelfStage = { width: number; height: number };
@@ -644,6 +681,23 @@ export function shelfCameraFor(target: { x: number; y: number }, stage: ShelfSta
   };
   const shift = lampCameraShift({ stage, box, lamp: spot, scale });
   return { scale, x: shift.x + spot.x * (1 - scale), y: shift.y + spot.y * (1 - scale) };
+}
+
+// The camera along the row of frames, at scale 1: it starts centred on the first
+// frame and ends centred on the last one (`spots` are the frames' places, % of
+// the photo). On a screen as wide as the photo's shape the photo has no room to
+// move, so both ends are the same and nothing pans; on a phone it pans along
+// the row. Never shows an edge of the photo.
+export function shelfFramesPan(stage: ShelfStage, spots: { left: number; width: number }[]) {
+  const box = shelfBox(stage, shelf.focusX);
+  const centreOf = (spot: { left: number; width: number }) =>
+    box.left + ((spot.left + spot.width / 2) / 100) * box.width;
+  const fit = (centre: number) => {
+    const least = stage.width - box.width - box.left;
+    const most = -box.left;
+    return { scale: 1, x: Math.min(most, Math.max(least, stage.width / 2 - centre)), y: 0 };
+  };
+  return { from: fit(centreOf(spots[0])), to: fit(centreOf(spots[spots.length - 1])) };
 }
 
 // The camera's three places: the whole shelf, the books, the controller.
