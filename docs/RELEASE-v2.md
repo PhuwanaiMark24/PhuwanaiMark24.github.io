@@ -29,6 +29,7 @@ Branch `v2-round2` into `main`. No secrets or values belong in this file.
 - `feat(story): lock scrolling until the first scene wakes up`
 - `feat(story): idle scroll nudge`
 - `fix(story): clear chapter tabs on 360px room cards`
+- `feat(story): description and github link for the portfolio project room`: the Portfolio room now opens a details dialog like the other two (picture, description, GitHub link `PhuwanaiMark24.github.io`). It no longer links straight to the live site from the room. `/skip` shows all three GitHub links.
 
 **Checked, no change needed**: the gallery, book, room and certificate dialogs set no z-index with GSAP (only the stained glass story dialog does, and its picture layer has its own stack), so no picture layer can cover their buttons.
 
