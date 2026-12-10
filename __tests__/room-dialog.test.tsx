@@ -63,10 +63,9 @@ const cards = () => Array.from(document.querySelectorAll<HTMLElement>("[data-roo
 const dialog = () => document.querySelector("dialog") as HTMLDialogElement;
 const [portfolioRoom, hackathonRoom, capstoneRoom] = storyRooms;
 
-test("every room without a link is a details button; Portfolio keeps its link", () => {
+test("every room is a details button, Portfolio too", () => {
   show();
-  expect(cards()[0].tagName).toBe("A");
-  for (const index of [1, 2]) {
+  for (const index of [0, 1, 2]) {
     expect(cards()[index].tagName).toBe("BUTTON");
     expect(cards()[index].getAttribute("aria-label")).toBe(roomLabel(storyRooms[index], "details"));
     expect(cards()[index].getAttribute("aria-label")).not.toContain(":");
@@ -116,13 +115,17 @@ test("Esc (the dialog's close event) and a click on the padding close it too", (
 
 const hackathonUrl = "https://github.com/PhuwanaiMark24/AI-Hackathon-Route-Optimization-2026";
 const capstoneUrl = "https://github.com/PhuwanaiMark24/cedt-capstone-frontend";
+const portfolioUrl = "https://github.com/PhuwanaiMark24/PhuwanaiMark24.github.io";
 
-test("the two dialog rooms have their exact GitHub link, opened in a new tab", () => {
+test("the three rooms have a description and their exact GitHub link, opened in a new tab", () => {
+  expect(codeUrls["Portfolio"]).toBe(portfolioUrl);
   expect(codeUrls["AI Hackathon"]).toBe(hackathonUrl);
   expect(codeUrls["CEDT Capstone"]).toBe(capstoneUrl);
   show();
-  for (const [index, url] of [[1, hackathonUrl], [2, capstoneUrl]] as const) {
+  for (const [index, url] of [[0, portfolioUrl], [1, hackathonUrl], [2, capstoneUrl]] as const) {
     fireEvent.click(cards()[index]);
+    expect(storyRooms[index].long.trim().length).toBeGreaterThan(0);
+    expect(within(dialog()).getByText(storyRooms[index].long)).toBeTruthy();
     const links = dialog().querySelectorAll("a");
     expect(links).toHaveLength(1);
     const link = links[0];
@@ -148,7 +151,7 @@ test("no web text has a colon, a repo description or a test team name", () => {
     expect(text).not.toMatch(/เท่สเทส|ทดสอบ/);
   }
   show();
-  for (const index of [1, 2]) {
+  for (const index of [0, 1, 2]) {
     fireEvent.click(cards()[index]);
     expect(dialog().textContent).not.toMatch(/เท่สเทส|ทดสอบ|:/);
     fireEvent.click(within(dialog()).getByRole("button", { name: closeLabel }));

@@ -55,7 +55,6 @@ export default function ProjectRooms({ open, reducedMotion, onBack, rooms = stor
               title={room.title}
               text={room.text}
               image={room.image}
-              href={room.href}
               onOpen={() => setDetailIndex(index)}
               active={activeIndex === index}
               onActiveChange={(next) => setActiveIndex(next ? index : null)}

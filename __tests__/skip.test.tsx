@@ -259,5 +259,7 @@ test("Skip page shows the same GitHub links as the project rooms", () => {
   const hrefs = links.map((link) => link.getAttribute("href"));
   expect(hrefs).toContain("https://github.com/PhuwanaiMark24/AI-Hackathon-Route-Optimization-2026");
   expect(hrefs).toContain("https://github.com/PhuwanaiMark24/cedt-capstone-frontend");
+  expect(hrefs).toContain("https://github.com/PhuwanaiMark24/PhuwanaiMark24.github.io");
+  expect(links).toHaveLength(3);
   for (const link of links) expect(link.getAttribute("rel")).toBe("noopener noreferrer");
 });

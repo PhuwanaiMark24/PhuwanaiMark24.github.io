@@ -26,7 +26,7 @@ import {
   roomTapHint,
   storyRooms,
 } from "@/content/story";
-import { projects } from "@/content/projects";
+import { codeUrls } from "@/content/projects";
 
 const gsapMock = vi.hoisted(() => ({
   to: vi.fn(),
@@ -101,25 +101,20 @@ test("there are three rooms, named and worded exactly like the content", () => {
     expect(group.contains(card)).toBe(true);
     expect(card.textContent).toContain(room.title);
     expect(card.textContent).toContain(room.text);
-    expect(card.getAttribute("aria-label")).toBe(roomLabel(room, room.href ? "link" : "details"));
+    expect(card.getAttribute("aria-label")).toBe(roomLabel(room, "details"));
     expect(card.getAttribute("aria-label")).toContain(room.title);
     expect(card.getAttribute("aria-label")).not.toContain(":");
   });
 });
 
-test("only a project with a link in content/projects.ts is a link; the others are buttons", () => {
+test("all three rooms are details buttons; the links are inside the dialogs", () => {
   scene();
-  const [portfolio, hackathon, capstone] = roomCards();
-  const demo = projects.find((project) => project.name === "Personal portfolio")!.links.demo!;
-  expect(portfolio.tagName).toBe("A");
-  expect(portfolio.getAttribute("href")).toBe(demo);
-  expect(portfolio.getAttribute("rel")).toContain("noopener");
-  for (const card of [hackathon, capstone]) {
+  for (const card of roomCards()) {
     expect(card.tagName).toBe("BUTTON");
     expect(card.getAttribute("href")).toBeNull();
   }
-  // No link is made up: every href in the rooms is one from projects.ts.
-  const known = projects.flatMap((project) => Object.values(project.links));
+  // No link is made up: every href in the rooms is a GitHub address from codeUrls.
+  const known = Object.values(codeUrls);
   for (const link of document.querySelectorAll("[data-bw-rooms] a")) {
     expect(known).toContain(link.getAttribute("href"));
   }
@@ -196,7 +191,7 @@ test("the Tab order goes from the back button to the three rooms, in the row's o
   );
   expect(focusable.map((el) => el.getAttribute("aria-label") ?? el.textContent)).toEqual([
     backToDeskLabel,
-    ...storyRooms.map((room) => roomLabel(room, room.href ? "link" : "details")),
+    ...storyRooms.map((room) => roomLabel(room, "details")),
   ]);
 });
 
@@ -327,30 +322,27 @@ test("pointing and keyboard focus give a room its colour by CSS, on the picture 
   expect(css).toMatch(/@utility transition-tint\s*{\s*transition-property:\s*filter;/);
 });
 
-test("on a touch screen the first tap gives the colour back and does not open the link; the second opens it", () => {
+test("on a touch screen the first tap gives the colour back and does not open the details; the second opens them", () => {
   media.hover = false;
   scene();
   const [portfolio, hackathon] = roomCards();
   HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
     this.setAttribute("open", "");
   };
-  // fireEvent returns false when the click was cancelled (preventDefault).
-  expect(fireEvent.click(portfolio)).toBe(false);
+  const dialogOpen = () => document.querySelector("dialog")!.hasAttribute("open");
+  fireEvent.click(portfolio);
+  expect(dialogOpen()).toBe(false);
   expect(photoOf(portfolio).className).toMatch(/(^|\s)room-color/);
   expect(photoOf(portfolio).className).not.toContain("room-gray");
   expect(within(portfolio).getByText(roomTapHint)).toBeTruthy();
-  expect(fireEvent.click(portfolio)).toBe(true); // now the browser follows the link
+  fireEvent.click(portfolio); // the second tap opens the details
+  expect(dialogOpen()).toBe(true);
 
   // Tapping another room moves the colour to it (one at a time).
   fireEvent.click(hackathon);
   expect(photoOf(hackathon).className).toMatch(/(^|\s)room-color/);
   expect(photoOf(portfolio).className).toContain("room-gray");
   expect(portfolio.textContent).not.toContain(roomTapHint);
-});
-
-test("with a mouse the first click on a link opens it at once", () => {
-  scene();
-  expect(fireEvent.click(roomCards()[0])).toBe(true);
 });
 
 test("a room without a link is a button that opens its details (the dialog has its own tests)", () => {
@@ -435,7 +427,7 @@ test("with reduced motion nothing is animated, the rooms are open and still gray
   expect(rooms().hasAttribute("inert")).toBe(false);
   expect(roomCards()).toHaveLength(3);
   for (const card of roomCards()) expect(photoOf(card).className).toContain("room-gray");
-  expect(fireEvent.click(roomCards()[0])).toBe(false);
+  fireEvent.click(roomCards()[0]);
   expect(photoOf(roomCards()[0]).className).toMatch(/(^|\s)room-color/);
 });
 

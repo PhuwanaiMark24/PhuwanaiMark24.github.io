@@ -39,6 +39,7 @@ export const projects: Project[] = [
 // in content/story.ts). Only addresses the Owner gave; never a guessed one. A
 // room without one shows no link.
 export const codeUrls: Partial<Record<string, string>> = {
+  Portfolio: "https://github.com/PhuwanaiMark24/PhuwanaiMark24.github.io",
   "CEDT Capstone": "https://github.com/PhuwanaiMark24/cedt-capstone-frontend",
   "AI Hackathon": "https://github.com/PhuwanaiMark24/AI-Hackathon-Route-Optimization-2026",
 };
