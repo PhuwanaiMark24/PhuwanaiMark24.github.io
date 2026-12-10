@@ -404,8 +404,9 @@ export function boardStops(stage: BoardStage) {
 
 // Scene 2: the notebook. A 300vh track (--spacing-believe-scroll). While the
 // Visitor scrolls, four handwritten sentences are wiped open from left to right
-// on the left page, one after another, and the whole track is used: there is no
-// stretch of scroll where nothing is being written. Sentences 1 to 3 have two
+// on the left page, one after another, with no stretch of scroll where nothing is
+// being written until the last sentence is done. Then the scene holds for
+// `notebookHold`, so the Visitor can read it. Sentences 1 to 3 have two
 // lines in the picture: the first line is wiped, then the second.
 export const notebookPhoto = { width: 2560, height: 1428 };
 export const notebook = {
@@ -461,6 +462,10 @@ export const notebookSpots = [
 // box is bigger than the screen and the origin is inside it, so growing it can
 // never show an edge of the picture.
 export const notebookZoomEnd = 1.12;
+// The hold after the last sentence is written, as a share of the scene's scroll
+// (0.12 = about 36vh of the 300vh track). The track is not made taller: the
+// writing is wiped a little faster to make room, so the Visitor has time to read.
+export const notebookHold = 0.12;
 export const notebookOrigin = { x: 36, y: 61 };
 // The chapter card starts this much lower (share of the screen's height) and
 // rises to its place over the scene: it rises more slowly than the picture,
@@ -505,7 +510,8 @@ export type NotebookStep = {
 // All the steps of the scene, one after another with no gap: the length of a
 // step is the length of the ink it writes (% of the picture's width times the
 // picture's px width), so the pen goes at the same speed everywhere, and the
-// steps together fill the whole track (0 to 1).
+// steps together fill the track from 0 to `1 - notebookHold`. The last part
+// (`notebookHold`) is a hold: the writing is done and only the camera drifts.
 export function notebookSteps(
   sentences: { width: number; split: number | null; lineEnds: number[] }[],
 ): NotebookStep[] {
@@ -541,7 +547,7 @@ export function notebookSteps(
   const total = pieces.reduce((sum, piece) => sum + piece.length, 0);
   let at = 0;
   return pieces.map((piece) => {
-    const duration = piece.length / total;
+    const duration = (piece.length / total) * (1 - notebookHold);
     const step = { sentence: piece.sentence, from: piece.from, to: piece.to, at, duration };
     at += duration;
     return step;

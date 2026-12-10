@@ -63,7 +63,8 @@ function photoBox(focus: number) {
 // screen. The photo is an open notebook. While the Visitor scrolls, the four
 // handwritten sentences are wiped open on the left page one after another, from
 // left to right (a two-line sentence: the first line, then the second), with no
-// stretch of scroll where nothing is written. At the same time the camera slowly
+// stretch of scroll where nothing is written, then a short hold (`notebookHold`)
+// so the Visitor can read all four. At the same time the camera slowly
 // pushes in on the left page (the photo and the writing are one layer, so they
 // grow together) and the chapter card rises to its place. Each sentence lies at
 // the angle of the paper. With reduced motion: nothing moves, the camera stays

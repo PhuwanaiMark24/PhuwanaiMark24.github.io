@@ -20,6 +20,7 @@ import {
   notebookSpots,
   notebookZoom,
   notebookZoomEnd,
+  notebookHold,
   notebookSteps,
   notebookWipe,
 } from "@/components/story/motion";
@@ -145,7 +146,7 @@ test("the chapter card has the name and the epigraph, and does not hold its own 
   expect(code).not.toMatch(/\brelative\b/);
 });
 
-test("the steps fill the whole track with no gap and no overlap, 1 -> 2 -> 3 -> 4", () => {
+test("the steps fill the track up to the hold with no gap and no overlap, 1 -> 2 -> 3 -> 4", () => {
   const steps = notebookSteps(beliefs);
   // Three two-line sentences and one one-line sentence: 7 pieces of writing.
   expect(steps).toHaveLength(7);
@@ -158,7 +159,10 @@ test("the steps fill the whole track with no gap and no overlap, 1 -> 2 -> 3 -> 
     }
   });
   const last = steps[steps.length - 1];
-  expect(last.at + last.duration).toBeCloseTo(1, 10);
+  // The rest of the track is the hold: nothing is written there.
+  expect(last.at + last.duration).toBeCloseTo(1 - notebookHold, 10);
+  expect(notebookHold).toBeGreaterThanOrEqual(0.1);
+  expect(notebookHold).toBeLessThanOrEqual(0.15);
 });
 
 test("the clip-paths: hidden at the start, a line after a line, whole at the end", () => {
