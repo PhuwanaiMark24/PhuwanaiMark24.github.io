@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
+import { useModalDialog } from "@/components/story/useModalDialog";
 import { closeLabel } from "@/content/story";
 
 type Entry = { date: string; title: string; long: string };
@@ -22,26 +23,8 @@ export default function EntryDialog({ entries, openIndex, onClose }: EntryDialog
   // Ref: a handle to the real <dialog> element, so we can call its methods.
   const dialogRef = useRef<HTMLDialogElement>(null);
 
-  // Effect: when openIndex changes, open or close the real dialog to match.
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (openIndex !== null && !dialog.open) dialog.showModal();
-    if (openIndex === null && dialog.open) dialog.close();
-  }, [openIndex]);
-
-  // Effect: lock the page scroll while the dialog is open. It remembers what
-  // was there before and puts exactly that back, so a lock made by the shell
-  // (the door is still shut) is never undone from here.
-  useEffect(() => {
-    if (openIndex === null) return;
-    const html = document.documentElement;
-    const before = html.style.overflow;
-    html.style.overflow = "hidden";
-    return () => {
-      html.style.overflow = before;
-    };
-  }, [openIndex]);
+  // Open or close the real dialog to match, and lock the page scroll meanwhile.
+  useModalDialog(dialogRef, openIndex !== null);
 
   return (
     <dialog
