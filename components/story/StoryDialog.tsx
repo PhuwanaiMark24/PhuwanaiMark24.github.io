@@ -166,6 +166,11 @@ function StoryBody({ frames, quote, labels, reducedMotion, close }: StoryBodyPro
     return () => document.removeEventListener("visibilitychange", onChange);
   }, []);
 
+  // The stacking order (the bug of ticket 27): the cross fade gives the pictures
+  // a z-index of 1 or 2. The pictures layer is its own stack (z-0 isolate), so
+  // those numbers stay inside it and can never rise over the stage button (z-10),
+  // the captions and the counter (z-10), the close button (z-30), or the curtain (z-20).
+
   // Opening: the black fades in, then the two curtain halves slide apart.
   useLayoutEffect(() => {
     if (reducedMotion) return;
@@ -174,15 +179,25 @@ function StoryBody({ frames, quote, labels, reducedMotion, close }: StoryBodyPro
     const right = curtainRightRef.current;
     const dialog = root?.closest("dialog");
     if (!root || !left || !right || !dialog) return;
+    let failSafe = 0;
     const ctx = gsap.context(() => {
       gsap.set(dialog, { opacity: 0 });
       gsap.set([left, right], { xPercent: 0 });
       const tl = gsap.timeline({ onComplete: () => setStarted(true) });
+      // Fail-safe: if the opening never reports it is done, show everything
+      // anyway a second after it should have finished. Cleared on cleanup.
+      failSafe = window.setTimeout(() => {
+        gsap.set(dialog, { opacity: 1 });
+        setStarted(true);
+      }, (story.fadeInSeconds + story.curtain.seconds + 1) * 1000);
       tl.to(dialog, { opacity: 1, duration: story.fadeInSeconds });
       tl.to(left, { xPercent: -100, duration: story.curtain.seconds, ease: story.curtain.ease });
       tl.to(right, { xPercent: 100, duration: story.curtain.seconds, ease: story.curtain.ease }, "<");
     });
-    return () => ctx.revert();
+    return () => {
+      window.clearTimeout(failSafe);
+      ctx.revert();
+    };
   }, [reducedMotion]);
 
   // When the curtain is open the stage button has the focus, so Enter and Space work at once.
@@ -230,6 +245,14 @@ function StoryBody({ frames, quote, labels, reducedMotion, close }: StoryBodyPro
     const coming = captionRefs.current[index];
     const leaving = previous === index ? null : captionRefs.current[previous];
     if (!coming) return;
+    // Fail-safe: a second after the caption should be whole, make it whole.
+    const failSafe = window.setTimeout(
+      () => {
+        gsap.set(coming, { autoAlpha: 1, y: 0 });
+        setCaptionDone(index);
+      },
+      (story.caption.delaySeconds + story.caption.inSeconds + 1) * 1000,
+    );
     const ctx = gsap.context(() => {
       if (leaving) {
         gsap.set(leaving, { autoAlpha: 1 });
@@ -245,7 +268,10 @@ function StoryBody({ frames, quote, labels, reducedMotion, close }: StoryBodyPro
         onComplete: () => setCaptionDone(index),
       });
     });
-    return () => ctx.revert();
+    return () => {
+      window.clearTimeout(failSafe);
+      ctx.revert();
+    };
   }, [index, started, ended, reducedMotion]);
 
   // The slow camera: the picture on screen grows a little. It is stopped (not
@@ -355,7 +381,7 @@ function StoryBody({ frames, quote, labels, reducedMotion, close }: StoryBodyPro
         ref={layerRef}
         aria-hidden="true"
         data-story-pictures
-        className={`absolute inset-0 ${ended && reducedMotion ? "invisible" : ""}`}
+        className={`absolute inset-0 z-0 isolate ${ended && reducedMotion ? "invisible" : ""}`}
       >
         {frames.map((frame, position) => (
           <div
@@ -394,7 +420,7 @@ function StoryBody({ frames, quote, labels, reducedMotion, close }: StoryBodyPro
         aria-label={labels.next}
         aria-hidden={ended ? true : undefined}
         tabIndex={ended ? -1 : undefined}
-        className="absolute inset-0 h-full w-full cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-accent"
+        className="absolute inset-0 z-10 h-full w-full cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-accent"
       />
 
       {/* The story in words: a list, and the picture shown is read out. */}
@@ -411,7 +437,7 @@ function StoryBody({ frames, quote, labels, reducedMotion, close }: StoryBodyPro
 
       {ended ? (
         <>
-          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-6 pl-6 pr-6 text-center md:px-12">
+          <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-6 pl-6 pr-6 text-center md:px-12">
             {quote.map((line) => (
               <p key={line} data-story-line className="max-w-prose font-display text-h1 text-paper md:text-quote">
                 {line}
@@ -421,7 +447,7 @@ function StoryBody({ frames, quote, labels, reducedMotion, close }: StoryBodyPro
           <button
             type="button"
             onClick={closeNow}
-            className="absolute bottom-6 left-1/2 flex min-h-12 min-w-12 -translate-x-1/2 items-center gap-2 rounded-sm bg-void/70 px-4 py-2 font-typewriter text-small text-paper hover:bg-paper hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="absolute bottom-6 left-1/2 z-10 flex min-h-12 min-w-12 -translate-x-1/2 items-center gap-2 rounded-sm bg-void/70 px-4 py-2 font-typewriter text-small text-paper hover:bg-paper hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             {labels.back}
           </button>
@@ -432,7 +458,7 @@ function StoryBody({ frames, quote, labels, reducedMotion, close }: StoryBodyPro
               Bottom and centre, above the dots, on a plain dark plate so it
               reads on a bright picture. On a phone held upright it falls in the
               black bar under the picture. The words are real text. */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-24 flex justify-center px-6">
+          <div className="pointer-events-none absolute inset-x-0 bottom-24 z-10 flex justify-center px-6">
             <div className="relative grid w-full max-w-sm justify-items-center md:max-w-md">
               {frames.map((frame, position) => (
                 <p
@@ -449,7 +475,7 @@ function StoryBody({ frames, quote, labels, reducedMotion, close }: StoryBodyPro
               ))}
             </div>
           </div>
-          <div className="pointer-events-none absolute inset-x-4 bottom-4 flex items-center justify-center gap-4">
+          <div className="pointer-events-none absolute inset-x-4 bottom-4 z-10 flex items-center justify-center gap-4">
             <div className="pointer-events-auto hidden md:flex">
               {frames.map((frame, position) => (
                 <button
@@ -478,7 +504,7 @@ function StoryBody({ frames, quote, labels, reducedMotion, close }: StoryBodyPro
         type="button"
         onClick={closeNow}
         aria-label={labels.close}
-        className={`absolute right-4 top-4 ${buttonLook}`}
+        className={`absolute right-4 top-4 z-30 ${buttonLook}`}
       >
         <X size={20} aria-hidden="true" />
       </button>
