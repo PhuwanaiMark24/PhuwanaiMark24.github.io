@@ -208,10 +208,9 @@
      ink stamp is 260x96 and turns -8deg; its two lines are Special Elite 34px
      and 30px; the certificate title is Instrument Serif 34px. */
   --spacing-board-scroll: 350vh;
-  /* Scene 3 (Figma S3): a 1006vh track for the whip-pan, two zoom stops, the
-     game story layer (550vh, tickets 21 and 27) and the way back to the shelf
-     with its three frames. motion.ts `shelfTrackVh` says the same (a test checks). */
-  --spacing-shelf-scroll: 1006vh;
+  /* Scene 3 (Figma S3): a 500vh track for the whip-pan, two zoom stops and the
+     way back to the shelf with its three frames. */
+  --spacing-shelf-scroll: 500vh;
   /* Scene 3: the photo gallery's picture is at most 70vh high; the book cover
      is at most 240px wide. */
   --spacing-gallery-h: 70vh;

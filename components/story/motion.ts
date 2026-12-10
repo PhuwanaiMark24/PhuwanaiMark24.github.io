@@ -593,11 +593,6 @@ export function notebookZoom(
 // three picture frames on the top row become buttons (a hint says "Tap a
 // frame"). Every `at` and `duration` is a share of the track (0 to 1). Places
 // are % of the PHOTO (room-shelf.webp, 2560x1429). TUNE BY EYE here.
-// Tickets 21 and 27 put the game story layer in at `toOverview.at` (see
-// `stained` below): the backing out to the whole shelf now happens hidden
-// under it, and the frames and the pan come after it. The numbers above that
-// point are unchanged; `toOverview`, `controllerOut` and `frames.at` are only
-// the old places, and `shelfLayerTimes` has the real ones.
 // The track grew from 400vh to 500vh for the last part. The scroll distance is
 // the track minus one screen (300vh -> 400vh), so every number up to `playing`
 // is the old one times 0.75: the same scroll distances as before.
@@ -712,85 +707,6 @@ export function shelfStops(stage: ShelfStage) {
     books: shelfCameraFor(shelf.targets.books, stage, shelf.zoomMax),
     controller: shelfCameraFor(shelf.targets.controller, stage, shelf.zoomMax),
   };
-}
-
-// Scene 3, the game story (tickets 21 and 27). After the PLAYING stop a layer
-// of eleven stained glass pictures fades in over the stage, the pictures cross
-// fade one after another, a closing quote comes, and the layer fades out to
-// show the shelf again, backed out to the whole shelf with its three frames.
-// Every number is in vh (one vh = one hundredth of the stage's height, which
-// is also one hundredth of a screen of scrolling), counted from the moment the
-// layer starts to fade in. The master shelf timeline (SceneThree) counts in
-// "old tracks": 1 = `shelfVh`, the 400vh the scroll used to be.
-export const shelfVh = 400;
-export const stained = {
-  enterVh: 20, // the layer fades in (frame 1 is already in it)
-  holdVh: 20, // a picture rests this long ...
-  crossVh: 20, // ... and then the next one fades in over it this long
-  // The closing quote: the last picture darkens (`dim` is the black layer's
-  // opacity), line 1 comes, a short pause, line 2 comes, and both rest.
-  quote: { dimVh: 10, dim: 0.5, line1At: 5, line2At: 20, lineVh: 10, rise: 12, totalVh: 90 },
-  exitVh: 20, // the layer fades out
-  zoom: 1.06, // each picture grows slowly from 1 to this (never smaller, so no edge shows)
-  scrub: 0.6, // the same smoothing as the shelf
-  // The camera of the shelf backs out to the whole shelf while the layer hides
-  // it: this many vh after the layer starts (the layer is whole by then).
-  backoutVh: 30,
-  // The pictures are mounted (and so fetched) only near the time they are
-  // needed: from `preloadVh` before the layer starts the first `firstLoad`,
-  // then always the one on screen and `ahead` more.
-  preloadVh: 150,
-  firstLoad: 2,
-  ahead: 2,
-};
-
-// Where the picture `index` is whole (fully faded in), counted from the start.
-export function stainedFrameFullAt(index: number) {
-  return stained.enterVh + index * (stained.holdVh + stained.crossVh);
-}
-// The last picture has rested; the quote starts here.
-export function stainedQuoteAt(count: number) {
-  return stainedFrameFullAt(count - 1) + stained.holdVh;
-}
-// The whole layer lasts this long (enter, the pictures, the quote, the exit).
-export function stainedTotalVh(count: number) {
-  return stainedQuoteAt(count) + stained.quote.totalVh + stained.exitVh;
-}
-
-// How many pictures to have mounted when the scroll is `vh` after the layer
-// started (negative before it). A pure function, so it is easy to test.
-export function stainedFramesToLoad(vh: number, count: number) {
-  if (vh <= -stained.preloadVh) return 0; // the page's first view is exactly here: nothing
-  if (vh < 0) return Math.min(count, stained.firstLoad); // near, not there yet
-  const first = stained.enterVh + stained.holdVh;
-  const top = vh < first ? 0 : Math.floor((vh - first) / (stained.holdVh + stained.crossVh)) + 1;
-  const showing = Math.min(count - 1, top);
-  return Math.min(count, Math.max(stained.firstLoad, showing + 1 + stained.ahead));
-}
-
-// The shelf's master timeline, in old tracks, with the layer put in at the end
-// of the PLAYING stop (where `shelf.toOverview.at` used to be).
-export function shelfLayerTimes(count: number) {
-  const start = shelf.toOverview.at;
-  const end = start + stainedTotalVh(count) / shelfVh;
-  return {
-    start,
-    end,
-    backout: start + stained.backoutVh / shelfVh,
-    // The frame buttons come, then a narrow screen pans along them to the end.
-    frames: end,
-    pan: end,
-    total: end + shelf.frames.pan.duration,
-  };
-}
-// The height of the whole shelf track in vh: its scroll plus one screen.
-// app/globals.css says the same in --spacing-shelf-scroll.
-export function shelfTrackVh(count: number) {
-  return Math.round(shelfLayerTimes(count).total * shelfVh) + 100;
-}
-// Where the Skip button scrolls to: the end of the layer's fade-out.
-export function stainedSkipTop(trackTop: number, stageHeight: number, count: number) {
-  return trackTop + (shelfLayerTimes(count).end * shelfVh * stageHeight) / 100;
 }
 
 // Scene 1, part two (tickets 24 and 25): the black and white world. After the
