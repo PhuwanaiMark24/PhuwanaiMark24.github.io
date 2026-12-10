@@ -18,6 +18,12 @@
 
 1280x650, 390x844 and 390x667: the dialog is inside the window, no horizontal overflow, page not wider than the window. Dialog 656 px wide at 1280x650 (paper 514 px high, inside the 650 px window), 390 px wide on a phone (paper 592 px at most, inside 667 px); focus starts on Close and returns to the pressed room after Esc.
 
+## Update (10 Dec 2026)
+
+- `codeUrls` now has the two public GitHub addresses the Owner gave (AI Hackathon, CEDT Capstone). Both dialogs end with the same link row (min height 48 px, `aria-label`, new tab). `/skip` shows the same links.
+- The AI Hackathon long text lost a colon earlier and read badly. It now says "My part was to collect the data, study routing algorithms and choose how to adapt them, then brief AI to write the code."
+- On a 360 px phone the swipe row now starts 8 px from the edge (`pl-2`), so the card clears the current chapter tab.
+
 ## Known limits
 
 - Portfolio has a link, so it has no dialog (its long text is still on `/skip` and in scene 5).
