@@ -508,8 +508,10 @@ test("on a phone the swipe row of rooms keeps its cards clear of the chapter tab
   const row = readFileSync("components/story/ProjectRooms.tsx", "utf8").match(/aria-label=\{projectRoomsLabel\}\s*className="([^"]+)"/)![1];
   expect(row).toContain("pr-16");
   expect(row).toContain("scroll-pr-16");
-  expect(row).toContain("pl-4");
-  expect(row).toContain("scroll-pl-4");
+  // pl-2 (8 px) is the biggest step of the scale that clears a 360 px phone (pl-4 left it 6 px short).
+  expect(row).toContain("pl-2");
+  expect(row).toContain("scroll-pl-2");
+  const leftPad = 8;
   // md and up has its own grid, with its own padding.
   expect(row).toContain("md:px-8");
   const css = readFileSync("app/globals.css", "utf8");
@@ -517,12 +519,12 @@ test("on a phone the swipe row of rooms keeps its cards clear of the chapter tab
   const activeHidden = Number(css.match(/--spacing-tab-hidden-active:\s*(\d+)px/)![1]);
   const roomWidth = Number(css.match(/--spacing-room-w:\s*(\d+)px/)![1]);
   const tabOut = tabWidth - activeHidden; // the most a tab sticks out
-  for (const width of [390, 412, 430, 480]) {
-    // The snap area runs from 16 px to (width - 64); the card is centred in it.
-    const area = width - 64 - 16;
-    const left = 16 + Math.max(0, (area - roomWidth) / 2);
+  for (const width of [360, 390, 412, 430, 480]) {
+    // The snap area runs from 8 px to (width - 64); the card is centred in it.
+    const area = width - 64 - leftPad;
+    const left = leftPad + Math.max(0, (area - roomWidth) / 2);
     expect(left + roomWidth, `${width}`).toBeLessThanOrEqual(width - tabOut);
   }
-  // A 360 px phone is 6 px short (the card is 300 px wide): the card ends 6 px under the current tab.
-  expect(16 + roomWidth - (360 - tabOut)).toBe(6);
+  // 360 px: the card ends at 308, the current tab starts at 310.
+  expect(360 - tabOut - (leftPad + roomWidth)).toBe(2);
 });

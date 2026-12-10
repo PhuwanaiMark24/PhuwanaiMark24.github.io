@@ -47,7 +47,7 @@ export default function ProjectRooms({ open, reducedMotion, onBack, rooms = stor
       <div
         role="group"
         aria-label={projectRoomsLabel}
-        className="pointer-events-auto flex w-full snap-x snap-mandatory scroll-pl-4 scroll-pr-16 items-start gap-4 overflow-x-auto py-8 pl-4 pr-16 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-8"
+        className="pointer-events-auto flex w-full snap-x snap-mandatory scroll-pl-2 scroll-pr-16 items-start gap-4 overflow-x-auto py-8 pl-2 pr-16 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-8"
       >
         {rooms.map((room, index) => (
           <div key={room.title} data-room-item data-bw-reveal className="w-room-w shrink-0 snap-center md:w-auto">
