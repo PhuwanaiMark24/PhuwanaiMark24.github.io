@@ -180,11 +180,11 @@ test("the form has three labelled fields (the label above the line, not a placeh
   expect(form().hasAttribute("novalidate")).toBe(true);
 });
 
-test("the consent label says 'I accept the privacy notice' and the link opens /privacy in a new tab", () => {
+test("the consent label says 'I accept the privacy policy' and the link opens /privacy in a new tab", () => {
   renderLetter();
 
-  expect(within(letter()).getByRole("checkbox", { name: "I accept the privacy notice" })).toBeTruthy();
-  const link = within(letter()).getByRole("link", { name: "privacy notice" });
+  expect(within(letter()).getByRole("checkbox", { name: "I accept the privacy policy" })).toBeTruthy();
+  const link = within(letter()).getByRole("link", { name: "privacy policy" });
   expect(link.getAttribute("href")).toBe("/privacy");
   expect(link.getAttribute("target")).toBe("_blank");
   expect(link.getAttribute("rel")).toBe("noopener noreferrer");
@@ -508,7 +508,7 @@ test("every control keeps 96px (scroll-mb-24) clear below it when it is scrolled
     field("your email"),
     field("say something…"),
     consentBox(),
-    within(letter()).getByRole("link", { name: "privacy notice" }),
+    within(letter()).getByRole("link", { name: "privacy policy" }),
     sendButton(),
   ];
   for (const control of controls) {

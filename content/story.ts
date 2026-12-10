@@ -164,7 +164,7 @@ export const resumeLabel = "resume.pdf ↓";
 
 // Scene 6: the form in the letter (content draft §5, confirmed by the Owner).
 // The labels are hand-lettered above the ink lines. The consent text is
-// "I accept the privacy notice"; the link is on the last two words. The arrow
+// "I accept the privacy policy"; the link is on the last two words. The arrow
 // on the stamp is an icon, not text. What comes back after a send (success,
 // failure, too many) is in content/contact.ts, shared with the /skip form.
 export const letterForm = {
@@ -172,7 +172,7 @@ export const letterForm = {
   emailLabel: "your email",
   messageLabel: "say something…",
   consentBefore: "I accept the ",
-  consentLink: "privacy notice",
+  consentLink: "privacy policy",
   send: "Send",
   sending: "Sending…",
 };
