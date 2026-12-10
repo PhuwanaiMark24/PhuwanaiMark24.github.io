@@ -180,7 +180,7 @@ export const howIWorkCard = {
 // Scene 2: "I believe". The four sentences are the Owner's own handwriting, as
 // transparent images in public/story/handwriting/ (`width` and `height` are the
 // file's real size in px). `text` is exactly what the image says: it is what a
-// screen reader and the Skip page get. Sentence 1 is also the chapter epigraph.
+// screen reader and the Skip page get. The chapter card shows only the label and the name.
 // Sentences 1 to 3 are written on two lines in the picture (the second line
 // starts further right). `split` is the % of the picture's height where the
 // first line ends (measured in the pixels: no ink crosses it to the right of
@@ -221,7 +221,6 @@ export const beliefs = [
     lineEnds: [99.4],
   },
 ];
-export const believeQuote = beliefs[0].text;
 export const notebookImageAlt =
   "An open notebook with empty cream pages and a black pen on a white desk, with a pink alarm clock, a window and a pen holder around it.";
 

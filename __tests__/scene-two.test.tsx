@@ -24,7 +24,7 @@ import {
   notebookSteps,
   notebookWipe,
 } from "@/components/story/motion";
-import { beliefs, believeQuote } from "@/content/story";
+import { beliefs } from "@/content/story";
 
 const gsapMock = vi.hoisted(() => ({
   revert: vi.fn(),
@@ -104,9 +104,8 @@ const owner = [
   "Keep moving forward, and charge in.",
 ];
 
-test("the four lines are the Owner's words, in order, and line 1 is the epigraph", () => {
+test("the four lines are the Owner's words, in order", () => {
   expect(beliefs.map((belief) => belief.text)).toEqual(owner);
-  expect(believeQuote).toBe(owner[0]);
 });
 
 test("each line is real sr-only text and its picture is hidden from a screen reader", () => {
@@ -130,14 +129,16 @@ test("the sound caption is not shown", () => {
   expect(screen.queryByText(/pen scratching/i)).toBeNull();
 });
 
-test("the chapter card has the name and the epigraph, and does not hold its own position", () => {
+test("the chapter card has only the label and the name (no epigraph), and does not hold its own position", () => {
   render(<SceneTwo reducedMotion={false} />);
 
   expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("I believe");
-  const epigraph = screen
-    .getAllByText(believeQuote)
-    .find((element) => element.className.includes("italic"));
-  expect(epigraph).toBeTruthy();
+  expect(screen.getByText("CHAPTER 02")).toBeTruthy();
+  // The first sentence is still there as sr-only text, but not as a card epigraph.
+  const italic = screen
+    .getAllByText(owner[0])
+    .filter((element) => element.className.includes("italic"));
+  expect(italic).toHaveLength(0);
   // Only the code counts: the comment above the component says the word.
   const code = readFileSync("components/story/ChapterCard.tsx", "utf8")
     .split("\n")

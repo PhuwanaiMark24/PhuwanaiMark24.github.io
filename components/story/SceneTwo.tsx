@@ -20,7 +20,7 @@ import {
   notebookSteps,
   notebookZoom,
 } from "@/components/story/motion";
-import { beliefs, believeQuote, chapterLabel, notebookImageAlt } from "@/content/story";
+import { beliefs, chapterLabel, notebookImageAlt } from "@/content/story";
 
 type SceneTwoProps = {
   reducedMotion: boolean;
@@ -241,7 +241,6 @@ export default function SceneTwo({ reducedMotion }: SceneTwoProps) {
           <ChapterCard
             label={`${chapterLabel} ${chapter.number}`}
             name={chapter.name}
-            epigraph={believeQuote}
             className="tilt-left-md relative"
           />
         </div>
