@@ -24,9 +24,12 @@ Spec: Owner's request of 10 Dec 2026. Design: `docs/v2/DESIGN-v2.md`. Follows ti
 - [x] CEDT logo (`frame-cedt.webp`, 2088x784) on the white paper of the middle black frame: `shelfLogo.spot` = left 37.81, top 43.39, width 9.92, height 18.54 (% of 2560x1429). A `bg-void` plate (the closest token to the file's near-black background) with the image `object-contain`, in the photo's layer. Not a button. Same with reduced motion.
 - [x] Gallery backdrop: the dark box around the photo is gone; the viewer is the panel's own `bg-paper`. Each photo keeps its shape (`max-h-full max-w-full`) with a thin `border-ink/20`, so white photos (chula-1) show their edge. `BookDialog` had no dark box.
 
+## Change of 10 Dec (third request)
+
+- [x] New `frame-cedt.webp` (554x554, yellow on white): no dark plate; white backing (`bg-on-accent`), `object-contain`; alt "CEDT, Computer Engineering and Digital Technology".
+
 ## Known limits
 
-- The CEDT logo is dark red / dark grey on black, so it is faint at zoom 1 (checked at 1280x650 and 390x844). No new zoom stop was added.
 - On a phone (portrait) the three frames are 1000px apart in the photo, so they come into view one after another while the camera pans; at the very end only the last frame is on screen. In the middle of the pan the others are reachable.
 - At 1280x650 the gallery dialog is a little taller than the screen (title + 70vh picture + controls), so the dialog itself scrolls a bit.
 - Checked by hand in Chrome headless on a Turbopack build in a separate worktree (the main folder was not built): 1920x1080, 1280x650, 820x1180, 390x844, 390x667, motion and reduced motion. The photo-swipe is only unit-tested (no touch device).

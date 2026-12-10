@@ -406,12 +406,12 @@ export default function SceneThree({ reducedMotion }: SceneThreeProps) {
                 loading="lazy"
                 className="object-cover"
               />
-              {/* The CEDT logo in the black frame in the middle: a dark plate on the
-                  frame's white paper, not a button. In the photo's layer, so it stays
+              {/* The CEDT logo in the frame in the middle: a white picture filling
+                  the frame's white paper (`bg-on-accent` is plain white), not a button. In the photo's layer, so it stays
                   on the frame when the camera moves. */}
               <div
                 data-shelf-logo
-                className="absolute bg-void"
+                className="absolute bg-on-accent"
                 style={{
                   left: `${shelfLogo.spot.left}%`,
                   top: `${shelfLogo.spot.top}%`,
