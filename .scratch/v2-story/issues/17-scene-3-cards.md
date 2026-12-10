@@ -1,0 +1,16 @@
+# 17: Scene 3: PLAYING and READING cards, controller ring
+
+**What to build:** PLAYING card (Palworld line) pinned, READING card (The Mountain Is You, no author), plain pulsing ring on the controller, hand label and arrow as in Figma. No game character or logo.
+
+Spec: v2 round 2 (`../spec-round2.md`). Design: `docs/v2/DESIGN-v2.md`. Draft number: 2.04.
+
+**Blocked by:** 16
+
+**Status:** not started
+
+- [ ] Only story or v1 tokens used; no arbitrary values; spacing only from the theme numbers.
+- [ ] Reduced motion: final state shown still.
+- [ ] Content added to `content/story.ts` and shown on `/skip`.
+- [ ] `npm run lint`, `npm test` and `npm run build` pass locally.
+- [ ] One browser run (see spec-round2 "Tests"); numbers and screenshots reported to the Owner.
+- [ ] Explanation (in Thai) of each new or changed component, its props and the React concept used.

@@ -56,7 +56,7 @@
 - ไม่ใส่เบอร์โทรบนเว็บ
 
 ## 6. TODO ที่เหลือของ Owner
-- belief ข้อ 2–3 (ฉาก 2) · 1 บรรทัดเกมที่เล่นจริง + หนังสือที่อ่านจริง (ฉาก 3) — ก่อนรอบ 2
+- ~~belief ข้อ 2–3 (ฉาก 2) · เกม + หนังสือ (ฉาก 3)~~ **Owner ให้แล้ว 10 ธ.ค.:** ลายมือฉาก 2 มี 4 บรรทัด (1: Anyone can build a website now. Thinking it through is different. · 2: The knowledge is free for everyone. Doing the work is what sets you apart. · 3: A website is your face. "Wow" is not enough. People should see how it works. · 4: Keep moving forward, and charge in.) เป็นภาพลายมือ · ฉาก 3: PLAYING "Palworld. Where I go to build something different." · READING "The Mountain Is You" (ชื่อเรื่องอย่างเดียว) · ข้อความป้าย "books" ใน Figma ยังรอตรวจ
 - **เนื้อหารอบ 1 (ฉาก 0, 1, 5, 6) ครบพร้อมใช้แล้ว**
 
 ## 7. หลักฐาน (ทำภายหลัง)

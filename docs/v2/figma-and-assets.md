@@ -51,7 +51,7 @@
 | `room-desk.webp` | (เดิม ไม่ใช้แล้วในโค้ด) | room-d-desk | 82 KB |
 | `room-desk-3840.webp` | 1 โต๊ะ/โน้ตบุ๊ก (3840×2143 ซูมได้ถึง 2 เท่าบนจอ 1920) | room-d-desk | 152 KB |
 | `room-notebook.webp` | 2 สมุด | room-n-notebook | 101 KB |
-| `room-shelf.webp` | 3 ชั้นหนังสือ | room-b-shelf | 308 KB |
+| `room-shelf.webp` | 3 ชั้นหนังสือ (บีบโดย Owner 10 ธ.ค.) | room-b-shelf | 228 KB |
 | `room-board.webp` | 4 กระดาน/เกียรติบัตร | room-c-board | 98 KB |
 | `room-2-sunset.webp` | 5 (1) | base2 | 211 KB |
 | `room-3-dusk.webp` | 5 (2) | base3 | 202 KB |
@@ -116,3 +116,8 @@
 - **ไม่ตรง Figma (ตั้งใจ):** (1) Figma ใช้ข้อความลายมือเป็น placeholder ไม่มี label แยก โค้ดใช้ `<label>` จริงเป็นตัวหนังสือลายมือเหนือเส้น หน้าตาเหมือนกันแต่ข้อความไม่หายตอนพิมพ์ (DESIGN.md §8 ห้ามช่องที่ไม่มี label) (2) เส้นหมึก Figma จาง (ink ~30%) คอนทราสต์เส้น 1.86:1 ต่ำกว่า 3:1 ที่ขอบควบคุมต้องมี ใช้ `border-ink/60` (4.09:1) (3) Figma มีเส้นบรรทัดซ้ำใต้ช่องข้อความ 3 เส้น ทำไม่ได้โดยไม่ใช้ gradient (ห้ามใน UI) โค้ดใช้เส้นล่างเส้นเดียวต่อช่อง (4) ข้อความ "Send →" Figma เป็นตัวอักษร Instrument Serif 26 โค้ดใช้ Special Elite 16px + ไอคอน `ArrowRight` (lucide, `aria-hidden`) ตามกฎไอคอน (5) สี error ใช้ `text-stamp` (`#b82438`, 5.81:1 บนกระดาษ) ไม่ใช่ `text-danger` สีแดงอ่อนของธีมมืด (2.56:1) (6) ไม่มี "back to the door ↑" (ตัดสินแล้วใน ticket 11) (7) ตำแหน่งป้าย resume.pdf: Figma วางข้างปุ่ม Send โค้ดคงใต้ลิงก์ (Owner ตอบ 9 ธ.ค.)
 - **token ใหม่:** `--spacing-stamp-w` 130, `--spacing-stamp-h` 60, `@utility transition-press` (transition เฉพาะ `scale`, ใช้กับแสตมป์เท่านั้น ห้ามใช้กับ element ที่ GSAP คุม) · ไม่มี token ตัวอักษรใหม่ · ค่าที่จูนด้วยตา: `active:scale-90` ที่แสตมป์ ไม่มีค่าใหม่ใน `motion.ts`
 - **วัดใน Edge (1280×650 / 390×667 / 390×844):** จดหมายสูง ~803 / 850 / 850px (กรอบรวมการเอียง) ฉากสูง 955 / 1004 / 1004px · ห้องสูงเท่าจอและไม่ขยับระหว่างเลื่อน · ปุ่ม Send อยู่เหนือลิงก์ "skip the tour" เมื่อเลื่อนสุด (เว้น 72 / 71 / 30px) · ลิงก์ทั้งสามคลิกโดนหลังซูม
+
+## ฉาก 4 — ค่าที่อ่านจาก Figma (10 ธ.ค. 2026, S4 `20:81`, get_design_context อ่านอย่างเดียว ไม่ได้ดาวน์โหลด)
+- การ์ดบทเอียง +1.5° ที่ (56,520) · ป้ายเทปครีมคอลัมน์ "To do/Doing/Done" Caveat Bold 26 (ใช้ `text-hand` 28 + bold) เอียง ±1.5° · "CERTIFICATE" Instrument Serif 34 ระยะอักษร 3 กลางที่ x 907 · ข้อความรองเกียรติบัตร Special Elite 15 (ใช้ `text-small` 14) · ตราปั๊ม 260×96 หมุน −8° เส้น 5 กับ 2 สี `stamp` ข้อความ Special Elite 34 (ระยะ 3) และ 30 (ระยะ 6) `mix-blend-multiply` ความทึบ 88% (ใช้ 90) · การ์ดเรื่อง 356×190 เอียง −1.5° หมุดแดง ข้อความ Caveat 28 บรรทัด 28
+- ไม่ใช้: "Hackathon · first competition", ลายเซ็นเบลอ 2 ช่อง, เส้นบรรทัดของการ์ด (การ์ดโตตามข้อความ)
+- Token ใหม่: `--spacing-board-scroll` (350vh), `--spacing-story-card-w` (356), `--spacing-seal-w/h` (260/96), `--tilt-left-xl` (−8°), `--tracking-cert/seal` (3/6), `--text-seal` (34), `--text-seal-sm` (30), `--text-cert-title` (34)
