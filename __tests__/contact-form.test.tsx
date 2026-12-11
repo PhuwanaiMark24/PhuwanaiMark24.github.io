@@ -12,7 +12,7 @@ import {
   within,
 } from "@testing-library/react";
 import { headers } from "next/headers";
-import Skip from "@/app/skip/page";
+import Skip from "@/app/details/page";
 import { contactCopy } from "@/content/contact";
 import { site } from "@/content/site";
 import { recordAttempt, saveMessage } from "@/lib/db";

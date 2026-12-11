@@ -217,11 +217,11 @@ test("the scenes hold no placeholder and no text from the Owner's TODO list", ()
   expect(text).not.toContain("[[TODO");
 });
 
-test("a skip the tour link leads to /skip", () => {
+test("a skip the tour link leads to /details", () => {
   render(<StoryShell />);
 
   const link = screen.getByRole("link", { name: /skip the tour/i });
-  expect(link.getAttribute("href")).toBe("/skip");
+  expect(link.getAttribute("href")).toBe("/details");
 });
 
 test("no sound button is shown in round 1", () => {
@@ -468,15 +468,15 @@ test("the story starts at the top and stops the browser from restoring an old sc
   expect(history.scrollRestoration).toBe("manual");
   expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
 
-  // Leaving the story (to /skip, /privacy ...) gives the old setting back.
+  // Leaving the story (to /details, /privacy ...) gives the old setting back.
   unmount();
   expect(history.scrollRestoration).toBe("auto");
 });
 
-test("the skip link is a next/link to /skip", () => {
+test("the skip link is a next/link to /details", () => {
   render(<StoryShell />);
 
-  expect(screen.getByRole("link", { name: /skip the tour/i }).getAttribute("href")).toBe("/skip");
+  expect(screen.getByRole("link", { name: /skip the tour/i }).getAttribute("href")).toBe("/details");
 });
 
 test("the page keeps room for the scrollbar, so the lock ending does not change the width", () => {

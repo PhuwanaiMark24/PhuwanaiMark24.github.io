@@ -18,7 +18,7 @@ type EntryDialogProps = {
 // with showModal() the browser does the hard parts: it keeps the Tab key inside
 // the dialog, closes it on Esc and makes the rest of the page unreachable.
 // All three long texts are in the page all the time (the two that are not open
-// are `hidden`), and the scene hands in the same copy as the /skip page.
+// are `hidden`), and the scene hands in the same copy as the /details page.
 export default function EntryDialog({ entries, openIndex, onClose }: EntryDialogProps) {
   // Ref: a handle to the real <dialog> element, so we can call its methods.
   const dialogRef = useRef<HTMLDialogElement>(null);

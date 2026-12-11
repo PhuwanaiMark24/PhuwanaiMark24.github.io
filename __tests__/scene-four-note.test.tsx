@@ -177,5 +177,5 @@ test("with reduced motion the button is there at once, not inert, with a still r
 });
 
 test("the details page does not show the note", () => {
-  expect(readFileSync("app/skip/page.tsx", "utf8")).not.toMatch(/stickyNote/);
+  expect(readFileSync("app/details/page.tsx", "utf8")).not.toMatch(/stickyNote/);
 });

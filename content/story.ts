@@ -6,11 +6,11 @@
 import { codeUrls } from "@/content/projects";
 
 // Navbar links of the Skip the tour page. Hrefs match the Section ids there.
-// "/skip#..." (not "#...") so the same links work from /privacy too.
+// "/details#..." (not "#...") so the same links work from /privacy too.
 export const skipNavLinks = [
-  { label: "Projects", href: "/skip#built" },
-  { label: "Timeline", href: "/skip#been" },
-  { label: "Contact", href: "/skip#contact" },
+  { label: "Projects", href: "/details#built" },
+  { label: "Timeline", href: "/details#been" },
+  { label: "Contact", href: "/details#contact" },
 ];
 
 // Scene 0: the loader (content draft §1: the loader shows quote 1 only). The
@@ -105,7 +105,7 @@ export const timeline = [
 ];
 
 // The long text of a room is the timeline entry's `long` (the same copy as the
-// /skip page and the scene 5 dialog), found by `timelineTitle`. A room that has
+// /details page and the scene 5 dialog), found by `timelineTitle`. A room that has
 // no such entry would fall back to its one line. `codeUrl` comes from
 // content/projects.ts.
 export const viewCodeLabel = "View code on GitHub";
@@ -167,7 +167,7 @@ export const resumeLabel = "resume.pdf ↓";
 // The labels are hand-lettered above the ink lines. The consent text is
 // "I accept the privacy policy"; the link is on the last two words. The arrow
 // on the stamp is an icon, not text. What comes back after a send (success,
-// failure, too many) is in content/contact.ts, shared with the /skip form.
+// failure, too many) is in content/contact.ts, shared with the /details form.
 export const letterForm = {
   nameLabel: "your name",
   emailLabel: "your email",

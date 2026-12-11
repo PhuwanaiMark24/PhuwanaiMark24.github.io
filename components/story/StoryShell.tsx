@@ -93,7 +93,7 @@ export default function StoryShell() {
   // The story always starts at the top, so the Visitor can reach the "Open the
   // door" button. The browser must not put an old scroll position back after a
   // reload or Back. This is only for the story page: the cleanup gives the old
-  // setting back when the Visitor leaves (to /skip, /privacy, ...).
+  // setting back when the Visitor leaves (to /details, /privacy, ...).
   // An exception: a page that opens half way down (a restored position, or a
   // #hash in the address) is not locked, and is not moved to the top.
   useEffect(() => {
@@ -179,7 +179,7 @@ export default function StoryShell() {
         />
       )}
       <Link
-        href="/skip"
+        href="/details"
         onClick={release}
         className="fixed bottom-4 left-8 z-30 rounded-sm bg-void/80 px-6 py-2 font-handwriting text-hand text-paper shadow-paper hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >

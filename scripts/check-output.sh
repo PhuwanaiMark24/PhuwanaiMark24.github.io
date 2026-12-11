@@ -81,13 +81,13 @@ else
   fi
 fi
 
-# 1b. The story page (v2): a <noscript> link to /skip, Open Graph tags for a
+# 1b. The story page (v2): a <noscript> link to /details, Open Graph tags for a
 #     shared link, and the og:image file must be served. `fetch /` left the page
 #     in $body above, but only if it answered 200.
 fetch /
 if [ "$status" = 200 ]; then
-  if ! echo "$body" | grep -q '<noscript>.*href="/skip"'; then
-    fail "Home page (/) has no <noscript> link to /skip. Visitors without JavaScript cannot reach the plain page (app/(story)/page.tsx)."
+  if ! echo "$body" | grep -q '<noscript>.*href="/details"'; then
+    fail "Home page (/) has no <noscript> link to /details. Visitors without JavaScript cannot reach the plain page (app/(story)/page.tsx)."
   fi
   for og in title description type image; do
     if ! echo "$body" | grep -q "<meta property=\"og:$og\" content=\"[^\"]"; then
@@ -106,17 +106,23 @@ if [ "$status" = 200 ]; then
   fi
 fi
 
-# 1c. The Skip page (/skip) holds the real text of the story. It must exist,
-#     have no Placeholder and stay indexable.
-fetch /skip
+# 1c. The details page (/details) holds the real text of the story. It must
+#     exist, have no Placeholder and stay indexable. The old /skip link must
+#     redirect to it (next.config.ts redirects).
+fetch /details
 if [ "$status" != 200 ]; then
-  fail "Skip page: GET /skip returned HTTP $status, expected 200. Check app/skip/page.tsx."
+  fail "Details page: GET /details returned HTTP $status, expected 200. Check app/details/page.tsx."
 else
-  check_no_todo /skip
+  check_no_todo /details
   if echo "$body" | grep -q "$noindex"; then
-    fail "Skip page (/skip) has a noindex directive. Remove robots noindex from app/skip/page.tsx."
+    fail "Details page (/details) has a noindex directive. Remove robots noindex from app/details/page.tsx."
   fi
 fi
+old_status=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "$base_url/skip")
+case "$old_status" in
+  30[78]\ */details) ;;
+  *) fail "Old link: GET /skip returned \"$old_status\", expected a redirect to /details. Check redirects() in next.config.ts." ;;
+esac
 
 # 1d. The nine room pictures the story uses must be served.
 for room in room-1-morning room-desk-3840 room-notebook room-shelf room-board room-2-sunset room-3-dusk room-4-night room-5-lamp; do
@@ -136,8 +142,8 @@ for picture in handwriting/hand-lg-1 handwriting/hand-lg-2 handwriting/hand-lg-3
 done
 
 # The real words of scenes 2, 3 and 4 are in the page (not only in pictures):
-# the story page, for a screen reader, and the Skip page, for everyone.
-for page in / /skip; do
+# the story page, for a screen reader, and the details page, for everyone.
+for page in / /details; do
   fetch "$page"
   if [ "$status" = 200 ]; then
     for words in "Keep moving forward, and charge in." "The Mountain Is You" "I like action RPGs where I catch monsters, fight, farm for hours, and build something new." "AI HACKATHON ROUTE OPTIMIZATION 2026"; do

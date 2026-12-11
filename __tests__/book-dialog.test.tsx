@@ -148,6 +148,6 @@ test("the description has both paragraphs, exactly, with no colon and no markup"
 });
 
 test("the details page shows the same two paragraphs", () => {
-  const page = readFileSync("app/skip/page.tsx", "utf8");
+  const page = readFileSync("app/details/page.tsx", "utf8");
   expect(page).toContain("book.description.map");
 });

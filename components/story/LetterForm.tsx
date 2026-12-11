@@ -14,7 +14,7 @@ const outline =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
 // The form in the Contact letter (scene 6). It talks to the same Server Action
-// as the form on /skip (lib/contact-action.ts: honeypot, Zod, the 3 sends an
+// as the form on /details (lib/contact-action.ts: honeypot, Zod, the 3 sends an
 // hour limit, save, notify), and shows the same texts, in the letter's look.
 // A Client Component because useActionState is a hook.
 export default function LetterForm() {

@@ -192,7 +192,7 @@ const page = {
     };
   })()`,
   leave: `(() => {
-    const link = document.querySelector('a[href="/skip"]');
+    const link = document.querySelector('a[href="/details"]');
     if (link) link.click();
     return Boolean(link);
   })()`,
@@ -290,7 +290,7 @@ await sleep(500);
 const overlayReduced = await run(page.overlay);
 if (overlayReduced) problems.push(`Next error overlay (reduced motion): ${overlayReduced}`);
 await send("Emulation.setEmulatedMedia", { features: [] });
-if (!(await run(page.leave))) problems.push('no link to "/skip": cannot leave the story');
+if (!(await run(page.leave))) problems.push('no link to "/details": cannot leave the story');
 await sleep(2500); // Leaving unmounts every scene: their cleanups run here.
 const overlayAfter = await run(page.overlay);
 if (overlayAfter) problems.push(`Next error overlay after leaving: ${overlayAfter}`);

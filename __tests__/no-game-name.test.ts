@@ -28,7 +28,7 @@ test("no string in content/*.ts names a game", () => {
 test("no source file of the story or the pages names a game", () => {
   const files = [
     ...readdirSync("components/story").map((file) => `components/story/${file}`),
-    "app/skip/page.tsx",
+    "app/details/page.tsx",
     "scripts/check-output.sh",
   ];
   for (const file of files) expect(readFileSync(file, "utf8"), file).not.toMatch(name);

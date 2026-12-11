@@ -14,7 +14,7 @@ export default function Home() {
       <noscript>
         <p>
           This site is a scroll story that needs JavaScript.{" "}
-          <a href="/skip">Read the plain version</a>
+          <a href="/details">Read the plain version</a>
         </p>
       </noscript>
       <StoryShell />

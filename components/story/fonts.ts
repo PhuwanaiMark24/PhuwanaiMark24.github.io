@@ -1,7 +1,7 @@
 import { Caveat, Instrument_Serif, Special_Elite } from "next/font/google";
 
 // Story-layer fonts (DESIGN-v2 exception E1). Only app/(story)/layout.tsx
-// imports this file, so these fonts are not downloaded by /skip, /privacy
+// imports this file, so these fonts are not downloaded by /details, /privacy
 // or /styleguide. Instrument Serif and Special Elite have one weight (400).
 export const instrumentSerif = Instrument_Serif({
   variable: "--font-instrument-serif",

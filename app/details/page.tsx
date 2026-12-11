@@ -38,7 +38,7 @@ export const metadata: Metadata = {
   title: "Skip the tour",
 };
 
-export default function Skip() {
+export default function Details() {
   return (
     <>
       <Navbar links={skipNavLinks} />

@@ -41,7 +41,7 @@ test("the Navbar links lead to the Skip the tour Sections", () => {
   const hrefs = within(nav)
     .getAllByRole("link")
     .map((link) => link.getAttribute("href"));
-  expect(hrefs).toEqual(["/skip#built", "/skip#been", "/skip#contact"]);
+  expect(hrefs).toEqual(["/details#built", "/details#been", "/details#contact"]);
 });
 
 test("Privacy page has the Footer", () => {

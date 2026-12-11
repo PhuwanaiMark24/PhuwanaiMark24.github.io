@@ -2,7 +2,7 @@
 // The Contact form itself is tested through the home page (contact-form.test).
 import { expect, test } from "vitest";
 import { render, screen, within } from "@testing-library/react";
-import Skip from "@/app/skip/page";
+import Skip from "@/app/details/page";
 import { site } from "@/content/site";
 import {
   beliefs,
@@ -53,7 +53,7 @@ test("Navbar links point only to Sections on this page", () => {
     .map((link) => link.getAttribute("href"));
   const sectionIds = screen
     .getAllByRole("region")
-    .map((section) => `/skip#${section.id}`);
+    .map((section) => `/details#${section.id}`);
   // The navbar keeps the three main links; every one must lead to a Section.
   for (const href of hrefs) expect(sectionIds).toContain(href);
 });

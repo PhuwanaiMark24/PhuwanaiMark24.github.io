@@ -20,5 +20,5 @@ test("the new sentence is exact, and the old one is nowhere in the app, componen
   for (const path of ["app", "components", "content"].flatMap(files)) {
     expect(readFileSync(path, "utf8"), path).not.toMatch(/frame in the middle of the shelf/i);
   }
-  expect(readFileSync("app/skip/page.tsx", "utf8")).toContain("shelfLogo.description");
+  expect(readFileSync("app/details/page.tsx", "utf8")).toContain("shelfLogo.description");
 });

@@ -14,10 +14,10 @@ Branch `v2-round2` into `main`. No secrets or values belong in this file.
   4. the certificate (photo dialog)
   5. long text dialogs
   6. contact form, resume, links
-- `/skip` page: the same content as plain HTML, no motion.
+- `/details` page (was `/skip`; the old link redirects here): the same content as plain HTML, no motion.
 - Reduced motion shows still pictures. All dialogs are native `<dialog>`.
 - Chapter tabs on the right edge.
-- GitHub links in the AI Hackathon and CEDT Capstone room dialogs (and on `/skip`).
+- GitHub links in the AI Hackathon and CEDT Capstone room dialogs (and on `/details`).
 - Share image and metadata: Open Graph and Twitter card, with a 1200x630 image made at build time (`app/opengraph-image.tsx`). The site address comes from `VERCEL_PROJECT_PRODUCTION_URL`, with `http://localhost:3000` as the fallback.
 - The page cannot scroll (and shows no scrollbar) until the wake-up in scene 0 ends. It is released by the end of the wake-up, a fail-safe 2 seconds after it should have ended, reduced motion, a page opened half way down (restored position or a hash), or the skip link. The room keeps the scrollbar gutter, so nothing jumps when it is released.
 - A small round hint at the bottom centre ("Keep scrolling to follow the story") after 120 seconds without any action. It is not counted while the tab is hidden, a dialog is open, or the page is at its end.
@@ -29,7 +29,7 @@ Branch `v2-round2` into `main`. No secrets or values belong in this file.
 - `feat(story): lock scrolling until the first scene wakes up`
 - `feat(story): idle scroll nudge`
 - `fix(story): clear chapter tabs on 360px room cards`
-- `feat(story): description and github link for the portfolio project room`: the Portfolio room now opens a details dialog like the other two (picture, description, GitHub link `PhuwanaiMark24.github.io`). It no longer links straight to the live site from the room. `/skip` shows all three GitHub links.
+- `feat(story): description and github link for the portfolio project room`: the Portfolio room now opens a details dialog like the other two (picture, description, GitHub link `PhuwanaiMark24.github.io`). It no longer links straight to the live site from the room. `/details` shows all three GitHub links.
 
 **Checked, no change needed**: the gallery, book, room and certificate dialogs set no z-index with GSAP (only the stained glass story dialog does, and its picture layer has its own stack), so no picture layer can cover their buttons.
 

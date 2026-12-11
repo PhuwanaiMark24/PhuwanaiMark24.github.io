@@ -19,7 +19,7 @@ test("the server HTML has a readable heading for every chapter", () => {
   }
 });
 
-test("a noscript block links to the plain page at /skip", () => {
+test("a noscript block links to the plain page at /details", () => {
   const noscript = html.match(/<noscript>[\s\S]*?<\/noscript>/)?.[0] ?? "";
-  expect(noscript).toContain('href="/skip"');
+  expect(noscript).toContain('href="/details"');
 });
