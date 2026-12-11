@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { gsap } from "@/components/story/gsap-setup";
 import { leave, particles } from "@/components/story/motion";
 import { makeParticles, particleAlpha, stepParticle } from "@/components/story/particles";
+import { markLeft } from "@/components/story/returning";
 import { leaveMessage } from "@/content/story";
 
 type LeaveOverlayProps = {
@@ -41,6 +42,7 @@ export default function LeaveOverlay({ reducedMotion }: LeaveOverlayProps) {
     const go = () => {
       if (wentRef.current) return;
       wentRef.current = true;
+      markLeft();
       router.push(detailsPath);
     };
 

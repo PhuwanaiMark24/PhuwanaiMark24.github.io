@@ -15,6 +15,7 @@ import SceneTwo from "@/components/story/SceneTwo";
 import SceneZero from "@/components/story/SceneZero";
 import ScrollNudge from "@/components/story/ScrollNudge";
 import { scrollLockFailSafeSeconds, wakeTotalSeconds } from "@/components/story/motion";
+import { markLeft, reloadPage, takeLeft } from "@/components/story/returning";
 import { useEndPush } from "@/components/story/useEndPush";
 import { useScrollLock } from "@/components/story/useScrollLock";
 import { site } from "@/content/site";
@@ -107,10 +108,30 @@ export default function StoryShell() {
   // setting back when the Visitor leaves (to /details, /privacy, ...).
   // An exception: a page that opens half way down (a restored position, or a
   // #hash in the address) is not locked, and is not moved to the top.
+  // Coming back from the details page (Back button or its link) is NOT a restored
+  // position: the browser or the router has put the old scroll place back (the
+  // end of scene 6, say), and it must not be mistaken for a Visitor who opened
+  // the page half way down. `markLeft` was written when the Visitor left; it is
+  // read once per mount (a ref, so Strict Mode's second run sees the same answer).
+  const cameBackRef = useRef<boolean | null>(null);
   useEffect(() => {
     const before = history.scrollRestoration;
     history.scrollRestoration = "manual";
-    if (window.scrollY > 0 || window.location.hash !== "") {
+    if (cameBackRef.current === null) cameBackRef.current = takeLeft();
+    let frame = 0;
+    if (cameBackRef.current) {
+      // A fresh visit: no hash, the very top, locked, the door shut. The router
+      // can put the old place back a moment after mount, so go to the top again
+      // on the next two frames.
+      if (window.location.hash !== "") {
+        history.replaceState(history.state, "", window.location.pathname + window.location.search);
+      }
+      window.scrollTo(0, 0);
+      frame = requestAnimationFrame(() => {
+        window.scrollTo(0, 0);
+        frame = requestAnimationFrame(() => window.scrollTo(0, 0));
+      });
+    } else if (window.scrollY > 0 || window.location.hash !== "") {
       // The scroll position is only known in the browser, after mount, so this
       // has to be read in an effect (reading it while rendering would not match
       // the server HTML).
@@ -120,8 +141,22 @@ export default function StoryShell() {
       window.scrollTo(0, 0);
     }
     return () => {
+      cancelAnimationFrame(frame);
       history.scrollRestoration = before;
     };
+  }, []);
+
+  // A page shown again from the browser's back/forward cache still has its old
+  // state (a lit lamp, an overlay). Start it again from scratch, from the top.
+  useEffect(() => {
+    const onShow = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      markLeft();
+      window.scrollTo(0, 0);
+      reloadPage();
+    };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
   }, []);
 
   useEffect(() => {

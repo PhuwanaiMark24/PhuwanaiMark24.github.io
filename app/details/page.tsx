@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { ExternalLink } from "lucide-react";
-import Link from "next/link";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import Card from "@/components/ui/Card";
@@ -20,6 +19,7 @@ import {
   shelfFrames,
   shelfLogo,
   shelfQuote,
+  backToStory,
   skipNavLinks,
   stainedFrames,
   stainedLabels,
@@ -48,12 +48,16 @@ export default function Details() {
             <h1 className="text-display-sm md:text-display">{site.name}</h1>
             <p className="mt-2 text-h3">{site.role}</p>
             <p className="mt-4">
-              <Link
+              {/* A plain <a>, not next/link: a full page load, so the story
+                  always starts again from its very first screen. */}
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+              <a
                 href="/"
+                aria-label={backToStory.ariaLabel}
                 className="text-accent underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
-                Back to the story
-              </Link>
+                {backToStory.label}
+              </a>
             </p>
           </div>
 

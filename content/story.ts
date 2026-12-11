@@ -509,6 +509,13 @@ export const book = {
 // One entry of `shelfFrames` (the dialog takes it as a prop).
 export type ShelfFrame = (typeof shelfFrames)[number];
 
+// The link at the top of the details page. It is a plain link (a full page
+// load), so the story always starts again from its very first screen.
+export const backToStory = {
+  label: "Back to the story",
+  ariaLabel: "Back to the story, from the very first screen",
+};
+
 // Read out by a screen reader while the page fades to black and moves to the details page.
 export const leaveMessage = "Going to the details page";
 

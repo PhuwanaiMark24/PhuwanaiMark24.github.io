@@ -47,6 +47,8 @@ beforeEach(() => {
   vi.useFakeTimers();
   router.push.mockClear();
   router.prefetch.mockClear();
+  // Leaving writes a note for the next visit (see returning.ts): start clean.
+  sessionStorage.clear();
   Object.values(fakeContext).forEach((value) => typeof value === "function" && (value as ReturnType<typeof vi.fn>).mockClear());
   HTMLCanvasElement.prototype.getContext = vi.fn(() => fakeContext) as never;
   html.style.overflow = "";
