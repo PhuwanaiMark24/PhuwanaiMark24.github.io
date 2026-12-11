@@ -29,6 +29,7 @@ If a request conflicts with BRIEF.md or DESIGN.md, stop and say so before writin
 - I read every diff. Do not commit, push or install packages without asking me first.
 - Do not invent content (names, projects, links, numbers). Use `[[TODO: ...]]` placeholders.
 - Before saying a task is done, run `npm test`, `npm run lint` and `npm run build`, and confirm they pass.
+- **Bash on Windows:** do not use pipes (`|`), semicolons (`;`), `sed` or heredocs (`<<'EOF'`) in Bash commands, because they make the subshell hang. Run one short command at a time (for example `npx vitest run` directly, without `| grep`). Create or change files only with Claude's Edit, Write and Read tools.
 
 ## Hosting and backend rules (Vercel)
 
