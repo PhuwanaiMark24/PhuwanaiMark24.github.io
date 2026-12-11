@@ -107,7 +107,7 @@ export default function Skip() {
               ))}
             </ul>
             <h3 className="mt-12 text-h3">{shelfLogo.label}</h3>
-            <p className="mt-2 text-body text-text-muted">The frame in the middle of the shelf.</p>
+            <p className="mt-2 text-body text-text-muted">{shelfLogo.description}</p>
             <Image
               src={shelfLogo.src}
               alt={shelfLogo.alt}
