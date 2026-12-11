@@ -80,7 +80,10 @@ export default function StoryShell() {
   const [leaving, setLeaving] = useState(false);
   // One lock for both reasons, so the two never undo each other.
   useScrollLock(locked || leaving);
-  useEndPush(!locked && !leaving, () => setLeaving(true));
+  // State: the lamp in scene 6 was pressed and the letter (the contact form) is
+  // there. Only then does pushing on past the end leave the story.
+  const [letterOpen, setLetterOpen] = useState(false);
+  useEndPush(!locked && !leaving && letterOpen, () => setLeaving(true));
 
   // Fail-safe: if the wake-up never ends, unlock a little after it should have.
   // The timer is cleared when the door was not pressed, and on cleanup.
@@ -242,7 +245,7 @@ export default function StoryShell() {
             ) : chapter.id === "scene-5" ? (
               <SceneFive reducedMotion={reducedMotion} />
             ) : chapter.id === "scene-6" ? (
-              <SceneSix reducedMotion={reducedMotion} />
+              <SceneSix reducedMotion={reducedMotion} onLetterOpen={setLetterOpen} />
             ) : (
               <h2 className="text-h1">
                 {chapter.number} {chapter.name}

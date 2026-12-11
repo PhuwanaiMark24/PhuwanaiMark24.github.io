@@ -8,9 +8,9 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { gsap } from "gsap";
 import LeaveOverlay from "@/components/story/LeaveOverlay";
 import StoryShell from "@/components/story/StoryShell";
-import { leave, particles } from "@/components/story/motion";
+import { lamp, leave, particles } from "@/components/story/motion";
 import { makeParticles, particleAlpha, particleCount, stepParticle } from "@/components/story/particles";
-import { leaveMessage } from "@/content/story";
+import { lampLabel, leaveMessage } from "@/content/story";
 
 const router = vi.hoisted(() => ({ push: vi.fn(), prefetch: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
@@ -199,6 +199,83 @@ test("the skip link plays the effect, locks the scroll, and goes once even if pr
   expect(router.push).toHaveBeenCalledTimes(1);
 });
 
+// The Visitor presses the lamp, and the light and the letter come.
+function lightTheLamp() {
+  fireEvent.click(screen.getByRole("button", { name: lampLabel }));
+  seconds(lamp.letter.at + 0.1);
+}
+const atTheEnd = () =>
+  Object.defineProperty(document.documentElement, "scrollHeight", { value: 400 + window.innerHeight, configurable: true });
+
+test("before the lamp is pressed, pushing past the end does nothing at all (no overlay, no lock, no push); after it, it leaves once", () => {
+  Object.defineProperty(window, "scrollY", { value: 400, configurable: true });
+  const added = vi.spyOn(window, "addEventListener");
+  render(
+    <StrictMode>
+      <StoryShell />
+    </StrictMode>,
+  );
+  atTheEnd();
+  const wheelsBefore = added.mock.calls.filter((call) => call[0] === "wheel").length;
+  for (let times = 0; times < 5; times += 1) fireEvent.wheel(window, { deltaY: 300 });
+  fireEvent.keyDown(window, { key: "PageDown" });
+  expect(overlay()).toBeNull();
+  expect(html.style.overflow).not.toBe("hidden");
+  seconds(6);
+  expect(router.push).not.toHaveBeenCalled();
+
+  // The lamp is pressed with the mouse; before the light has come it still does nothing.
+  fireEvent.click(screen.getByRole("button", { name: lampLabel }));
+  seconds(lamp.letter.at - 0.5);
+  fireEvent.wheel(window, { deltaY: 500 });
+  expect(overlay()).toBeNull();
+  seconds(1);
+  // Now the letter is there: the keys PageDown and ArrowDown count too.
+  const removed = vi.spyOn(window, "removeEventListener");
+  // The push listener was added when the letter came (and not before).
+  expect(added.mock.calls.filter((call) => call[0] === "wheel").length).toBeGreaterThan(wheelsBefore);
+  fireEvent.keyDown(window, { key: "PageDown" });
+  fireEvent.keyDown(window, { key: "ArrowDown" });
+  fireEvent.keyDown(window, { key: "ArrowDown" });
+  expect(document.querySelectorAll("[data-leave-overlay]")).toHaveLength(1);
+  expect(html.style.overflow).toBe("hidden");
+  seconds(5.1);
+  expect(router.push).toHaveBeenCalledTimes(1);
+  expect(router.push).toHaveBeenCalledWith("/details");
+  // The listener of the push was taken off when the overlay started.
+  expect(removed.mock.calls.some((call) => call[0] === "wheel")).toBe(true);
+  Object.defineProperty(document.documentElement, "scrollHeight", { value: 0, configurable: true });
+  vi.restoreAllMocks();
+});
+
+test("the skip link works before and after the lamp", () => {
+  const first = render(<StoryShell />);
+  fireEvent.click(screen.getByRole("link", { name: /skip the tour/i }));
+  expect(overlay()).toBeTruthy();
+  seconds(5.1);
+  expect(router.push).toHaveBeenCalledTimes(1);
+  first.unmount();
+  router.push.mockClear();
+
+  Object.defineProperty(window, "scrollY", { value: 400, configurable: true });
+  render(<StoryShell />);
+  lightTheLamp();
+  fireEvent.click(screen.getByRole("link", { name: /skip the tour/i }));
+  expect(overlay()).toBeTruthy();
+  seconds(5.1);
+  expect(router.push).toHaveBeenCalledTimes(1);
+});
+
+test("with reduced motion the letter is there at once, so pushing past the end works at once", () => {
+  setMedia(true);
+  Object.defineProperty(window, "scrollY", { value: 400, configurable: true });
+  render(<StoryShell />);
+  atTheEnd();
+  fireEvent.wheel(window, { deltaY: 300 });
+  expect(overlay()).toBeTruthy();
+  Object.defineProperty(document.documentElement, "scrollHeight", { value: 0, configurable: true });
+});
+
 test("pushing on past the end of scene 6 plays the same effect; just reaching the end does not", () => {
   // A page that opens half way down is not locked (like a restored position).
   Object.defineProperty(window, "scrollY", { value: 400, configurable: true });
@@ -207,6 +284,7 @@ test("pushing on past the end of scene 6 plays the same effect; just reaching th
       <StoryShell />
     </StrictMode>,
   );
+  lightTheLamp();
   expect(overlay()).toBeNull();
   // Not at the end of the page: nothing counts.
   Object.defineProperty(document.documentElement, "scrollHeight", { value: 5000, configurable: true });
@@ -230,6 +308,7 @@ test("the push is forgotten after a pause, in a form field, and while a dialog i
   Object.defineProperty(window, "scrollY", { value: 400, configurable: true });
   Object.defineProperty(document.documentElement, "scrollHeight", { value: 400 + window.innerHeight, configurable: true });
   render(<StoryShell />);
+  lightTheLamp();
   fireEvent.wheel(window, { deltaY: 200 });
   seconds(leave.endPushIdleMs / 1000 + 0.1);
   fireEvent.wheel(window, { deltaY: 200 });

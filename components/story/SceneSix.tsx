@@ -20,6 +20,10 @@ import {
 
 type SceneSixProps = {
   reducedMotion: boolean;
+  // Told when the letter can be reached (the lamp was pressed and the light has
+  // come) and again if that stops being true. The shell uses it to allow leaving
+  // by scrolling past the end only after the lamp.
+  onLetterOpen?: (open: boolean) => void;
 };
 
 const chapter = chapters[6];
@@ -50,7 +54,7 @@ const outline =
 // the Visitor does nothing, the light turns on by itself after a while. It
 // goes one way only. Before the light the letter is `inert` (no Tab, no screen
 // reader). With reduced motion the light is already on and the letter is there.
-export default function SceneSix({ reducedMotion }: SceneSixProps) {
+export default function SceneSix({ reducedMotion, onLetterOpen }: SceneSixProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const dimRef = useRef<HTMLDivElement>(null);
   const cameraRef = useRef<HTMLDivElement>(null);
@@ -202,6 +206,13 @@ export default function SceneSix({ reducedMotion }: SceneSixProps) {
       ctx.revert();
     };
   }, [reducedMotion, lit]);
+
+  // Tell the shell whether the letter can be reached (the same `openNow` that
+  // makes the letter stop being inert). On the way out it says "no".
+  useEffect(() => {
+    onLetterOpen?.(openNow);
+    return () => onLetterOpen?.(false);
+  }, [openNow, onLetterOpen]);
 
   // Effect 3: the letter can be reached now. After a press (or when the Visitor
   // was already on the lamp) the focus goes to its heading.
