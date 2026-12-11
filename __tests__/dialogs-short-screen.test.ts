@@ -21,23 +21,31 @@ test("no dialog can be taller than the visible screen, and each one scrolls insi
 });
 
 test("the pictures are sized in dvh from what is left of the screen", () => {
-  expect(css).toMatch(/--spacing-gallery-h:\s*clamp\(12rem, calc\(100dvh - 18rem\), 70dvh\)/);
+  expect(css).toMatch(/--spacing-gallery-h:\s*clamp\(10rem, calc\(100dvh - 24rem\), 50dvh\)/);
   expect(css).toMatch(/--spacing-book-cover-max-h:\s*max\(12rem, calc\(100dvh - 24rem\)\)/);
   expect(css).toMatch(/--spacing-cert-photo-h:\s*max\(10rem, calc\(100dvh - 12rem\)\)/);
   expect(css).toMatch(/--spacing-room-photo-h:\s*40dvh/);
   expect(css).not.toMatch(/--spacing-gallery-h:[^;]*[0-9]vh/);
 });
 
-test("on 650 and 667 px screens the gallery fits: title + picture + buttons + paddings <= the screen", () => {
-  const galleryH = (screen: number) => Math.min(Math.max(12 * rem, screen - 18 * rem), 0.7 * screen);
+test("the gallery fits with its caption, with no scrolling, on 390x844, 1366x768 and short screens", () => {
+  const galleryH = (screen: number) => Math.min(Math.max(10 * rem, screen - 24 * rem), 0.5 * screen);
   // Dialog padding 32, panel padding 32, title row about 80, two gaps of 16,
-  // button row 48 + counter about 24, caption about 32.
-  const around = 32 + 32 + 80 + 16 + 16 + 72 + 32;
-  for (const screen of [650, 667, 720, 844]) {
+  // button row 48 + counter about 24, and a caption of up to three lines (about 100).
+  const around = 32 + 32 + 80 + 16 + 16 + 72 + 100;
+  for (const screen of [650, 667, 720, 768, 844]) {
     expect(galleryH(screen) + around, `${screen}`).toBeLessThanOrEqual(screen);
   }
-  // The old height (70vh) did not fit at 650: 455 + 280 > 650.
-  expect(0.7 * 650 + around).toBeGreaterThan(650);
+  // The picture is about half of the screen on the two main sizes.
+  expect(galleryH(844)).toBe(422);
+  expect(galleryH(768)).toBe(384);
+});
+
+test("the gallery picture keeps its shape: it is limited by the box, never stretched", () => {
+  const body = source("PhotoGalleryDialog");
+  expect(body).toContain("h-gallery-h");
+  expect(body).toContain("h-auto max-h-full w-auto max-w-full");
+  expect(body).not.toMatch(/object-cover|h-full w-full/);
 });
 
 test("the close button stays on the screen when the dialog scrolls (sticky)", () => {

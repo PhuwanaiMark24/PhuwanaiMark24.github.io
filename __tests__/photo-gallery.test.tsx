@@ -165,8 +165,8 @@ test("the counter is for the eyes only; a polite live region tells a screen read
   fireEvent.click(next());
   expect(live().textContent).toBe(`Photo 2 of 3. ${school.photos[1].caption}`);
   fireEvent.click(next());
-  // The third photo has no caption: still "Photo 3 of 3".
-  expect(live().textContent).toBe("Photo 3 of 3. ");
+  // Every photo has a caption now, so the third one is read out too.
+  expect(live().textContent).toBe(`Photo 3 of 3. ${school.photos[2].caption}`);
 });
 
 test("the close button closes it; focus can go back to the button that opened it (the browser does that)", () => {

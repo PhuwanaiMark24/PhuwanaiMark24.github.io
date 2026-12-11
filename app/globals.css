@@ -211,13 +211,15 @@
   /* Scene 3 (Figma S3): a 500vh track for the whip-pan, two zoom stops and the
      way back to the shelf with its three frames. */
   --spacing-shelf-scroll: 500vh;
-  /* Scene 3: the photo gallery's picture is at most 70dvh high, and on a short
-     screen what is left after the title (about 80px), the buttons (about 80px),
-     the paddings and the gaps (18rem in all); at least 12rem. The book cover is at
+  /* Scene 3: the photo gallery's picture is at most 50dvh high (so it is in
+     balance with the title and the caption), and on a short screen what is left
+     after the title (about 80px), the buttons (about 80px), a caption of up to
+     three lines (about 100px), the paddings and the gaps (24rem in all); at
+     least 10rem. The book cover is at
      most 240px wide and, on a short screen, 100dvh less 24rem high. The
      certificate photo is 100dvh less 12rem high at most. dvh is the height you
      can see (vh is the tall one, with the browser's bar hidden). */
-  --spacing-gallery-h: clamp(12rem, calc(100dvh - 18rem), 70dvh);
+  --spacing-gallery-h: clamp(10rem, calc(100dvh - 24rem), 50dvh);
   --spacing-book-cover-w: 240px;
   --spacing-book-cover-max-h: max(12rem, calc(100dvh - 24rem));
   --spacing-cert-photo-h: max(10rem, calc(100dvh - 12rem));
