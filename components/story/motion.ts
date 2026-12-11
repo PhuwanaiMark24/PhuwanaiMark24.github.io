@@ -272,7 +272,10 @@ export const lamp = {
   // that stays in view (0 = left edge, 100 = right edge). 85 keeps the lamp.
   panX: 85,
   offDim: 0.9, // how black the room is before the light (1 = pitch black)
-  crossfade: 0.6, // the dark goes, the lamp photo comes
+  // The dark goes and the lamp photo comes as a circle that grows out of the
+  // lamp (`center`): a clip-path circle of radius 0 to `radius` (% of the
+  // clipped box's diagonal measure; 150 covers the photo from any lamp place).
+  reveal: { seconds: 1.4, radius: 150, ease: "power2.inOut" },
   hintFade: duration.fast, // the ring and the hint go
   ring: { low: 0.35, seconds: 1.2 }, // the ring breathes until the lamp is pressed
   bloom: { at: 0.2, duration: 1.2, from: 0.6, size: 45 }, // size: % of the photo's width

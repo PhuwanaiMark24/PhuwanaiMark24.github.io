@@ -153,8 +153,19 @@ export default function SceneSix({ reducedMotion }: SceneSixProps) {
       gsap.set(letterRef.current, { opacity: 0, y: lamp.letter.rise, scale: lamp.letter.from });
       gsap.set(tagRef.current, { y: -lamp.tag.drop });
 
-      gsap.to(dimRef.current, { opacity: 0, duration: lamp.crossfade, ease: "none" });
-      gsap.to(photoRef.current, { opacity: 1, duration: lamp.crossfade, ease: "none" });
+      // The lit room grows out of the lamp as a circle (clip-path), while the
+      // black goes. The circle is removed when it has grown (clearProps), so
+      // nothing is left on the photo; a revert removes it too.
+      const at = `${lamp.center.x}% ${lamp.center.y}%`;
+      gsap.set(photoRef.current, { clipPath: `circle(0% at ${at})` });
+      gsap.to(dimRef.current, { opacity: 0, duration: lamp.reveal.seconds, ease: lamp.reveal.ease });
+      gsap.to(photoRef.current, {
+        opacity: 1,
+        clipPath: `circle(${lamp.reveal.radius}% at ${at})`,
+        duration: lamp.reveal.seconds,
+        ease: lamp.reveal.ease,
+        clearProps: "clipPath",
+      });
       gsap.to(lampWrapRef.current, { opacity: 0, duration: lamp.hintFade, ease: "none" });
       gsap.to(bloomRef.current, {
         opacity: 1,
