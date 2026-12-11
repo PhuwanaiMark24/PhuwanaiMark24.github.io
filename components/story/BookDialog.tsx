@@ -121,6 +121,14 @@ function BookBody({ reducedMotion, onCloseClick }: BookBodyProps) {
           <p data-book-line className="mt-2 font-display text-h3 italic text-ink">
             {book.subtitle}
           </p>
+          {/* The description: left aligned even on a phone, so it is easy to read. */}
+          <div className="mt-6 space-y-4 text-left">
+            {book.description.map((paragraph) => (
+              <p key={paragraph} data-book-line className="text-body text-ink">
+                {paragraph}
+              </p>
+            ))}
+          </div>
         </div>
       </div>
     </div>

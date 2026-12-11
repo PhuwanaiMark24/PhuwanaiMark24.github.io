@@ -433,7 +433,8 @@ export const galleryLabels = {
 };
 
 // Scene 3: the book behind the READING card. Only what the Owner supplied: the
-// cover, the title, the author and the subtitle. No review, no quote.
+// cover, the title, the author, the subtitle and the two-paragraph description.
+// No review, no quote.
 export const book = {
   src: "/story/book-mountain-is-you.webp",
   width: 667,
@@ -443,6 +444,11 @@ export const book = {
   title: "The Mountain Is You",
   author: "Brianna Wiest",
   subtitle: "Transforming Self-Sabotage into Self-Mastery",
+  // Two paragraphs, shown under the subtitle (the book dialog and the details page).
+  description: [
+    "Imagine carrying a heavy backpack up a mountain and complaining that the path is far too steep. Then you open the bag and find only stones, stones you picked up and put in yourself, one by one, over many years. The job of this book is to show you those stones, so you can decide to put them down by yourself.",
+    "It is a book about self-sabotage, the habits and beliefs that quietly hold us back, and about turning them into self-mastery. It is the book I am reading right now.",
+  ],
   buttonLabel: "About this book",
   dialogLabel: "The book I am reading",
 };

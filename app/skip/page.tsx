@@ -135,6 +135,11 @@ export default function Skip() {
                     <h4 className="mt-1 text-h3">{book.title}</h4>
                     <p className="mt-2 text-body">{book.author}</p>
                     <p className="mt-2 text-body text-text-muted">{book.subtitle}</p>
+                    {book.description.map((paragraph) => (
+                      <p key={paragraph} className="mt-4 text-body">
+                        {paragraph}
+                      </p>
+                    ))}
                   </div>
                 </div>
               </Card>

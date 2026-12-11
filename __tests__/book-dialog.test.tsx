@@ -65,9 +65,9 @@ test("closed: nothing; open: status, title, author, subtitle and the cover with 
   const cover = screen.getByAltText(book.alt);
   expect(cover.getAttribute("src")).toBe("/story/book-mountain-is-you.webp");
   expect(document.querySelector("dialog")?.getAttribute("aria-label")).toBe(book.dialogLabel);
-  // Only these four lines of words (and the Close button) are in the dialog.
+  // Only these lines of words (the four lines and the description) and the Close button are in the dialog.
   const words = [...document.querySelectorAll("[data-book-line]")].map((line) => line.textContent);
-  expect(words).toEqual([book.status, book.title, book.author, book.subtitle]);
+  expect(words).toEqual([book.status, book.title, book.author, book.subtitle, ...book.description]);
 });
 
 test("the cover is at most 240px wide (a token), and rests at a small tilt set by a CSS class", () => {
@@ -93,7 +93,7 @@ test("with motion: the cover slides in, fades and turns (set + to), then the wor
   expect(inner.style.visibility).toBe("hidden");
   expect(inner.style.transform).toMatch(/translate/);
   const lines = document.querySelectorAll<HTMLElement>("[data-book-line]");
-  expect(lines).toHaveLength(4);
+  expect(lines).toHaveLength(4 + book.description.length);
   lines.forEach((line) => expect(line.style.visibility).toBe("hidden"));
 });
 
@@ -123,4 +123,31 @@ test("no CSS transition on what GSAP controls, and no gsap.from", () => {
   const source = readFileSync("components/story/BookDialog.tsx", "utf8");
   expect(source).not.toMatch(/transition/);
   expect(source).not.toMatch(/gsap\.from\(/);
+});
+
+test("the description has both paragraphs, exactly, with no colon and no markup", () => {
+  expect(book.description).toEqual([
+    "Imagine carrying a heavy backpack up a mountain and complaining that the path is far too steep. Then you open the bag and find only stones, stones you picked up and put in yourself, one by one, over many years. The job of this book is to show you those stones, so you can decide to put them down by yourself.",
+    "It is a book about self-sabotage, the habits and beliefs that quietly hold us back, and about turning them into self-mastery. It is the book I am reading right now.",
+  ]);
+  for (const paragraph of book.description) {
+    expect(paragraph).not.toContain(":");
+    expect(paragraph).not.toMatch(/[*_<>#`]/);
+  }
+
+  render(<Harness />);
+  fireEvent.click(screen.getByRole("button", { name: "open" }));
+  const dialog = document.querySelector("dialog")!;
+  for (const paragraph of book.description) {
+    expect(dialog.textContent).toContain(paragraph);
+  }
+  // It scrolls by itself on a short screen, and the close button stays on screen.
+  expect(dialog.className).toContain("max-h-dvh");
+  expect(dialog.className).toContain("overflow-y-auto");
+  expect(screen.getByRole("button", { name: "Close" }).parentElement!.className).toContain("sticky");
+});
+
+test("the details page shows the same two paragraphs", () => {
+  const page = readFileSync("app/skip/page.tsx", "utf8");
+  expect(page).toContain("book.description.map");
 });
