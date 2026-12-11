@@ -380,6 +380,9 @@ export const noteLandedAt = lastMove.at + lastMove.duration;
 // The thin glowing ring round it blinks gently: `low` is the faintest opacity,
 // `seconds` one way. With reduced motion the ring is still.
 export const noteRing = { low: 0.35, seconds: 1.1 };
+// The signature in the note's dialog fades in (`seconds`) `delay` seconds after
+// the dialog opens, when the words have been there for a moment.
+export const noteSignature = { delay: 0.6, seconds: 0.8 };
 // The box of the Post-it, and of the button over it, at a place (% of the
 // photo). One function for both, so they cannot drift apart. The centring is by
 // margins of half the size: a percent margin is a share of the container's

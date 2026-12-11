@@ -434,6 +434,7 @@ export default function SceneFour({ reducedMotion }: SceneFourProps) {
       <CertificateDialog open={viewing} onClose={() => setViewing(false)} />
       <NoteDialog
         open={reading}
+        reducedMotion={reducedMotion}
         onClose={() => {
           setReading(false);
           // The browser gives the focus back too; this makes sure of it.

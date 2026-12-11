@@ -215,6 +215,14 @@ export const howIWorkCard = {
 export const stickyNote = {
   buttonLabel: "Read the note",
   dialogLabel: "A note from me",
+  // The Owner's signature under the note (public/story/signature-ink.webp, a
+  // transparent picture; `width` and `height` are the file's real size in px).
+  signature: {
+    src: "/story/signature-ink.webp",
+    width: 1200,
+    height: 560,
+    alt: "Signature of Phuwanai",
+  },
   text: "I was really determined to make this work, and I hope everyone likes it. I put all the faith I have into it, and I hope you enjoy it too. I live by the saying that Rome wasn't built in a day.",
 };
 
