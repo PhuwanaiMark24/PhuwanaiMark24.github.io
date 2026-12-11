@@ -1,4 +1,4 @@
-// Seam A: render the home page, fill in the Contact form, send it, and check
+// Seam A: render the Skip the tour page, fill in the Contact form, send it, and check
 // what the Visitor sees. The real Server Action and the real Zod schema run.
 // Only three boundaries are mocked: the message store (lib/db), the owner
 // notifier (lib/email) and the request headers (next/headers, for a fake IP).
@@ -12,7 +12,7 @@ import {
   within,
 } from "@testing-library/react";
 import { headers } from "next/headers";
-import Home from "@/app/page";
+import Skip from "@/app/details/page";
 import { contactCopy } from "@/content/contact";
 import { site } from "@/content/site";
 import { recordAttempt, saveMessage } from "@/lib/db";
@@ -80,7 +80,7 @@ const validInput = {
 type FormInput = typeof validInput;
 
 function contactSection() {
-  return screen.getByRole("region", { name: "Contact" });
+  return screen.getByRole("region", { name: "Let's talk." });
 }
 
 // Types into each field the way a Visitor would, then presses Send.
@@ -109,7 +109,7 @@ function errorFor(field: HTMLElement) {
 }
 
 test("Contact form has labelled Name, Email and Message fields and a consent checkbox linking to /privacy", () => {
-  render(<Home />);
+  render(<Skip />);
   const contact = contactSection();
 
   expect(within(contact).getByLabelText("Name")).toBeTruthy();
@@ -124,7 +124,7 @@ test("Contact form has labelled Name, Email and Message fields and a consent che
 });
 
 test("Contact Section still has the mailto, Resume and GitHub links next to the form", () => {
-  render(<Home />);
+  render(<Skip />);
   const contact = contactSection();
 
   expect(
@@ -168,7 +168,7 @@ test.each([
 ])(
   "$case: shows its own error under the field, keeps the typed values, saves nothing",
   async ({ input, label, error }) => {
-    render(<Home />);
+    render(<Skip />);
     fillAndSend(input);
 
     const contact = contactSection();
@@ -195,7 +195,7 @@ test.each([
 );
 
 test("unchecked consent shows the consent error, keeps the typed values and saves nothing", async () => {
-  render(<Home />);
+  render(<Skip />);
   fillAndSend({ ...validInput, consent: false });
 
   const contact = contactSection();
@@ -218,7 +218,7 @@ function expectNoVisitorDataIn(logSpy: { mock: { calls: unknown[][] } }) {
 test("a valid send saves the trimmed values once, notifies the Owner once with the same Message, and shows the success message", async () => {
   saveMessageMock.mockResolvedValue(undefined);
   notifyOwnerMock.mockResolvedValue(undefined);
-  render(<Home />);
+  render(<Skip />);
   fillAndSend({
     ...validInput,
     name: "  Ada Lovelace  ",
@@ -247,7 +247,7 @@ test("when notifying fails after saving, the success message still appears and t
     new Error(`Invalid reply_to: ${validInput.email} (${validInput.name})`),
   );
   const logSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-  render(<Home />);
+  render(<Skip />);
   fillAndSend(validInput);
 
   const status = await within(contactSection()).findByRole("status");
@@ -268,7 +268,7 @@ test("while sending, the button says Sending… and is disabled", async () => {
       finishSaving = resolve;
     }),
   );
-  render(<Home />);
+  render(<Skip />);
   fillAndSend(validInput);
 
   const button = await within(contactSection()).findByRole("button", {
@@ -288,7 +288,7 @@ test("when saving fails, the failure message and a mailto link appear, no email 
   );
   // The action logs the error for Vercel logs; keep the test output clean.
   const logSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-  render(<Home />);
+  render(<Skip />);
   fillAndSend(validInput);
 
   const alert = await within(contactSection()).findByRole("alert");
@@ -322,7 +322,7 @@ function honeypot() {
 }
 
 test("the honeypot field is hidden from people and screen readers, but not from bots", () => {
-  render(<Home />);
+  render(<Skip />);
   const field = honeypot();
 
   expect(field).toBeTruthy();
@@ -339,7 +339,7 @@ test("the honeypot field is hidden from people and screen readers, but not from 
 });
 
 test("a filled honeypot shows success, but nothing is saved, sent or counted", async () => {
-  render(<Home />);
+  render(<Skip />);
   fireEvent.change(honeypot(), { target: { value: "https://spam.example" } });
   fillAndSend(validInput);
 
@@ -351,7 +351,7 @@ test("a filled honeypot shows success, but nothing is saved, sent or counted", a
 });
 
 test("the store receives a 64-character hex hash of the IP, never the raw IP", async () => {
-  render(<Home />);
+  render(<Skip />);
   await sendValidAndWait(1);
 
   const ipHash = recordAttemptMock.mock.calls[0][0];
@@ -361,7 +361,7 @@ test("the store receives a 64-character hex hash of the IP, never the raw IP", a
 
 test("the 3rd send in an hour goes through; the 4th shows the too-many-messages text with a mailto link and saves nothing", async () => {
   const logSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-  render(<Home />);
+  render(<Skip />);
 
   await sendValidAndWait(1);
   await sendValidAndWait(2);
@@ -383,7 +383,7 @@ test("the 3rd send in an hour goes through; the 4th shows the too-many-messages 
 });
 
 test("another IP is not limited by the first IP's sends", async () => {
-  render(<Home />);
+  render(<Skip />);
   await sendValidAndWait(1);
   await sendValidAndWait(2);
   await sendValidAndWait(3);
@@ -401,7 +401,7 @@ test("another IP is not limited by the first IP's sends", async () => {
 
 test("without an IP header, sends share one fixed key, so the limit still applies", async () => {
   useIp(null);
-  render(<Home />);
+  render(<Skip />);
   await sendValidAndWait(1);
   await sendValidAndWait(2);
 
@@ -413,7 +413,7 @@ test("without an IP header, sends share one fixed key, so the limit still applie
 test("without IP_HASH_SALT, the send fails safely: failure message, nothing saved, sent or counted, and no IP in the log", async () => {
   vi.stubEnv("IP_HASH_SALT", "");
   const logSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-  render(<Home />);
+  render(<Skip />);
   fillAndSend(validInput);
 
   const alert = await within(contactSection()).findByRole("alert");

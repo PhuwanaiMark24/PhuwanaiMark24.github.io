@@ -17,7 +17,7 @@ export const privacyTopics = [
   },
   {
     title: "Who processes it",
-    body: "This website relies on three third-party service providers to handle form submissions: Vercel (website hosting, which may keep standard server request logs), Supabase (PostgreSQL database hosted in Tokyo, ap-northeast-1), and Resend (delivering email notifications of your message to me).",
+    body: "This website relies on three third-party service providers to handle form submissions Vercel (website hosting, which may keep standard server request logs), Supabase (PostgreSQL database hosted in Tokyo, ap-northeast-1), and Resend (delivering email notifications of your message to me).",
   },
   {
     title: "How long I keep it",

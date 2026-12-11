@@ -3,6 +3,7 @@ import Footer from "@/components/Footer";
 import Container from "@/components/ui/Container";
 import Navbar from "@/components/ui/Navbar";
 import { privacyIntro, privacyTopics } from "@/content/privacy";
+import { skipNavLinks } from "@/content/story";
 
 // Privacy page (GLOSSARY "Privacy page", BRIEF §7.1). Static and indexable.
 // Not a Section and not linked from the Navbar; the Contact form links here.
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
 export default function Privacy() {
   return (
     <>
-      <Navbar />
+      <Navbar links={skipNavLinks} />
       <main>
         <Container>
           <div className="max-w-prose py-12 md:py-24">

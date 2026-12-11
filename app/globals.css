@@ -87,15 +87,327 @@
 
   /* Layout (DESIGN.md §4) */
   --container-page: 1120px;
+
+  /*
+   * Story tokens (docs/v2/DESIGN-v2.md §3, exceptions E3/E4).
+   * Use ONLY inside components/story/ and app/(story)/. Values come from
+   * docs/v2/figma-and-assets.md. Hex with 8 digits = colour + opacity.
+   */
+  --color-paper: #fbf6e8;
+  --color-ink: #1f2433;
+  --color-tape: #f2b04cbf; /* 75% */
+  --color-sticky-yellow: #ffe88a;
+  --color-sticky-blue: #a8d6f5;
+  --color-sticky-pink: #f5b8c9;
+  --color-sticky-green: #bfe3b5;
+  --color-stamp: #b82438;
+  --color-wood-dark: #5e3b20; /* behind the door photo, if it fails to load */
+  --color-void: #121212;
+  --color-void-mono: #171717; /* dark scenes / monochrome world */
+  --color-rule: #9ec7ebb3; /* 70% */
+
+  /* Two shadow levels: paper objects (shadow-paper) and text on images (text-shadow-image) */
+  --shadow-paper: 0 10px 22px -2px rgb(0 0 0 / 0.3);
+  --shadow-paper-lifted: 0 16px 28px -2px rgb(0 0 0 / 0.45); /* hovered paper */
+  --text-shadow-image: 0 2px 6px rgb(0 0 0 / 0.55);
+
+  /* Tilt scale (−3°…+3°), used through the tilt-* utilities below */
+  --tilt-left-lg: -3deg;
+  --tilt-left: -2deg;
+  --tilt-left-sm: -1deg;
+  --tilt-right-sm: 1deg;
+  --tilt-right: 2deg;
+  --tilt-right-lg: 3deg;
+  /* Scene 5 cards turn 1.5 degrees (Figma S5: chapter card and entries) */
+  --tilt-left-md: -1.5deg;
+  --tilt-right-md: 1.5deg;
+  /* The black and white world: how gray a gray room is (100% = no colour). */
+  --grayscale-full: 100%;
+
+  /* Hand-lettered labels (Figma: 28px). Font is Caveat until the Owner's SVG. */
+  --text-hand: 28px;
+  --text-hand--line-height: 1.2;
+  --text-hand--font-weight: 400;
+
+  /* Loader quote (Figma S0A: Instrument Serif Italic 56px, line 66px). */
+  --text-card-title: 40px; /* chapter card title (Figma S1A) */
+  --text-card-title--line-height: 1.1;
+  --text-card-title--font-weight: 400;
+  --text-hand-lg: 34px; /* "come closer" (Caveat Bold) */
+  --text-hand-lg--line-height: 1.2;
+  --text-hand-lg--font-weight: 700;
+  --text-quote: 56px;
+  --text-quote--line-height: 1.18;
+  --text-quote--font-weight: 400;
+
+  /* Scene 0 door: how strongly the door looks 3D when it swings. */
+  --perspective-door: 3600px;
+  /* The door photo (door-tall.webp) is 938x1024: taller than the screen. */
+  --aspect-door: 938 / 1024;
+  /* The door box is at least this much of the screen height. On a phone the
+     box would only be as tall as the screen, and the free edge of the swinging
+     door (it gets smaller as it moves away) left a cream gap at top and bottom. */
+  --door-min-height: 130%;
+
+  /* Scene 1 (Figma S1A): the scene is 500vh tall so the camera has room to
+     walk, zoom into the laptop and rest while the Polaroids are read; the
+     chapter card is 300px wide; the tape on it is 84x26. */
+  --spacing-desk-scroll: 500vh;
+  /* Scene 1 goes on after the zoom into the laptop: the screen fills the stage,
+     the room fades to black and white and the three project rooms show up.
+     The scene's total height is the desk part (500vh) plus 300vh of scroll
+     for the new part (--spacing-bw-scroll is that part plus one screen, so a
+     trigger that spans it scrolls exactly 300vh). Same numbers as
+     deskWorld in components/story/motion.ts (a test checks). */
+  --spacing-desk-world-scroll: 800vh;
+  --spacing-bw-scroll: 400vh;
+  --spacing-room-w: 300px;
+  --spacing-room-photo-h: 40dvh; /* the picture in a room's dialog (dvh: the visible height) */ /* a project room on a narrow screen: a swipe row */
+  --spacing-chapter-card-w: 300px;
+  --spacing-tape-w: 84px;
+  --spacing-tape-h: 26px;
+  --tracking-label: 1.5px; /* "CHAPTER 01" */
+  --tilt-right-xl: 6deg; /* the "come closer" hint */
+
+  /* Scene 1: the laptop screen drawn in the DOM, at full zoom. Its width is a
+     share of the photo's width (the photo covers the stage: the wider of the
+     stage and the stage height x 3840/2143); its shape is the real display's.
+     Same numbers as deskScreenFinalWidth and deskScreenAspect in
+     components/story/motion.ts (a test checks). */
+  --color-screen: #f7f0de;
+  --spacing-laptop-w: calc(max(100%, 100vh * 3840 / 2143) * 0.5746);
+  --aspect-laptop: 1.5065;
+
+  /* Scene 5 (Figma S5A-C): the track is 400vh so the sky has room to change
+     while the Visitor reads; an entry card is 340px wide and at least 112px
+     tall (it grows with its text); the time badge is 150x34; the entry title
+     is Instrument Serif 28px. */
+  --spacing-sky-scroll: 400vh;
+  --spacing-entry-w: 340px;
+  --spacing-entry-h: 112px;
+  --spacing-badge-w: 150px;
+  --spacing-badge-h: 34px;
+  --text-entry-title: 28px;
+  --text-entry-title--line-height: 1.2;
+  --text-entry-title--font-weight: 400;
+
+  /* Scene 6 (Figma S6): the letter is 440px wide; the lamp button is a 110px
+     circle on the lamp; the resume tag is 170x48; the glow is the colour of
+     the lit lamp in the photo. */
+  --spacing-letter-w: 440px;
+  --spacing-lamp-target: 110px;
+  --spacing-resume-w: 170px;
+  --spacing-resume-h: 48px;
+  --color-lamp-glow: #fde28e;
+  /* The Send button is a postage stamp, 130x60 (Figma S6, the letter). */
+  --spacing-stamp-w: 130px;
+  --spacing-stamp-h: 60px;
+
+  /* Scene 4 (Figma S4): the track is 350vh so the camera has room to go from
+     the kanban to the certificate and back; the story card is 356px wide; the
+     ink stamp is 260x96 and turns -8deg; its two lines are Special Elite 34px
+     and 30px; the certificate title is Instrument Serif 34px. */
+  --spacing-board-scroll: 350vh;
+  /* Scene 3 (Figma S3): a 500vh track for the whip-pan, two zoom stops and the
+     way back to the shelf with its three frames. */
+  --spacing-shelf-scroll: 500vh;
+  /* Scene 3: the photo gallery's picture is at most 50dvh high (so it is in
+     balance with the title and the caption), and on a short screen what is left
+     after the title (about 80px), the buttons (about 80px), a caption of up to
+     three lines (about 100px), the paddings and the gaps (24rem in all); at
+     least 10rem. The book cover is at
+     most 240px wide and, on a short screen, 100dvh less 24rem high. The
+     certificate photo is 100dvh less 12rem high at most. dvh is the height you
+     can see (vh is the tall one, with the browser's bar hidden). */
+  --spacing-gallery-h: clamp(10rem, calc(100dvh - 24rem), 50dvh);
+  --spacing-book-cover-w: 240px;
+  --spacing-book-cover-max-h: max(12rem, calc(100dvh - 24rem));
+  --spacing-cert-photo-h: max(10rem, calc(100dvh - 12rem));
+  /* Scene 2: a 300vh track; the handwriting is turned in motion.ts. */
+  --spacing-believe-scroll: 300vh;
+  --spacing-story-card-w: 356px;
+  --spacing-seal-w: 260px;
+  --spacing-seal-h: 96px;
+  --tilt-left-xl: -8deg;
+  --tracking-cert: 3px;
+  --tracking-seal: 6px;
+  --text-seal: 34px;
+  --text-seal--line-height: 1;
+  --text-seal--font-weight: 400;
+  --text-seal-sm: 30px;
+  --text-seal-sm--line-height: 1;
+  --text-seal-sm--font-weight: 400;
+  --text-cert-title: 34px;
+  --text-cert-title--line-height: 1.2;
+  --text-cert-title--font-weight: 400;
+
+  /* Eyelids (Figma S0B): each lid ends in a wide ellipse. */
+  --radius-ellipse: 50%;
+
+  /* Chapter tabs (Figma 1280x720): 70x50 Post-its, 12px apart, starting at
+     y=140. Only 32px peek in from the right edge (38px hidden); the active
+     tab peeks 50px (20px hidden). */
+  --spacing-tab-w: 70px;
+  --spacing-tab-h: 50px;
+  --spacing-tab-gap: 12px;
+  --spacing-tab-top: 140px;
+  --spacing-tab-hidden: 38px;
+  --spacing-tab-hidden-active: 20px;
+
+  /* Motion: durations (read by CSS and by GSAP) and two easings */
+  --duration-fast: 150ms;
+  --duration-base: 400ms;
+  --duration-slow: 900ms;
+  --ease-story-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-story-inout: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 /* Fonts come from next/font CSS variables set on <html> in layout.tsx. */
 @theme inline {
   --font-sans: var(--font-inter);
   --font-mono: var(--font-jetbrains-mono);
+  /* Story layer only: set by app/(story)/layout.tsx */
+  --font-display: var(--font-instrument-serif);
+  --font-typewriter: var(--font-special-elite);
+  --font-handwriting: var(--font-caveat);
+}
+
+/* A window that is not tall (a laptop browser is about 650px tall; Figma's
+   frame is 720). Scene 5 uses `short:` to use less height: the column starts
+   higher and the one-line summary on a card is kept for screen readers only
+   (the long text is one click away). The same height as in motion.ts: none. */
+@custom-variant short (@media (max-height: 800px));
+
+/* Duration utilities: Tailwind has no theme namespace for durations. */
+@utility duration-fast {
+  transition-duration: var(--duration-fast);
+}
+@utility duration-base {
+  transition-duration: var(--duration-base);
+}
+@utility duration-slow {
+  transition-duration: var(--duration-slow);
+}
+
+@utility min-h-door {
+  min-height: var(--door-min-height);
+}
+
+/* Hover on paper that GSAP also animates (the Polaroids): only `top` and the
+   shadow change by CSS. Never use transition-all or a transition on opacity,
+   transform, rotate, translate or scale on an element GSAP controls. */
+@utility transition-lift {
+  transition-property: top, box-shadow;
+  transition-duration: var(--duration-base);
+  transition-timing-function: var(--ease-story-out);
+}
+
+/* The Send stamp squashes when pressed: only `scale` changes, by CSS. The stamp
+   is not controlled by GSAP (only the letter around it is), so this does not
+   clash. Never use it on an element GSAP animates. */
+@utility transition-press {
+  transition-property: scale;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-story-out);
+}
+
+/* Tilt utilities: one class per step of the tilt scale. */
+@utility tilt-left-lg {
+  rotate: var(--tilt-left-lg);
+}
+@utility tilt-left {
+  rotate: var(--tilt-left);
+}
+@utility tilt-left-sm {
+  rotate: var(--tilt-left-sm);
+}
+@utility tilt-right-sm {
+  rotate: var(--tilt-right-sm);
+}
+@utility tilt-right {
+  rotate: var(--tilt-right);
+}
+@utility tilt-right-lg {
+  rotate: var(--tilt-right-lg);
+}
+@utility tilt-left-md {
+  rotate: var(--tilt-left-md);
+}
+@utility tilt-right-md {
+  rotate: var(--tilt-right-md);
+}
+@utility tilt-right-xl {
+  rotate: var(--tilt-right-xl);
+}
+@utility tilt-left-xl {
+  rotate: var(--tilt-left-xl);
+}
+
+/* Gradient exception E4 (DESIGN-v2): a soft dark edge on room images. Clear
+   until 55% of the way out, then up to 50% black at the corners. */
+@utility vignette {
+  background-image: radial-gradient(
+    ellipse at center,
+    rgb(0 0 0 / 0) 55%,
+    rgb(0 0 0 / 0.5) 100%
+  );
+}
+
+/* Gradient exception E4 (DESIGN-v2): the edge of the black and white world
+   closing in. Clear until 35% of the way out, then up to 80% black. Used on
+   one element, whose opacity GSAP scrubs from 0 to 1. */
+@utility vignette-deep {
+  background-image: radial-gradient(
+    ellipse at center,
+    rgb(0 0 0 / 0) 35%,
+    rgb(0 0 0 / 0.8) 100%
+  );
+}
+
+/* Exception E5 (DESIGN-v2): the black and white world. A project room is gray
+   by default (room-gray) and takes its colour back (room-color) on hover, on
+   keyboard focus or after a first tap. They are named so no class holds an
+   arbitrary value. `transition-tint` fades only the filter, on a picture that
+   GSAP does not control (GSAP only moves the card around it). */
+@utility room-gray {
+  filter: grayscale(var(--grayscale-full));
+}
+@utility room-color {
+  filter: grayscale(0);
+}
+@utility transition-tint {
+  transition-property: filter;
+  transition-duration: var(--duration-base);
+  transition-timing-function: var(--ease-story-out);
+}
+
+/* A project room follows the mouse a little (desktop only). The card is not
+   controlled by GSAP (only the box round it is), so `transform` may change by
+   CSS here. Never use it on an element GSAP animates. */
+@utility transition-tilt {
+  transition-property: transform, box-shadow;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-story-out);
+}
+
+/* Gradient exception E4 (DESIGN-v2): the light blooming from the lamp in scene
+   6. A soft warm circle that fades out to nothing. Used on one element only. */
+@utility lamp-bloom {
+  background-image: radial-gradient(
+    circle at center,
+    color-mix(in srgb, var(--color-lamp-glow) 60%, transparent) 0%,
+    color-mix(in srgb, var(--color-lamp-glow) 0%, transparent) 70%
+  );
 }
 
 /* Dark only: native controls and scrollbars use dark styling too. */
 :root {
   color-scheme: dark;
+}
+
+/* Keep room for the scrollbar always. The story locks scroll (overflow hidden)
+   until the door opens; without this the page would get wider or narrower when
+   the lock ends, and the scroll positions the story measured would be off. */
+html {
+  scrollbar-gutter: stable;
 }
