@@ -683,9 +683,20 @@ export const story = {
   zoom: 1.05,
   swipePx: 48,
   // The caption: the old one goes quickly, the new one comes `delaySeconds`
-  // after the picture starts to change, rising `rise` px.
-  caption: { delaySeconds: 0.4, inSeconds: 0.6, outSeconds: 0.3, rise: 8 },
-  autoAdvanceSec: 10, // counted from the end of the caption's fade in
+  // after the picture starts to change, rising `rise` px (its plate fades in
+  // over `plateSeconds`). Then it types in letter by letter: `typeCharSec` for
+  // each letter, but never longer than `typeMaxSec` in all (a long sentence
+  // types faster). Each letter fades in over `charFadeSec`.
+  caption: {
+    delaySeconds: 0.4,
+    plateSeconds: 0.4,
+    outSeconds: 0.3,
+    rise: 8,
+    typeCharSec: 0.02,
+    typeMaxSec: 2.0,
+    charFadeSec: 0.05,
+  },
+  autoAdvanceSec: 10, // counted from the end of the typing
   clickDebounceMs: 250, // a press right after a press does nothing
   preload: { first: 2, ahead: 2 },
   end: {
@@ -698,6 +709,15 @@ export const story = {
   },
   closeSeconds: 0.3, // a short fade when the Visitor closes it early
 };
+
+// The time between two letters of a caption of `count` letters: `typeCharSec`,
+// or less when that would take longer than `typeMaxSec` in all (the last
+// letter's own fade is included in the limit).
+export function typeStepSeconds(count: number) {
+  const { typeCharSec, typeMaxSec, charFadeSec } = story.caption;
+  if (count <= 1) return 0;
+  return Math.min(typeCharSec, (typeMaxSec - charFadeSec) / (count - 1));
+}
 
 // How many pictures to have loaded. Before the Visitor shows interest (focus,
 // hover, touch or press on the ring) none. Once warm, the first few. While the

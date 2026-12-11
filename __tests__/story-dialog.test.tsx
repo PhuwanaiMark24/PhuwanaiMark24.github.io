@@ -344,9 +344,19 @@ test("caption motion: the old one goes fast, the new one comes after a short del
   const out = gsapMock.to.mock.calls.find((call) => call[0] === captions[0])!;
   expect(out[1]).toMatchObject({ autoAlpha: 0, duration: story.caption.outSeconds });
   const coming = gsapMock.to.mock.calls.find((call) => call[0] === captions[1])!;
-  expect(coming[1]).toMatchObject({ autoAlpha: 1, y: 0, duration: story.caption.inSeconds, delay: story.caption.delaySeconds });
+  // The plate fades in and rises (centred on the moment the typing starts)...
+  expect(coming[1]).toMatchObject({
+    autoAlpha: 1,
+    y: 0,
+    duration: story.caption.plateSeconds,
+    delay: story.caption.delaySeconds - story.caption.plateSeconds / 2,
+  });
+  // ...and the letters come one by one after the delay (the typing).
+  const typing = gsapMock.to.mock.calls.find((call) => Array.isArray(call[0]) && call[1].delay === story.caption.delaySeconds)!;
+  expect(typing[0]).toHaveLength(stainedFrames[1].caption.length - (stainedFrames[1].caption.split(" ").length - 1));
+  expect(typing[1]).toMatchObject({ autoAlpha: 1, duration: story.caption.charFadeSec });
   expect(gsapMock.set.mock.calls.some((call) => call[0] === captions[1] && call[1].autoAlpha === 0 && call[1].y === story.caption.rise)).toBe(true);
-  expect(story.caption.outSeconds).toBeLessThan(story.caption.inSeconds);
+  expect(story.caption.outSeconds).toBeLessThan(story.caption.plateSeconds);
 });
 
 test("auto advance: 10 seconds after the caption is whole the next scene comes; not before; the count waits for the caption", () => {

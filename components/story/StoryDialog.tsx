@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import Image from "next/image";
 import { X } from "lucide-react";
 import { gsap } from "@/components/story/gsap-setup";
-import { story, storyFramesToLoad } from "@/components/story/motion";
+import { story, storyFramesToLoad, typeStepSeconds } from "@/components/story/motion";
 import { useModalDialog } from "@/components/story/useModalDialog";
 
 type StoryFrame = { src: string; width: number; height: number; desc: string; caption: string };
@@ -96,6 +96,29 @@ function StoryPicture({ frame }: { frame: StoryFrame }) {
       onLoad={() => setReady(true)}
       className={`h-full w-full object-contain transition-opacity duration-base ${ready ? "opacity-100" : "opacity-0"}`}
     />
+  );
+}
+
+// One caption cut into words (each an inline-block, so a line never breaks in
+// the middle of a word) and letters (one span each, for the typing). The whole
+// plate is aria-hidden: a screen reader gets the sentence once, from the live
+// region.
+function TypedText({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(" ").map((word, position) => (
+        <Fragment key={position}>
+          {position > 0 && " "}
+          <span className="inline-block whitespace-nowrap">
+            {Array.from(word).map((letter, place) => (
+              <span key={place} data-char>
+                {letter}
+              </span>
+            ))}
+          </span>
+        </Fragment>
+      ))}
+    </>
   );
 }
 
@@ -235,8 +258,11 @@ function StoryBody({ frames, quote, labels, reducedMotion, close }: StoryBodyPro
   }, [index, reducedMotion]);
 
   // The caption: the old one goes quickly, the new one comes a little after
-  // the picture starts to change. When it is whole, the count to the next
-  // picture can start. (With reduced motion it is just there.)
+  // the picture starts to change, then types in letter by letter. When the last
+  // letter is in, the count to the next picture can start. (With reduced motion
+  // it is just there, whole.) Everything is in one context: leaving the picture
+  // (a press, Esc, Strict Mode) reverts it, which kills every tween of this
+  // caption and clears the hidden letters.
   const captionShownRef = useRef(0);
   useLayoutEffect(() => {
     if (reducedMotion || !started || ended) return;
@@ -245,13 +271,15 @@ function StoryBody({ frames, quote, labels, reducedMotion, close }: StoryBodyPro
     const coming = captionRefs.current[index];
     const leaving = previous === index ? null : captionRefs.current[previous];
     if (!coming) return;
-    // Fail-safe: a second after the caption should be whole, make it whole.
+    // Keep the elements, not the refs, before handing anything to GSAP.
+    const letters = Array.from(coming.querySelectorAll<HTMLElement>("[data-char]"));
+    // Fail-safe: a second after the typing should be over, show the whole sentence.
     const failSafe = window.setTimeout(
       () => {
-        gsap.set(coming, { autoAlpha: 1, y: 0 });
+        gsap.set([coming, ...letters], { autoAlpha: 1, y: 0 });
         setCaptionDone(index);
       },
-      (story.caption.delaySeconds + story.caption.inSeconds + 1) * 1000,
+      (story.caption.delaySeconds + story.caption.typeMaxSec + 1) * 1000,
     );
     const ctx = gsap.context(() => {
       if (leaving) {
@@ -259,12 +287,20 @@ function StoryBody({ frames, quote, labels, reducedMotion, close }: StoryBodyPro
         gsap.to(leaving, { autoAlpha: 0, duration: story.caption.outSeconds });
       }
       gsap.set(coming, { autoAlpha: 0, y: story.caption.rise });
+      gsap.set(letters, { autoAlpha: 0 });
       gsap.to(coming, {
         autoAlpha: 1,
         y: 0,
-        duration: story.caption.inSeconds,
-        delay: story.caption.delaySeconds,
+        duration: story.caption.plateSeconds,
+        delay: story.caption.delaySeconds - story.caption.plateSeconds / 2,
         ease: "power2.out",
+      });
+      gsap.to(letters, {
+        autoAlpha: 1,
+        duration: story.caption.charFadeSec,
+        stagger: typeStepSeconds(letters.length),
+        delay: story.caption.delaySeconds,
+        ease: "none",
         onComplete: () => setCaptionDone(index),
       });
     });
@@ -473,7 +509,7 @@ function StoryBody({ frames, quote, labels, reducedMotion, close }: StoryBodyPro
                   aria-hidden="true"
                   className={`col-start-1 row-start-1 rounded-sm bg-void/70 px-4 py-2 text-center font-typewriter text-body text-on-accent md:text-h3 ${position === index && started ? "" : "invisible"}`}
                 >
-                  {frame.caption}
+                  <TypedText text={frame.caption} />
                 </p>
               ))}
             </div>

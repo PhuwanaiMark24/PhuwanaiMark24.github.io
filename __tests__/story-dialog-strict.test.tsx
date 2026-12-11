@@ -7,7 +7,7 @@ import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { gsap } from "gsap";
 import StoryDialog from "@/components/story/StoryDialog";
-import { story } from "@/components/story/motion";
+import { story, typeStepSeconds } from "@/components/story/motion";
 import { stainedFrames, stainedLabels, stainedQuote } from "@/content/story";
 
 vi.mock("next/image", () => ({
@@ -76,6 +76,8 @@ const counter = () => document.querySelector("[data-story-counter]") as HTMLElem
 const closeButton = () => screen.getByRole("button", { name: stainedLabels.close });
 const dialog = () => document.querySelector("dialog") as HTMLDialogElement;
 const curtainSeconds = story.fadeInSeconds + story.curtain.seconds + 0.1;
+// The typing of any caption is over by then (it never takes longer than typeMaxSec).
+const captionWhole = story.caption.delaySeconds + story.caption.typeMaxSec + 0.1;
 
 // Visible to a person: no hidden visibility or zero opacity on it or above it.
 function seen(element: Element | null) {
@@ -100,7 +102,7 @@ for (const strict of [false, true]) {
     expect(seen(closeButton())).toBe(true);
     expect(seen(counter())).toBe(true);
     expect(counter().textContent).toBe("1 / 11");
-    run(story.caption.delaySeconds + story.caption.inSeconds + 0.1);
+    run(captionWhole);
     const captions = document.querySelectorAll<HTMLElement>("[data-story-caption]");
     expect(seen(captions[0])).toBe(true);
     expect(captions[0].style.opacity).toBe("1");
@@ -109,11 +111,11 @@ for (const strict of [false, true]) {
   test(`${label}: a press goes to picture 2 with its caption, and with no press it goes by itself after 10 seconds`, () => {
     render(wrap(<Harness />));
     fireEvent.click(screen.getByText("open story"));
-    run(curtainSeconds + story.caption.delaySeconds + story.caption.inSeconds + 0.1);
+    run(curtainSeconds + captionWhole);
     run(story.clickDebounceMs / 1000 + 0.05);
     fireEvent.click(stage());
     expect(counter().textContent).toBe("2 / 11");
-    run(story.caption.delaySeconds + story.caption.inSeconds + 0.1);
+    run(captionWhole);
     const captions = document.querySelectorAll<HTMLElement>("[data-story-caption]");
     expect(seen(captions[1])).toBe(true);
     // No press: 10 seconds after the caption is whole, picture 3.
@@ -157,7 +159,7 @@ test("each caption is revealed once: the first one is not in view while the curt
   expect(captions().filter(inView)).toHaveLength(0);
 
   run(curtainSeconds);
-  run(story.caption.delaySeconds + story.caption.inSeconds + 0.1);
+  run(captionWhole);
   expect(captions().filter(inView)).toHaveLength(1);
   const first = captions()[0];
   // Its reveal was started once (Strict Mode's second run reverted the first).
@@ -172,11 +174,11 @@ test("each caption is revealed once: the first one is not in view while the curt
   for (let next = 1; next < stainedFrames.length; next += 1) {
     run(story.clickDebounceMs / 1000 + 0.05);
     fireEvent.click(stage());
-    run(story.caption.delaySeconds + story.caption.inSeconds + 0.1);
+    run(captionWhole);
     expect(counter().textContent).toBe(`${next + 1} / ${stainedFrames.length}`);
     expect(captions().filter(inView)).toHaveLength(1);
     expect(inView(captions()[next])).toBe(true);
-    const own = reveals(captions()[next]).filter((call) => (call[1] as gsap.TweenVars).delay === story.caption.delaySeconds);
+    const own = reveals(captions()[next]).filter((call) => (call[1] as gsap.TweenVars).delay === story.caption.delaySeconds - story.caption.plateSeconds / 2);
     expect(own).toHaveLength(1);
   }
   toSpy.mockRestore();
@@ -228,10 +230,14 @@ test("fail-safe: if the GSAP clock stops, the controls and the first caption sti
   expect(document.querySelector("[data-story-curtain]")).toBeNull();
   expect(seen(dialog())).toBe(true);
   expect(seen(stage())).toBe(true);
-  act(() => void vi.advanceTimersByTime(3000));
+  act(() => void vi.advanceTimersByTime((story.caption.delaySeconds + story.caption.typeMaxSec + 1.1) * 1000));
   const caption = document.querySelector("[data-story-caption]") as HTMLElement;
   expect(seen(caption)).toBe(true);
   expect(caption.style.opacity).toBe("1");
+  // The fail-safe shows the whole sentence: no letter is left hidden.
+  const letters = Array.from(caption.querySelectorAll<HTMLElement>("[data-char]"));
+  expect(letters.length).toBeGreaterThan(0);
+  expect(letters.every((letter) => seen(letter) && letter.style.opacity === "1")).toBe(true);
 });
 
 test("with reduced motion there is no curtain and everything is ready at once", () => {
@@ -259,4 +265,139 @@ test("the decoration never takes the pointer, and the pictures sit in their own 
   expect(source).toMatch(/pointer-events-none absolute inset-x-4 bottom-4 z-10/);
   expect(source).toMatch(/absolute right-4 top-4 z-30/);
   void stainedFrames;
+});
+
+// ---- The typewriter (real GSAP, Strict Mode) ----
+const lettersOf = (caption: HTMLElement) => Array.from(caption.querySelectorAll<HTMLElement>("[data-char]"));
+const shownLetters = (caption: HTMLElement) =>
+  lettersOf(caption).filter((letter) => letter.style.visibility !== "hidden" && letter.style.opacity !== "0");
+const plain = (text: string) => text.replace(/ /g, "");
+
+test("typewriter: the letters come one by one, in order, until the whole sentence is there (every frame, Strict Mode)", () => {
+  render(
+    <StrictMode>
+      <Harness />
+    </StrictMode>,
+  );
+  fireEvent.click(screen.getByText("open story"));
+  run(curtainSeconds);
+  for (let position = 0; position < stainedFrames.length; position += 1) {
+    const caption = document.querySelectorAll<HTMLElement>("[data-story-caption]")[position];
+    const letters = lettersOf(caption);
+    expect(letters.map((letter) => letter.textContent).join("")).toBe(plain(stainedFrames[position].caption));
+    // Just before the typing starts every letter is hidden...
+    run(story.caption.delaySeconds - 0.05);
+    expect(shownLetters(caption)).toHaveLength(0);
+    // ...part way, some are shown, always the first ones...
+    run(0.05 + 0.2);
+    const part = shownLetters(caption).length;
+    expect(part).toBeGreaterThan(0);
+    expect(part).toBeLessThan(letters.length);
+    expect(shownLetters(caption)).toEqual(letters.slice(0, part));
+    // ...and after the limit the whole sentence is there.
+    run(story.caption.typeMaxSec);
+    expect(shownLetters(caption)).toHaveLength(letters.length);
+    // The ten seconds count from now, not before.
+    run(story.autoAdvanceSec - 0.5);
+    expect(counter().textContent).toBe(`${position + 1} / 11`);
+    run(1);
+    if (position < stainedFrames.length - 1) expect(counter().textContent).toBe(`${position + 2} / 11`);
+  }
+});
+
+test("typewriter: the typing never takes longer than the limit and the step shrinks for a long sentence", () => {
+  expect(story.caption.typeCharSec).toBe(0.02);
+  expect(story.caption.typeMaxSec).toBe(2.0);
+  expect(typeStepSeconds(10)).toBe(story.caption.typeCharSec);
+  for (const frame of stainedFrames) {
+    const count = plain(frame.caption).length;
+    const total = typeStepSeconds(count) * (count - 1) + story.caption.charFadeSec;
+    expect(total).toBeLessThanOrEqual(story.caption.typeMaxSec + 1e-9);
+  }
+  expect(typeStepSeconds(500)).toBeLessThan(story.caption.typeCharSec);
+});
+
+test("typewriter: a press in the middle of the typing goes on at once and kills the old typing; the new caption types alone", () => {
+  render(
+    <StrictMode>
+      <Harness />
+    </StrictMode>,
+  );
+  fireEvent.click(screen.getByText("open story"));
+  run(curtainSeconds);
+  run(story.caption.delaySeconds + 0.3);
+  const captions = document.querySelectorAll<HTMLElement>("[data-story-caption]");
+  expect(shownLetters(captions[0]).length).toBeGreaterThan(0);
+  fireEvent.click(stage());
+  expect(counter().textContent).toBe("2 / 11");
+  // The old typing was killed: nothing of it keeps running on the old letters.
+  const tweens = gsap.getTweensOf(lettersOf(captions[0]));
+  expect(tweens.filter((tween) => tween.isActive())).toHaveLength(0);
+  run(story.caption.delaySeconds + story.caption.typeMaxSec + 0.1);
+  expect(shownLetters(captions[1])).toHaveLength(lettersOf(captions[1]).length);
+  expect(seen(captions[1])).toBe(true);
+});
+
+test("typewriter: closing in the middle of the typing leaves no letter hidden, and opening again starts clean", () => {
+  render(
+    <StrictMode>
+      <Harness />
+    </StrictMode>,
+  );
+  const opener = screen.getByText("open story");
+  fireEvent.click(opener);
+  run(curtainSeconds);
+  run(story.caption.delaySeconds + 0.3);
+  const caption = document.querySelector("[data-story-caption]") as HTMLElement;
+  expect(shownLetters(caption).length).toBeLessThan(lettersOf(caption).length);
+  fireEvent.click(closeButton());
+  run(story.closeSeconds + 0.1);
+  expect(document.querySelector("[data-story-root]")).toBeNull();
+  // The body is gone; its tweens are dead, and nothing is left running.
+  expect(gsap.getTweensOf(lettersOf(caption)).filter((tween) => tween.isActive())).toHaveLength(0);
+  fireEvent.click(opener);
+  run(curtainSeconds);
+  run(captionWhole);
+  const again = document.querySelector("[data-story-caption]") as HTMLElement;
+  expect(shownLetters(again)).toHaveLength(lettersOf(again).length);
+});
+
+test("typewriter: a screen reader gets the sentence once (the live region); the typed letters are hidden from it", () => {
+  render(
+    <StrictMode>
+      <Harness />
+    </StrictMode>,
+  );
+  fireEvent.click(screen.getByText("open story"));
+  run(curtainSeconds + captionWhole);
+  const live = document.querySelector("[data-story-live]") as HTMLElement;
+  expect(live.closest(".sr-only")).toBeTruthy();
+  expect(live.textContent).toBe(`Scene 1 of 11. ${stainedFrames[0].caption}`);
+  for (const caption of document.querySelectorAll<HTMLElement>("[data-story-caption]")) {
+    expect(caption.getAttribute("aria-hidden")).toBe("true");
+  }
+  // The visible text is the same sentence, once, in the shown caption.
+  const shown = document.querySelector("[data-story-caption]:not(.invisible)") as HTMLElement;
+  expect(shown.textContent).toBe(stainedFrames[0].caption);
+  // No other element outside the hidden captions repeats the sentence.
+  const copies = Array.from(document.querySelectorAll("dialog *")).filter(
+    (element) => element.children.length === 0 && element.textContent?.includes(stainedFrames[0].caption),
+  );
+  expect(copies).toHaveLength(1);
+});
+
+test("typewriter: with reduced motion the whole sentence is there at once, no typing, no hidden letters", () => {
+  const toSpy = vi.spyOn(gsap, "to");
+  render(
+    <StrictMode>
+      <Harness reduced />
+    </StrictMode>,
+  );
+  fireEvent.click(screen.getByText("open story"));
+  const caption = document.querySelector("[data-story-caption]") as HTMLElement;
+  expect(caption.className).not.toContain("invisible");
+  expect(shownLetters(caption)).toHaveLength(lettersOf(caption).length);
+  expect(caption.textContent).toBe(stainedFrames[0].caption);
+  expect(toSpy).not.toHaveBeenCalled();
+  toSpy.mockRestore();
 });
