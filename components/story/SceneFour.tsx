@@ -7,7 +7,7 @@ import NoteDialog from "@/components/story/NoteDialog";
 import ChapterCard from "@/components/story/ChapterCard";
 import { chapters } from "@/components/story/chapters";
 import { gsap, setupGsap } from "@/components/story/gsap-setup";
-import { board, boardPhoto, boardStops, noteLandedAt, noteRing } from "@/components/story/motion";
+import { board, boardPhoto, boardStops, noteBox, noteLandedAt, noteRing } from "@/components/story/motion";
 import {
   boardColumns,
   boardImageAlt,
@@ -366,12 +366,8 @@ export default function SceneFour({ reducedMotion }: SceneFourProps) {
               ref={sheetRef}
               data-board-sheet
               aria-hidden="true"
-              className="tilt-left-sm absolute aspect-square -translate-x-1/2 -translate-y-1/2 bg-sticky-yellow shadow-card"
-              style={{
-                width: `${board.sheet.size}%`,
-                left: `${sheetAt.x}%`,
-                top: `${sheetAt.y}%`,
-              }}
+              className="tilt-left-sm absolute aspect-square bg-sticky-yellow shadow-card"
+              style={noteBox(sheetAt)}
             />
 
             {/* The button over the yellow Post-it, where it lands in Done (the
@@ -387,17 +383,17 @@ export default function SceneFour({ reducedMotion }: SceneFourProps) {
               inert={!reducedMotion && !landed}
               aria-label={stickyNote.buttonLabel}
               onClick={() => setReading(true)}
-              className={`absolute aspect-square min-h-12 min-w-12 -translate-x-1/2 -translate-y-1/2 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${reducedMotion ? "" : "invisible"}`}
-              style={{
-                left: `${board.sheet.stops[board.sheet.stops.length - 1].x}%`,
-                top: `${board.sheet.stops[board.sheet.stops.length - 1].y}%`,
-                width: `${board.sheet.size}%`,
-              }}
+              className={`absolute aspect-square focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${reducedMotion ? "" : "invisible"}`}
+              style={noteBox(board.sheet.stops[board.sheet.stops.length - 1])}
             >
+              {/* The ring has the Post-it's own box and tilt. The button's
+                  reach (the first span) is 16px wider on every side, so it
+                  can be pressed with a finger. */}
+              <span aria-hidden="true" className="absolute -inset-4" />
               <span
                 ref={noteRingRef}
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 rounded-sm border-2 border-paper shadow-card"
+                className="tilt-left-sm pointer-events-none absolute inset-0 border-2 border-paper shadow-card"
               />
             </button>
 

@@ -79,11 +79,11 @@ const scrollTo = (value: number) => {
   act(() => onUpdate?.());
 };
 
-test("the button has the name 'Read the note' and is at least 48px (min-h-12 min-w-12), at the Done place", () => {
+test("the button has the name 'Read the note', a reach 16px wider than the note on every side, at the Done place", () => {
   render(<SceneFour reducedMotion={false} />);
   expect(stickyNote.buttonLabel).toBe("Read the note");
   expect(noteButton().getAttribute("aria-label")).toBe("Read the note");
-  expect(noteButton().className).toContain("min-h-12 min-w-12");
+  expect(noteButton().querySelector("span")!.className).toContain("-inset-4");
   const done = board.sheet.stops[board.sheet.stops.length - 1];
   expect(noteButton().style.left).toBe(`${done.x}%`);
   expect(noteButton().style.top).toBe(`${done.y}%`);

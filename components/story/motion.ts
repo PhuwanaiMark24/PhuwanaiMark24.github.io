@@ -380,6 +380,22 @@ export const noteLandedAt = lastMove.at + lastMove.duration;
 // The thin glowing ring round it blinks gently: `low` is the faintest opacity,
 // `seconds` one way. With reduced motion the ring is still.
 export const noteRing = { low: 0.35, seconds: 1.1 };
+// The box of the Post-it, and of the button over it, at a place (% of the
+// photo). One function for both, so they cannot drift apart. The centring is by
+// margins of half the size: a percent margin is a share of the container's
+// width, like the width, and the box is square, so it is exact. (A CSS
+// translate would not do: GSAP turns it into pixels of the size the box had at
+// that moment, and the Post-it then sat half its size off after a resize.)
+export function noteBox(place: { x: number; y: number }) {
+  const half = `${-board.sheet.size / 2}%`;
+  return {
+    left: `${place.x}%`,
+    top: `${place.y}%`,
+    width: `${board.sheet.size}%`,
+    marginLeft: half,
+    marginTop: half,
+  };
+}
 
 export type BoardStage = { width: number; height: number };
 
