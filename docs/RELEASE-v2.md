@@ -31,6 +31,21 @@ Branch `v2-round2` into `main`. No secrets or values belong in this file.
 - `fix(story): clear chapter tabs on 360px room cards`
 - `feat(story): description and github link for the portfolio project room`: the Portfolio room now opens a details dialog like the other two (picture, description, GitHub link `PhuwanaiMark24.github.io`). It no longer links straight to the live site from the room. `/details` shows all three GitHub links.
 
+**Final fixes round (before shipping)**
+
+- Scene 1: the "a door creaks open" subtitle now goes away with the door, before the eyes open. There is no text for the eyes-opening part in `content/story.ts`; to add one, a new key (for example `wakeCaption`) is needed.
+- Scene 2: the "come closer" arrow is shorter. It still starts at the end of the text, and its tip now stops about 61px (of a 1280px picture) before the laptop. The text itself ends on the alarm clock in the photo, so the first part of the arrow is still over the clock.
+- Book dialog and `/details`: two-paragraph description under the subtitle.
+- Game story dialog: each caption shows once (the first one used to be in view while the curtain opened, then it was hidden and played again), types in letter by letter (0.02s a letter, at most 2s), and mixes styles (`*strong*` is larger serif, `_light_` is smaller and fainter). `content/story.ts` keeps the captions with these marks; one function turns them into pieces.
+- Shelf frames: all nine photos have a caption and a new alt text. The gallery picture is at most half of the screen height, so the caption is in view without scrolling at 390x844 and 1366x768.
+- The CEDT frame in the middle of the shelf is described with your name on `/details`.
+- Scene 4: the yellow Post-it that lands in Done can be pressed ("Read the note") to read your note. The button is a transparent button with a thin blinking ring, hidden and `inert` until the Post-it has landed.
+- Scene 6: pressing the lamp now grows the lit room out of the lamp as a circle (1.4s) instead of a quick fade.
+- `/skip` is now `/details`. The old `/skip` link redirects to it (`redirects()` in `next.config.ts`, temporary 307; not middleware, not a Route Handler; `/details` is still a static page).
+- "skip the tour" and pushing on past the end of scene 6 both play a 5 second black screen with a particle burst, then go to `/details`. Esc, Enter, a click or a tap skips the wait. Reduced motion goes at once, without particles.
+
+**Texts for you to confirm** (exact words are in `content/story.ts`): the book description (2 paragraphs), the note in scene 4, the nine shelf captions (the caption of the third school photo says "inside the CRU grounds" but the photo shows a beach), the CEDT sentence, the alt texts of the three new photos (the third Building projects photo is described without any award), the status line read out while leaving ("Going to the details page"), and the labels "Read the note" and "A note from me".
+
 **Checked, no change needed**: the gallery, book, room and certificate dialogs set no z-index with GSAP (only the stained glass story dialog does, and its picture layer has its own stack), so no picture layer can cover their buttons.
 
 **Not in this PR**
@@ -75,5 +90,6 @@ Branch `v2-round2` into `main`. No secrets or values belong in this file.
 - Scroll lock: open the site on a laptop with a mouse. Before the door opens and during the wake-up there is no scrollbar and wheel, arrow keys and Space do nothing. When the eyes are fully open the scrollbar shows and scene 1 does not jump. Tab only reaches the skip link and the door button while locked.
 - Idle hint: leave the page alone for 2 minutes; the round hint appears at the bottom centre and goes away on any move or key.
 - Scene 1 is 800vh. It rests about 100vh after the Polaroids come in, on purpose, so they can be read. Shortening it needs a decision, because the camera walk is defined as shares of the same track.
+- Final fixes round, only a person can check: open `/skip` and see it land on `/details` (also `/skip#contact`); press "skip the tour" and watch the 5 seconds (particles from the middle of the screen, Esc skips); scroll to the very end of scene 6 and push on (wheel, swipe or arrow keys) to see the same effect; press the lamp and see the circle of light; in scene 4 wait for the yellow Post-it to land in Done, then press it (focus returns to it when the note closes); the typing and mixed type of the game story captions on 360px wide and on the bright pictures 2, 5 and 9; the gallery photo size at 390x844 and 1366x768; the arrow of scene 2 at 390px wide.
 - `/styleguide` is `noindex`. There is no `robots.txt` on purpose.
 - The share image uses the font built into `next/og` (no font file is in the project).
