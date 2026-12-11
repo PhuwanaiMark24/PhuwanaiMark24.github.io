@@ -370,6 +370,14 @@ export const board = {
   card: { at: 0.88, duration: 0.07, rise: 24 },
 };
 
+// The note button over the yellow Post-it is usable once the Post-it has landed
+// in Done (the end of its last move), as a share of the track.
+const lastMove = board.sheet.moves[board.sheet.moves.length - 1];
+export const noteLandedAt = lastMove.at + lastMove.duration;
+// The thin glowing ring round it blinks gently: `low` is the faintest opacity,
+// `seconds` one way. With reduced motion the ring is still.
+export const noteRing = { low: 0.35, seconds: 1.1 };
+
 export type BoardStage = { width: number; height: number };
 
 // Where the photo's box is inside the stage, in px: at least as big as the

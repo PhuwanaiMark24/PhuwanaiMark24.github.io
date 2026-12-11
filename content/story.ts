@@ -210,6 +210,14 @@ export const howIWorkCard = {
   text: "I gather the data, study the algorithm, and choose the approach. Then I brief AI to write the code, and I read it to make sure it works.",
 };
 
+// Scene 4: the yellow Post-it that lands in Done can be pressed to read the
+// Owner's own note (exact words). The details page does not show it.
+export const stickyNote = {
+  buttonLabel: "Read the note",
+  dialogLabel: "A note from me",
+  text: "I was really determined to make this work, and I hope everyone likes it. I put all the faith I have into it, and I hope you enjoy it too. I live by the saying that Rome wasn't built in a day.",
+};
+
 // Scene 2: "I believe". The four sentences are the Owner's own handwriting, as
 // transparent images in public/story/handwriting/ (`width` and `height` are the
 // file's real size in px). `text` is exactly what the image says: it is what a

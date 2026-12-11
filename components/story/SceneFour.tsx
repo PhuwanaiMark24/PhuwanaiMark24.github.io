@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import CertificateDialog from "@/components/story/CertificateDialog";
+import NoteDialog from "@/components/story/NoteDialog";
 import ChapterCard from "@/components/story/ChapterCard";
 import { chapters } from "@/components/story/chapters";
 import { gsap, setupGsap } from "@/components/story/gsap-setup";
-import { board, boardPhoto, boardStops } from "@/components/story/motion";
+import { board, boardPhoto, boardStops, noteLandedAt, noteRing } from "@/components/story/motion";
 import {
   boardColumns,
   boardImageAlt,
@@ -15,6 +16,7 @@ import {
   chapterLabel,
   howIWorkCard,
   howIWorkQuote,
+  stickyNote,
 } from "@/content/story";
 
 type SceneFourProps = {
@@ -67,6 +69,31 @@ export default function SceneFour({ reducedMotion }: SceneFourProps) {
   const chapterRef = useRef<HTMLDivElement>(null);
   // State: is the photo of the real certificate open in its dialog?
   const [viewing, setViewing] = useState(false);
+  // State: is the Owner's note open, and has the yellow Post-it landed in Done
+  // (only then can the note button be reached)?
+  const [reading, setReading] = useState(false);
+  const [landed, setLanded] = useState(false);
+  const noteButtonRef = useRef<HTMLButtonElement>(null);
+  const noteRingRef = useRef<HTMLSpanElement>(null);
+
+  // The ring round the note button blinks gently once the Post-it has landed.
+  // (With reduced motion the ring just stays there, still.)
+  useEffect(() => {
+    if (reducedMotion || !landed) return;
+    const ring = noteRingRef.current;
+    if (!ring) return;
+    const ctx = gsap.context(() => {
+      gsap.set(ring, { opacity: 1 });
+      gsap.to(ring, {
+        opacity: noteRing.low,
+        duration: noteRing.seconds,
+        ease: "sine.inOut",
+        yoyo: true,
+        repeat: -1,
+      });
+    });
+    return () => ctx.revert();
+  }, [reducedMotion, landed]);
 
   useEffect(() => {
     if (reducedMotion) return;
@@ -75,7 +102,18 @@ export default function SceneFour({ reducedMotion }: SceneFourProps) {
     // `stageRef.current` to null. The element is still a real object, so
     // reading its size cannot throw (it reads 0, which a revert ignores).
     const stage = stageRef.current;
-    if (!stage) return;
+    const noteButton = noteButtonRef.current;
+    if (!stage || !noteButton) return;
+    // Tells React when the Post-it has landed, and again if the Visitor scrolls
+    // back above it. `timeline.progress()` is the scroll's progress (the
+    // timeline lasts exactly 1). Only a change sets state.
+    let wasLanded = false;
+    const checkLanded = (progress: number) => {
+      const now = progress >= noteLandedAt;
+      if (now === wasLanded) return;
+      wasLanded = now;
+      setLanded(now);
+    };
     // The shell registers ScrollTrigger too, but a child effect runs first.
     setupGsap();
     const ctx = gsap.context(() => {
@@ -99,6 +137,8 @@ export default function SceneFour({ reducedMotion }: SceneFourProps) {
         left: `${first.x}%`,
         top: `${first.y}%`,
       });
+      // The note button is hidden (and `inert`, from React) until the Post-it lands.
+      gsap.set(noteButton, { autoAlpha: 0 });
       gsap.set(certificateRef.current, { opacity: 0, y: cert.rise });
       gsap.set(stampRef.current, { opacity: 0, scale: board.stamp.from });
       // `autoAlpha` is opacity plus `visibility: hidden` at 0, so the button on
@@ -109,6 +149,7 @@ export default function SceneFour({ reducedMotion }: SceneFourProps) {
       // directions, so scrolling back undoes it.
       const tl = gsap.timeline({
         defaults: { ease: "none" },
+        onUpdate: () => checkLanded(tl.progress()),
         scrollTrigger: {
           trigger: trackRef.current,
           start: "top top",
@@ -164,6 +205,9 @@ export default function SceneFour({ reducedMotion }: SceneFourProps) {
         );
       });
 
+      // The note button shows as the Post-it lands (and hides again on the way back).
+      tl.to(noteButton, { autoAlpha: 1, duration: 0.01 }, noteLandedAt);
+
       // The certificate text, then the stamp slams down, then the story card.
       tl.to(
         certificateRef.current,
@@ -199,7 +243,10 @@ export default function SceneFour({ reducedMotion }: SceneFourProps) {
       // progress is the scroll's progress.
       tl.to({}, { duration: 0 }, 1);
     }, trackRef);
-    return () => ctx.revert();
+    return () => {
+      ctx.revert();
+      setLanded(false);
+    };
   }, [reducedMotion]);
 
   // Where the Post-it sits before GSAP moves it (with reduced motion: in Done).
@@ -327,6 +374,33 @@ export default function SceneFour({ reducedMotion }: SceneFourProps) {
               }}
             />
 
+            {/* The button over the yellow Post-it, where it lands in Done (the
+                same named place as the last of `board.sheet.stops`). It is
+                transparent, with a thin ring round it. It is at least 48px
+                wide and high, hidden and `inert` until the Post-it has landed.
+                It sits in the photo's layer, so it follows the Post-it when
+                the camera moves, and it is under the two cards. */}
+            <button
+              ref={noteButtonRef}
+              type="button"
+              data-note-button
+              inert={!reducedMotion && !landed}
+              aria-label={stickyNote.buttonLabel}
+              onClick={() => setReading(true)}
+              className={`absolute aspect-square min-h-12 min-w-12 -translate-x-1/2 -translate-y-1/2 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${reducedMotion ? "" : "invisible"}`}
+              style={{
+                left: `${board.sheet.stops[board.sheet.stops.length - 1].x}%`,
+                top: `${board.sheet.stops[board.sheet.stops.length - 1].y}%`,
+                width: `${board.sheet.size}%`,
+              }}
+            >
+              <span
+                ref={noteRingRef}
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 rounded-sm border-2 border-paper shadow-card"
+              />
+            </button>
+
             {/* The certificate, written on the blank mat of the frame. On a
                 narrow screen it is no wider than the screen. */}
             <div
@@ -362,6 +436,14 @@ export default function SceneFour({ reducedMotion }: SceneFourProps) {
         {!reducedMotion && cards}
       </div>
       <CertificateDialog open={viewing} onClose={() => setViewing(false)} />
+      <NoteDialog
+        open={reading}
+        onClose={() => {
+          setReading(false);
+          // The browser gives the focus back too; this makes sure of it.
+          noteButtonRef.current?.focus();
+        }}
+      />
       {reducedMotion && (
         <div className="flex flex-col items-center gap-6 px-4 py-12 lg:flex-row lg:items-start lg:justify-center">
           {cards}

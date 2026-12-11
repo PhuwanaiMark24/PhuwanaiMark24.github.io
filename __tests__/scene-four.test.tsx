@@ -20,12 +20,14 @@ import {
   closeLabel,
   howIWorkCard,
   howIWorkQuote,
+  stickyNote,
 } from "@/content/story";
 
 const gsapMock = vi.hoisted(() => ({
   revert: vi.fn(),
   registerPlugin: vi.fn(),
   set: vi.fn(),
+  to: vi.fn(),
   timeline: vi.fn(),
 }));
 
@@ -37,6 +39,7 @@ vi.mock("gsap", () => ({
       return { revert: gsapMock.revert };
     },
     set: gsapMock.set,
+    to: gsapMock.to,
     timeline: gsapMock.timeline,
   },
 }));
@@ -76,15 +79,19 @@ beforeAll(() => {
 
 type Step = { kind: "to" | "fromTo"; target: unknown; vars: Record<string, unknown>; at: number };
 let steps: Step[] = [];
-let settings: { scrollTrigger: Record<string, unknown> } | null = null;
+let settings: { scrollTrigger: Record<string, unknown>; onUpdate?: () => void } | null = null;
+// The progress the fake timeline reports (the scroll's progress, 0 to 1).
+let progress = 0;
 
 beforeEach(() => {
   steps = [];
   settings = null;
+  progress = 0;
   Object.values(gsapMock).forEach((mock) => mock.mockClear());
-  gsapMock.timeline.mockImplementation((config: { scrollTrigger: Record<string, unknown> }) => {
+  gsapMock.timeline.mockImplementation((config: { scrollTrigger: Record<string, unknown>; onUpdate?: () => void }) => {
     settings = config;
     const recorder = {
+      progress: () => progress,
       to: (target: unknown, vars: Record<string, unknown>, at: number) => {
         steps.push({ kind: "to", target, vars, at });
         return recorder;
@@ -144,11 +151,12 @@ test("the picture has an alt and is lazy; Post-it and labels are hidden from a s
   for (const name of boardColumns) {
     expect(screen.getByText(name, { selector: "[aria-hidden='true']" })).toBeTruthy();
   }
-  // The only thing that can take focus is the certificate button: no link, and
-  // the closed dialog's own Close button is not reachable.
-  expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual([
-    certificateImage.buttonLabel,
-  ]);
+  // The only buttons are the note button (inert until the Post-it lands) and the
+  // certificate button: no link, and the closed dialogs' own Close buttons are
+  // not reachable.
+  expect(
+    screen.getAllByRole("button").map((button) => button.getAttribute("aria-label") ?? button.textContent),
+  ).toEqual([stickyNote.buttonLabel, certificateImage.buttonLabel]);
   expect(screen.queryAllByRole("link")).toHaveLength(0);
 });
 
