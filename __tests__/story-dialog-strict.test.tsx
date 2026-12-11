@@ -273,7 +273,14 @@ const shownLetters = (caption: HTMLElement) =>
   lettersOf(caption).filter((letter) => letter.style.visibility !== "hidden" && letter.style.opacity !== "0");
 const plain = (text: string) => text.replace(/ /g, "");
 
-test("typewriter: the letters come one by one, in order, until the whole sentence is there (every frame, Strict Mode)", () => {
+// One test for each picture (not one test that walks through all 11). Every
+// letter of a caption is a DOM element that GSAP restyles on every frame, which
+// is heavy in jsdom: the walk through all 11 took about 1.5 s on a quiet machine
+// and went over the 5 s limit on a busy one. The clock is fake, so the length of
+// each test is only the work, and one picture is about a tenth of it.
+test.each(stainedFrames.map((frame, position) => [position + 1, position] as const))(
+  "typewriter: the letters of picture %i come one by one, in order, until the whole sentence is there (Strict Mode)",
+  (_number, position) => {
   render(
     <StrictMode>
       <Harness />
@@ -281,7 +288,13 @@ test("typewriter: the letters come one by one, in order, until the whole sentenc
   );
   fireEvent.click(screen.getByText("open story"));
   run(curtainSeconds);
-  for (let position = 0; position < stainedFrames.length; position += 1) {
+  // Get to the picture with presses, one by one.
+  for (let step = 0; step < position; step += 1) {
+    run(story.clickDebounceMs / 1000 + 0.05);
+    fireEvent.click(stage());
+  }
+  expect(counter().textContent).toBe(`${position + 1} / 11`);
+  {
     const caption = document.querySelectorAll<HTMLElement>("[data-story-caption]")[position];
     const letters = lettersOf(caption);
     expect(letters.map((letter) => letter.textContent).join("")).toBe(plain(stainedFrames[position].caption));
@@ -303,7 +316,8 @@ test("typewriter: the letters come one by one, in order, until the whole sentenc
     run(1);
     if (position < stainedFrames.length - 1) expect(counter().textContent).toBe(`${position + 2} / 11`);
   }
-});
+  },
+);
 
 test("typewriter: the typing never takes longer than the limit and the step shrinks for a long sentence", () => {
   expect(story.caption.typeCharSec).toBe(0.02);
