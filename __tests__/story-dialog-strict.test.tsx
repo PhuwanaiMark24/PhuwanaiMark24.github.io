@@ -140,6 +140,48 @@ for (const strict of [false, true]) {
   });
 }
 
+test("each caption is revealed once: the first one is not in view while the curtain opens, and it plays one time", () => {
+  const toSpy = vi.spyOn(gsap, "to");
+  render(
+    <StrictMode>
+      <Harness />
+    </StrictMode>,
+  );
+  fireEvent.click(screen.getByText("open story"));
+  const captions = () => Array.from(document.querySelectorAll<HTMLElement>("[data-story-caption]"));
+  // The curtain is still closing or opening: no caption is in view yet (this was
+  // the cause of the first caption showing twice: seen, hidden, then played in).
+  const inView = (element: HTMLElement) => seen(element) && !element.className.split(" ").includes("invisible");
+  expect(captions().filter(inView)).toHaveLength(0);
+  run(story.fadeInSeconds + story.curtain.seconds * 0.5);
+  expect(captions().filter(inView)).toHaveLength(0);
+
+  run(curtainSeconds);
+  run(story.caption.delaySeconds + story.caption.inSeconds + 0.1);
+  expect(captions().filter(inView)).toHaveLength(1);
+  const first = captions()[0];
+  // Its reveal was started once (Strict Mode's second run reverted the first).
+  const reveals = (element: HTMLElement) =>
+    toSpy.mock.calls.filter((call) => call[0] === element && (call[1] as gsap.TweenVars).autoAlpha === 1);
+  expect(reveals(first).length).toBeGreaterThanOrEqual(1);
+  const afterFirst = reveals(first).length;
+  run(story.autoAdvanceSec - 1);
+  expect(reveals(first)).toHaveLength(afterFirst);
+
+  // Every following frame: one picture, one caption in view, one reveal.
+  for (let next = 1; next < stainedFrames.length; next += 1) {
+    run(story.clickDebounceMs / 1000 + 0.05);
+    fireEvent.click(stage());
+    run(story.caption.delaySeconds + story.caption.inSeconds + 0.1);
+    expect(counter().textContent).toBe(`${next + 1} / ${stainedFrames.length}`);
+    expect(captions().filter(inView)).toHaveLength(1);
+    expect(inView(captions()[next])).toBe(true);
+    const own = reveals(captions()[next]).filter((call) => (call[1] as gsap.TweenVars).delay === story.caption.delaySeconds);
+    expect(own).toHaveLength(1);
+  }
+  toSpy.mockRestore();
+});
+
 test("the close button is visible and can be pressed at once, while the curtain is still closed", () => {
   render(
     <StrictMode>

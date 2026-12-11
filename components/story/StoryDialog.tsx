@@ -457,7 +457,10 @@ function StoryBody({ frames, quote, labels, reducedMotion, close }: StoryBodyPro
           {/* The captions, one on top of the other; React says which is shown.
               Bottom and centre, above the dots, on a plain dark plate so it
               reads on a bright picture. On a phone held upright it falls in the
-              black bar under the picture. The words are real text. */}
+              black bar under the picture. The words are real text. Until the
+              curtain is open (`started`) every caption is hidden: the first one
+              used to be in view as the curtain opened, then the caption effect
+              hid it and played it again, so "At dawn" showed twice. */}
           <div className="pointer-events-none absolute inset-x-0 bottom-24 z-10 flex justify-center px-6">
             <div className="relative grid w-full max-w-sm justify-items-center md:max-w-md">
               {frames.map((frame, position) => (
@@ -468,7 +471,7 @@ function StoryBody({ frames, quote, labels, reducedMotion, close }: StoryBodyPro
                   }}
                   data-story-caption
                   aria-hidden="true"
-                  className={`col-start-1 row-start-1 rounded-sm bg-void/70 px-4 py-2 text-center font-typewriter text-body text-on-accent md:text-h3 ${position === index ? "" : "invisible"}`}
+                  className={`col-start-1 row-start-1 rounded-sm bg-void/70 px-4 py-2 text-center font-typewriter text-body text-on-accent md:text-h3 ${position === index && started ? "" : "invisible"}`}
                 >
                   {frame.caption}
                 </p>

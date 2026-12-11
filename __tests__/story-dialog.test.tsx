@@ -313,6 +313,9 @@ test("captions: every picture has its caption as real text; only the shown one i
   setup();
   const captions = Array.from(document.querySelectorAll("[data-story-caption]"));
   expect(captions.map((caption) => caption.textContent)).toEqual(stainedFrames.map((frame) => frame.caption));
+  // While the curtain is closed no caption is in view (the first one showed twice).
+  expect(captions.filter((caption) => !caption.className.includes("invisible"))).toHaveLength(0);
+  finishCurtain();
   expect(captions.filter((caption) => !caption.className.includes("invisible"))).toHaveLength(1);
   // White typewriter text on a plain dark plate with no gradient, bottom and centre, above the dots.
   const first = captions[0] as HTMLElement;
