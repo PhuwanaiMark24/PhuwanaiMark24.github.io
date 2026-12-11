@@ -7,7 +7,18 @@ import { gsap } from "@/components/story/gsap-setup";
 import { story, storyFramesToLoad, typeStepSeconds } from "@/components/story/motion";
 import { useModalDialog } from "@/components/story/useModalDialog";
 
-type StoryFrame = { src: string; width: number; height: number; desc: string; caption: string };
+// A piece of a caption and how it is drawn (see parseCaption in content/story.ts).
+type CaptionSegment = { text: string; style: "normal" | "strong" | "light" };
+// `caption` is the plain sentence (for the screen reader), `segments` the same
+// sentence cut into styled pieces (for the eyes).
+type StoryFrame = {
+  src: string;
+  width: number;
+  height: number;
+  desc: string;
+  caption: string;
+  segments: CaptionSegment[];
+};
 
 type StoryLabels = {
   story: string;
@@ -99,20 +110,48 @@ function StoryPicture({ frame }: { frame: StoryFrame }) {
   );
 }
 
+// How each kind of piece looks. Only fonts and sizes the project already has:
+// normal is the typewriter font; strong is the serif heading font (Instrument
+// Serif has one weight, so it is made stronger by SIZE, never by a fake bold),
+// larger; light is the typewriter font smaller and a little fainter (a colour
+// with alpha, because GSAP owns the opacity of each letter).
+const segmentLook = {
+  normal: "",
+  strong: "font-display text-entry-title",
+  light: "text-small text-on-accent/80 md:text-body",
+};
+
 // One caption cut into words (each an inline-block, so a line never breaks in
-// the middle of a word) and letters (one span each, for the typing). The whole
+// the middle of a word) and letters (one span each, for the typing). A word can
+// hold letters of two styles ("*dawn*,"), so the style is on each letter. A
+// space takes the style of the letters on both sides if they agree. The whole
 // plate is aria-hidden: a screen reader gets the sentence once, from the live
 // region.
-function TypedText({ text }: { text: string }) {
+function TypedText({ segments }: { segments: CaptionSegment[] }) {
+  const letters = segments.flatMap((segment) =>
+    Array.from(segment.text).map((letter) => ({ letter, style: segment.style })),
+  );
+  const words: { letter: string; style: CaptionSegment["style"] }[][] = [[]];
+  const spaces: CaptionSegment["style"][] = [];
+  letters.forEach((item, place) => {
+    if (item.letter === " ") {
+      const before = letters[place - 1]?.style;
+      const after = letters[place + 1]?.style;
+      spaces.push(before !== undefined && before === after ? before : "normal");
+      words.push([]);
+    } else {
+      words[words.length - 1].push(item);
+    }
+  });
   return (
     <>
-      {text.split(" ").map((word, position) => (
+      {words.map((word, position) => (
         <Fragment key={position}>
-          {position > 0 && " "}
+          {position > 0 && <span className={segmentLook[spaces[position - 1]]}> </span>}
           <span className="inline-block whitespace-nowrap">
-            {Array.from(word).map((letter, place) => (
-              <span key={place} data-char>
-                {letter}
+            {word.map((item, place) => (
+              <span key={place} data-char className={segmentLook[item.style] || undefined}>
+                {item.letter}
               </span>
             ))}
           </span>
@@ -509,7 +548,7 @@ function StoryBody({ frames, quote, labels, reducedMotion, close }: StoryBodyPro
                   aria-hidden="true"
                   className={`col-start-1 row-start-1 rounded-sm bg-void/70 px-4 py-2 text-center font-typewriter text-body text-on-accent md:text-h3 ${position === index && started ? "" : "invisible"}`}
                 >
-                  <TypedText text={frame.caption} />
+                  <TypedText segments={frame.segments} />
                 </p>
               ))}
             </div>

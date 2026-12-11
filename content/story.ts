@@ -277,24 +277,58 @@ export const intoCards = [
 
 // Scene 3, the game story (tickets 21 and 27): eleven stained glass pictures
 // that come after the PLAYING card, then a closing quote. The pictures are
-// decoration (alt is empty); `caption` is the line shown on the picture and the
-// main text on the Skip page (the Owner will edit these); `desc` describes the
+// decoration (alt is empty); `markup` is the line written with the marks below; `caption` (no marks) is
+// the line shown on the picture and the main text on the Skip page, and
+// `segments` is what the dialog draws (the Owner will edit these); `desc` describes the
 // picture, for a screen reader. `width` and `height` are the file's real size.
 // No name, no character and no logo from any game, anywhere.
 const stainedSize = { width: 2048, height: 1143 };
+
+// A caption is written with simple marks: *word* is strong (larger), _word_ is
+// light (smaller and fainter), the rest is normal. One function cuts it into
+// segments for the screen; `plainCaption` gives the words alone (for a screen
+// reader and the details page). A mark left over (an odd number of * or _) is a
+// typo in this file, so it throws when the page is built instead of showing on screen.
+export type CaptionStyle = "normal" | "strong" | "light";
+export type CaptionSegment = { text: string; style: CaptionStyle };
+export function parseCaption(markup: string): CaptionSegment[] {
+  const segments: CaptionSegment[] = [];
+  let from = 0;
+  for (const match of markup.matchAll(/\*([^*_]+)\*|_([^*_]+)_/g)) {
+    if (match.index > from) segments.push({ text: markup.slice(from, match.index), style: "normal" });
+    segments.push(
+      match[1] !== undefined ? { text: match[1], style: "strong" } : { text: match[2], style: "light" },
+    );
+    from = match.index + match[0].length;
+  }
+  if (from < markup.length) segments.push({ text: markup.slice(from), style: "normal" });
+  if (segments.some((segment) => /[*_]/.test(segment.text))) {
+    throw new Error(`Caption has a mark left over: ${markup}`);
+  }
+  return segments;
+}
+export const plainCaption = (markup: string) =>
+  parseCaption(markup)
+    .map((segment) => segment.text)
+    .join("");
 export const stainedFrames = [
-  { src: "/story/stained/stained-1.webp", caption: "At dawn, I stood at the foot of a mountain that looked far too tall.", desc: "At dawn a traveller in a purple cloak stands at the foot of a mountain, and a blue dragon sits on the peak." },
-  { src: "/story/stained/stained-2.webp", caption: "At noon, up on the rock, I met a dragon, and we chose to go on together.", desc: "At noon the traveller climbs the mountain and finds the dragon on the top." },
-  { src: "/story/stained/stained-3.webp", caption: "By sunset, we were flying low over the sea, side by side.", desc: "At sunset the traveller rides the dragon low over the sea." },
-  { src: "/story/stained/stained-4.webp", caption: "Night came and the sea went dark. We kept flying under the stars.", desc: "At night the dragon and the traveller fly over a dark sea under the stars and a thin moon." },
-  { src: "/story/stained/stained-5.webp", caption: "A new morning, bright and hot. A far city lay below us, and it felt like hope.", desc: "On a bright new morning they fly high above a far away city." },
-  { src: "/story/stained/stained-6.webp", caption: "We landed in a river, drank together, and rested in the cool shade of the forest.", desc: "They land in a river, drink together, and rest in the shade of the forest." },
-  { src: "/story/stained/stained-7.webp", caption: "At sunset the desert burned, and a sandstorm was always ready to strike. We kept going.", desc: "Near sunset they cross a burning desert while a sandstorm builds." },
-  { src: "/story/stained/stained-8.webp", caption: "Night again, a snowstorm, and creatures hiding in the dark. We stayed close and fought through.", desc: "In a night blizzard they push past dark shadow monsters." },
-  { src: "/story/stained/stained-9.webp", caption: "Then a mountain so high that the snow never stopped. The cold was brutal, and still we did not stop.", desc: "Before sunrise they climb a very high snow mountain through thick snow." },
-  { src: "/story/stained/stained-10.webp", caption: "At the very top, above the clouds, we finally rested and watched the aurora.", desc: "On a summit above a sea of clouds, under the northern lights, the traveller leans on the dragon to rest." },
-  { src: "/story/stained/stained-11.webp", caption: "Shooting stars crossed the sky, and a great comet with them. We made a wish, together.", desc: "Shooting stars and a huge comet cross the sky. The traveller and the dragon stand side by side, looking the same way, and the traveller prays with joined hands." },
-].map((frame) => ({ ...frame, ...stainedSize }));
+  { src: "/story/stained/stained-1.webp", markup: "At *dawn*, I stood at the foot of a *mountain* that looked _far too tall_.", desc: "At dawn a traveller in a purple cloak stands at the foot of a mountain, and a blue dragon sits on the peak." },
+  { src: "/story/stained/stained-2.webp", markup: "At *noon*, up on the rock, I met a *dragon*, and we chose to go on *together*.", desc: "At noon the traveller climbs the mountain and finds the dragon on the top." },
+  { src: "/story/stained/stained-3.webp", markup: "By *sunset*, we were flying low over the sea, _side by side_.", desc: "At sunset the traveller rides the dragon low over the sea." },
+  { src: "/story/stained/stained-4.webp", markup: "*Night* came and the sea went dark. _We kept flying under the stars._", desc: "At night the dragon and the traveller fly over a dark sea under the stars and a thin moon." },
+  { src: "/story/stained/stained-5.webp", markup: "A *new morning*, bright and hot. _A far city lay below us_, and it felt like *hope*.", desc: "On a bright new morning they fly high above a far away city." },
+  { src: "/story/stained/stained-6.webp", markup: "We landed in a *river*, drank together, and rested in the _cool shade of the forest_.", desc: "They land in a river, drink together, and rest in the shade of the forest." },
+  { src: "/story/stained/stained-7.webp", markup: "At sunset the *desert* burned, and a *sandstorm* was always ready to strike. _We kept going._", desc: "Near sunset they cross a burning desert while a sandstorm builds." },
+  { src: "/story/stained/stained-8.webp", markup: "*Night* again, a snowstorm, and creatures hiding in the dark. _We stayed close_ and fought through.", desc: "In a night blizzard they push past dark shadow monsters." },
+  { src: "/story/stained/stained-9.webp", markup: "Then a mountain so high that the *snow* never stopped. _The cold was brutal_, and still we did *not* stop.", desc: "Before sunrise they climb a very high snow mountain through thick snow." },
+  { src: "/story/stained/stained-10.webp", markup: "At the very *top*, above the clouds, we finally rested and watched the *aurora*.", desc: "On a summit above a sea of clouds, under the northern lights, the traveller leans on the dragon to rest." },
+  { src: "/story/stained/stained-11.webp", markup: "*Shooting stars* crossed the sky, and a great *comet* with them. We made a wish, *together*.", desc: "Shooting stars and a huge comet cross the sky. The traveller and the dragon stand side by side, looking the same way, and the traveller prays with joined hands." },
+].map(({ markup, ...frame }) => ({
+  ...frame,
+  ...stainedSize,
+  caption: plainCaption(markup),
+  segments: parseCaption(markup),
+}));
 // The closing quote, two lines, as the Owner confirmed (the Thai original is
 // "เรื่องราวที่ดูเหมือนจะจบลง และสมหวัง แต่สำหรับผมและคู่หู มันกำลังเริ่มต้นต่างหาก").
 export const stainedQuote = [
