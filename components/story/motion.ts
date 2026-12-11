@@ -721,6 +721,50 @@ export const story = {
   closeSeconds: 0.3, // a short fade when the Visitor closes it early
 };
 
+// Leaving the story for the details page (the "skip the tour" link, or pushing
+// on past the end of scene 6): the screen fades to black (`fadeSeconds`), then
+// particles burst from the middle of the screen, slow down and fade. After
+// `totalSeconds` the page goes to /details; if the animation never reports it,
+// `failSafeSeconds` does it. A press, a click, a tap, Esc or Enter skips the wait
+// (not in the first `skipGraceMs`, so the click that started it cannot skip it).
+// Pushing on past the end: `endPushPx` of wheel, swipe or arrow keys (all
+// counted together, forgotten after `endPushIdleMs` without a push).
+export const leave = {
+  fadeSeconds: 0.4,
+  totalSeconds: 5,
+  failSafeSeconds: 5.5,
+  skipGraceMs: 250,
+  endPushPx: 240,
+  endPushIdleMs: 800,
+  reducedFadeSeconds: 0,
+};
+// The particles. Their number follows the screen's area, with a ceiling (lower
+// on a phone). `speed` is a share of the screen's short side per second, `drag`
+// slows them (1/s), `life` is how long one lives, `spawnSpread` is how long the
+// births are spread (so the burst keeps going), `size` is in px, `dprMax` limits
+// the canvas's pixel ratio, `maxStep` keeps one slow frame from jumping.
+export const particles = {
+  desktopMax: 220,
+  mobileMax: 90,
+  mobileBelowPx: 768,
+  areaPerParticle: 9000,
+  speed: { min: 0.15, max: 0.85 },
+  drag: 1.4,
+  life: { min: 2.2, max: 3.4 },
+  spawnSpread: 1.5,
+  size: { min: 2, max: 6 },
+  dprMax: 2,
+  maxStep: 0.05,
+  // The token names that colour them (read with getComputedStyle).
+  colors: [
+    "--color-paper",
+    "--color-sticky-yellow",
+    "--color-sticky-blue",
+    "--color-sticky-pink",
+    "--color-sticky-green",
+  ],
+};
+
 // The time between two letters of a caption of `count` letters: `typeCharSec`,
 // or less when that would take longer than `typeMaxSec` in all (the last
 // letter's own fade is included in the limit).

@@ -11,6 +11,12 @@ import {
 } from "@/components/story/motion";
 import { loaderImageAlt, openDoorLabel } from "@/content/story";
 
+// The way out of the story uses the router (it is only used when it plays).
+vi.mock("next/navigation", () => {
+  const router = { push: vi.fn(), prefetch: vi.fn() };
+  return { useRouter: () => router };
+});
+
 vi.mock("next/image", () => ({
   default: forwardRef(function MockImage(
     props: { src: string; alt: string; className?: string; onLoad?: () => void; onError?: () => void },
@@ -119,11 +125,16 @@ test("a page that opens half way down (scrollY > 0, or a hash) is not locked", (
   expect(locked()).toBe(false);
 });
 
-test("pressing the skip link unlocks", () => {
-  mount();
+test("pressing the skip link ends the door lock, and the way out locks the page while it plays", () => {
+  const view = mount();
   expect(locked()).toBe(true);
   fireEvent.click(screen.getByRole("link", { name: /skip the tour/i }));
-  expect(locked()).toBe(false);
+  // The door lock is released; the leaving effect holds the one lock (not two
+  // that undo each other) until the page goes away.
+  expect(document.querySelector("[data-leave-overlay]")).toBeTruthy();
+  expect(locked()).toBe(true);
+  view.unmount();
+  expect(html.style.overflow).toBe("");
 });
 
 test("unmount removes the lock, also in the middle of the wake-up", () => {

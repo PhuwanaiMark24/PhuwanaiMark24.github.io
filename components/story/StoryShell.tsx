@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import ChapterNav from "@/components/story/ChapterNav";
+import LeaveOverlay from "@/components/story/LeaveOverlay";
 import { chapters } from "@/components/story/chapters";
 import { gsap, ScrollTrigger, setupGsap } from "@/components/story/gsap-setup";
 import SceneFive from "@/components/story/SceneFive";
@@ -14,6 +15,7 @@ import SceneTwo from "@/components/story/SceneTwo";
 import SceneZero from "@/components/story/SceneZero";
 import ScrollNudge from "@/components/story/ScrollNudge";
 import { scrollLockFailSafeSeconds, wakeTotalSeconds } from "@/components/story/motion";
+import { useEndPush } from "@/components/story/useEndPush";
 import { useScrollLock } from "@/components/story/useScrollLock";
 import { site } from "@/content/site";
 
@@ -72,7 +74,13 @@ export default function StoryShell() {
   // The function it returns is the cleanup: React runs it before the effect
   // runs again and when the component is removed.
   // Lock the page scroll while `locked` (see useScrollLock).
-  useScrollLock(locked);
+  // State: is the Visitor leaving for the details page (the black and the
+  // particles are playing)? Both ways out set it: the skip link and pushing on
+  // past the end of scene 6. It is never set back: the page goes away.
+  const [leaving, setLeaving] = useState(false);
+  // One lock for both reasons, so the two never undo each other.
+  useScrollLock(locked || leaving);
+  useEndPush(!locked && !leaving, () => setLeaving(true));
 
   // Fail-safe: if the wake-up never ends, unlock a little after it should have.
   // The timer is cleared when the door was not pressed, and on cleanup.
@@ -180,7 +188,14 @@ export default function StoryShell() {
       )}
       <Link
         href="/details"
-        onClick={release}
+        onClick={(event) => {
+          release();
+          // A plain click plays the way out. A click with a modifier key (a new
+          // tab, a new window) keeps the link's own behaviour.
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+          event.preventDefault();
+          setLeaving(true);
+        }}
         className="fixed bottom-4 left-8 z-30 rounded-sm bg-void/80 px-6 py-2 font-handwriting text-hand text-paper shadow-paper hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         skip the tour →
@@ -196,7 +211,7 @@ export default function StoryShell() {
             // can take focus. `overflow: hidden` stops the mouse wheel but not
             // the Tab key: Tab used to jump to the lamp in scene 6 and scroll
             // the page there, past the door.
-            inert={locked && chapter.id !== "scene-0" ? true : undefined}
+            inert={(locked && chapter.id !== "scene-0") || leaving ? true : undefined}
             className={
               chapter.id === "scene-1" ||
               chapter.id === "scene-2" ||
@@ -236,6 +251,7 @@ export default function StoryShell() {
           </section>
         );
       })}
+      {leaving && <LeaveOverlay reducedMotion={reducedMotion} />}
     </div>
   );
 }

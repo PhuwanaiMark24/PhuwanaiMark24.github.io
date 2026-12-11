@@ -501,5 +501,8 @@ export const book = {
 // One entry of `shelfFrames` (the dialog takes it as a prop).
 export type ShelfFrame = (typeof shelfFrames)[number];
 
+// Read out by a screen reader while the page fades to black and moves to the details page.
+export const leaveMessage = "Going to the details page";
+
 // The idle nudge: shown after two minutes without any action on the story page.
 export const scrollNudgeText = "Keep scrolling to follow the story";
