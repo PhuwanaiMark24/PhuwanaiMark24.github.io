@@ -39,7 +39,7 @@ Branch `v2-round2` into `main`. No secrets or values belong in this file.
 - Game story dialog: each caption shows once (the first one used to be in view while the curtain opened, then it was hidden and played again), types in letter by letter (0.02s a letter, at most 2s), and mixes styles (`*strong*` is larger serif, `_light_` is smaller and fainter). `content/story.ts` keeps the captions with these marks; one function turns them into pieces.
 - Shelf frames: all nine photos have a caption and a new alt text. The gallery picture is at most half of the screen height, so the caption is in view without scrolling at 390x844 and 1366x768.
 - The CEDT frame in the middle of the shelf is described with your name on `/details`.
-- Scene 4: the yellow Post-it that lands in Done can be pressed ("Read the note") to read your note. The button is a transparent button with a thin blinking ring, hidden and `inert` until the Post-it has landed.
+- Scene 4: the yellow Post-it that lands in Done can be pressed ("Read the note") to read your note, with your signature under it (`public/story/signature-ink.webp`, transparent). The button is a transparent button with a thin blinking ring, hidden and `inert` until the Post-it has landed.
 - Scene 6: pressing the lamp now grows the lit room out of the lamp as a circle (1.4s) instead of a quick fade.
 - `/skip` is now `/details`. The old `/skip` link redirects to it (`redirects()` in `next.config.ts`, temporary 307; not middleware, not a Route Handler; `/details` is still a static page).
 - "skip the tour" and pushing on past the end of scene 6 both play a 5 second black screen with a particle burst, then go to `/details`. Esc, Enter, a click or a tap skips the wait. Reduced motion goes at once, without particles.
