@@ -940,6 +940,25 @@ test("screen readers get the whole subtitle at once", () => {
   expect(announced[0].className).toContain("sr-only");
 });
 
+test("the door subtitle is hidden when the eyes start to open (it belongs to the door only)", () => {
+  keepEyesRunning();
+  render(<StoryShell />);
+  openTheDoor();
+
+  const box = document.querySelector("[data-door-caption]");
+  expect(box).not.toBeNull();
+  // It types in with the creak, and it is faded out (and hidden from screen
+  // readers) exactly when the door fades and the eyes begin.
+  expect(
+    gsapMock.to.mock.calls.some((c) => c[0] === box && c[1].opacity === 1 && c[1].delay === captionDelay),
+  ).toBe(true);
+  const hide = wakeSteps.find((step) => step.target === box)!;
+  expect(hide.vars.autoAlpha).toBe(0);
+  expect(hide.at).toBe(wakeStart);
+  // No tween of the eye phase brings the subtitle back.
+  expect(wakeSteps.filter((step) => step.target === box)).toHaveLength(1);
+});
+
 test("with reduced motion there is no subtitle (no door to hear), no eyelids and no blur", () => {
   setReducedMotion(true);
   render(<StoryShell />);

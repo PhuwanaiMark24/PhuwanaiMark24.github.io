@@ -209,6 +209,13 @@ export default function SceneZero({
         { opacity: 0, duration: door.fadeDuration },
         wakeStart,
       );
+      // The door subtitle belongs to the door only: it goes away with the door,
+      // before the eyes open (autoAlpha also hides it from screen readers).
+      wake.to(
+        captionBoxRef.current,
+        { autoAlpha: 0, duration: door.fadeDuration },
+        wakeStart,
+      );
 
       // Moves both lids to `openness`: the upper one up, the lower one down.
       const moveLids = (
@@ -456,6 +463,7 @@ export default function SceneZero({
       {opened && !reducedMotion && (
         <div
           ref={captionBoxRef}
+          data-door-caption
           className="absolute bottom-12 left-1/2 z-20 grid -translate-x-1/2 rounded-sm bg-void/80 px-6 py-2 font-typewriter text-body text-paper opacity-0 shadow-paper"
         >
           <span className="sr-only">{doorCaption}</span>
