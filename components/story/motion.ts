@@ -223,7 +223,11 @@ export const deskEntrance = {
 // 1280x720). They move with the camera, so they keep pointing at the laptop.
 export const deskLayout = {
   hint: { left: 11.4, top: 59.7 },
-  arrow: { left: 23.1, top: 62.8, width: 18.6 },
+  // The arrow starts where "come closer" ends (left, top) and stops short of
+  // the laptop: its tip is at 36.3% / 69.6% of the picture, and the laptop's
+  // lower left corner is at about 41.0% / 77.0%, so about 61px of a 1280px
+  // picture (4.8% of its width) stays free. `file` is the SVG's own size in px.
+  arrow: { left: 23.1, top: 62.8, width: 13.91, file: { width: 178, height: 62 } },
 };
 
 // Scene 5: the sky changes from sunset to dusk to night while the Visitor

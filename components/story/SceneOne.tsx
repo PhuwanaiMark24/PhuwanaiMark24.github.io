@@ -434,8 +434,8 @@ export default function SceneOne({ reducedMotion, ownerName }: SceneOneProps) {
                   <Image
                     src="/story/arrow-to-laptop.svg"
                     alt=""
-                    width={238}
-                    height={98}
+                    width={deskLayout.arrow.file.width}
+                    height={deskLayout.arrow.file.height}
                     className="h-auto w-full"
                   />
                 </div>

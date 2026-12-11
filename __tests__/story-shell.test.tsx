@@ -1221,12 +1221,35 @@ test("the hint and the arrow fade out before the zoom pushes them off the screen
   expect(zoomed(deskLayout.hint.left, deskCamera.originX, at)).toBeGreaterThanOrEqual(0);
   // ...and the arrow is wholly on the screen (left, right and bottom ends).
   const arrowRight = deskLayout.arrow.left + deskLayout.arrow.width;
-  const arrowHeight = (deskLayout.arrow.width * 1280 * (98 / 238)) / 720;
+  const arrowHeight = (deskLayout.arrow.width * 1280 * (deskLayout.arrow.file.height / deskLayout.arrow.file.width)) / 720;
   expect(zoomed(deskLayout.arrow.left, deskCamera.originX, at)).toBeGreaterThanOrEqual(0);
   expect(zoomed(arrowRight, deskCamera.originX, at)).toBeLessThanOrEqual(100);
   expect(zoomed(deskLayout.arrow.top + arrowHeight, deskCamera.originY, at)).toBeLessThanOrEqual(100);
   // At full zoom the hint would be off the screen: that is why it fades.
   expect(zoomed(deskLayout.hint.left, deskCamera.originX, deskZoom.finalScale)).toBeLessThan(0);
+});
+
+test("the come closer arrow is short, starts after the text and stops well before the laptop", () => {
+  const svg = readFileSync("public/story/arrow-to-laptop.svg", "utf8");
+  const { file, left, top, width } = deskLayout.arrow;
+  // The file's own size matches what the component says (so nothing is stretched).
+  expect(svg).toContain(`width="${file.width}" height="${file.height}"`);
+  const path = svg.match(/id="Vector" d="M([\d.]+) ([\d.]+)C[^"]*? ([\d.]+) ([\d.]+)"/)!;
+  const [startX, startY, tipX, tipY] = path.slice(1).map(Number);
+  // The start is where the old arrow started (right after the text).
+  expect(startX).toBeCloseTo(7.5, 1);
+  expect(startY).toBeCloseTo(5.5, 1);
+  // The tip, as % of the 1280x720 picture.
+  const scale = width / file.width; // % of the picture's width per SVG px
+  const tipLeft = left + tipX * scale;
+  const tipTop = top + tipY * scale * (1280 / 720);
+  // The laptop's lower left corner is at about 41% / 77% (see deskLayout). The
+  // tip stops at least 4% of the picture's width short of it: far more than
+  // twice the line width (3px of 1280 is 0.23%).
+  expect(41.0 - tipLeft).toBeGreaterThanOrEqual(4);
+  expect(tipTop).toBeLessThan(77);
+  // Shorter than the old arrow (it ended at 230.5 of 238 px).
+  expect(tipX).toBeLessThan(200);
 });
 
 test("the desk photo is within the size budget and is loaded eagerly, without priority", () => {
