@@ -67,6 +67,6 @@ After the first redirect deploy (Owner):
 ## Roadmap
 
 - **v1** — this static site ✅
-- **v1.1** — contact form with a small backend (Next.js Server Action, Postgres) and a move to Vercel
-- **v2** — an interactive, scroll-driven "Look closer" version with an owner admin
+- **v1.1** — contact form with a small backend (Next.js Server Action, Postgres) and a move to Vercel ✅
+- **v2** — an interactive, scroll-driven "Look closer" version with an owner admin ✅
 - **v3** — a 3D room with a guestbook
