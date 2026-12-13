@@ -1,9 +1,12 @@
 # BRIEF — Personal Portfolio
 
-> ✅ **อัปเดต 6 ธ.ค. 2026 — v1.1 เสร็จและ merge เข้า `main` แล้ว**
-> - Owner สมัคร **Frontend / Full-Stack Internship** · v1 (เสร็จ) → **v1.1: Contact form + Vercel (เสร็จ)** → v2 (2D "Look closer" + owner admin) → v3 (ห้อง 3D + guestbook)
-> - เหตุผลเรื่อง hosting อยู่ใน `docs/adr/0002-move-to-vercel.md`
-> - ข้อความบนเว็บทุกจุดที่เคยเป็น `[[TODO]]` ถูกเติมครบแล้ว (Owner เขียนหรืออนุมัติเอง) ข้อความจริงอยู่ใน `content/*.ts` ส่วนที่ BRIEF นี้ยกมาไว้ในหัวข้อ §5.1, §6, §7.1 เป็นสำเนาตอน 6 ธ.ค. ถ้าไม่ตรงกัน ให้ถือ `content/*.ts` เป็นหลัก
+> ✅ **อัปเดต 13 ธ.ค. 2026 — v2.0.0 "Room story" ขึ้นจริงแล้ว** (merge PR #8 เข้า `main` 11 ธ.ค., tag `v2.0.0`)
+> - หน้าแรก `/` เป็นเรื่องเล่าที่เลื่อนอ่าน 7 ฉากในห้อง 2D ส่วน `/details` คือหน้าเว็บธรรมดาที่มีเนื้อหาเท่ากัน (ของเดิมชื่อ `/skip`)
+> - หัวข้อ §5, §6, §9 และ §10 ด้านล่างปรับให้ตรงกับ v2 แล้ว ส่วน §5.1 (ข้อความ About) กับ §7 (ฟอร์มติดต่อ) ยังตรงกับของจริง
+> - ที่ยังไม่ทำ: `/admin` (ตกลงแนวทางไว้ใน ADR-0003 แล้ว) และ v3 (ห้อง 3D กับ guestbook) ทั้งสองอย่างยังเป็นแผน
+> - ข้อความบนเว็บจริงอยู่ใน `content/*.ts` ถ้าไฟล์นี้ไม่ตรงกับมัน ให้ถือ `content/*.ts` เป็นหลัก
+
+> ประวัติ: v1.1 (Contact form + Vercel) เสร็จและ merge วันที่ 6 ธ.ค. 2026 เหตุผลเรื่อง hosting อยู่ใน `docs/adr/0002-move-to-vercel.md`
 
 > ไฟล์นี้บอก "ทำอะไร เพื่อใคร" ส่วน "หน้าตาแบบไหน" อยู่ใน DESIGN.md
 > ช่องที่เป็น `[[...]]` คือข้อมูลที่ยังต้องเติม ห้าม AI แต่งข้อมูลเหล่านี้ขึ้นเอง
@@ -11,7 +14,7 @@
 ## 1. เจ้าของเว็บ
 
 - ชื่อที่แสดง: `Phuwanai Mark`
-- ตำแหน่ง: **Full-Stack Developer (student)** (ค่า `role` ใน `content/site.ts`) เปลี่ยนจาก Frontend Developer ใน ticket **Title flip** (6 ธ.ค. 2026) หลัง Contact form ส่งข้อความจริงบน production ผ่านแล้ว (บันทึกลง DB + อีเมลถึง Owner) · ใช้ใน Hero และ metadata ของหน้า
+- ตำแหน่ง: **Full-Stack Developer (student)** (ค่า `role` ใน `content/site.ts`) เปลี่ยนจาก Frontend Developer ใน ticket **Title flip** (6 ธ.ค. 2026) หลัง Contact form ส่งข้อความจริงบน production ผ่านแล้ว (บันทึกลง DB + อีเมลถึง Owner) · ใช้ใน metadata ของหน้า, `/details` และชื่อบนการ์ดบทของฉาก 1
 - Tagline (1 บรรทัด): `Building with AI agents — and still reading every line of the diff.`
 - GitHub username: `PhuwanaiMark24`
 - อีเมล: `phuwanaimark.work@gmail.com`
@@ -39,21 +42,30 @@
 
 ## 5. โครงสร้างเว็บ
 
-หน้าเดียว (single page) เลื่อนลงตามลำดับ มี navbar ลิงก์ไป About, Projects, Contact ด้วย anchor (`#about` เป็นต้น) — Hero ไม่ใช่ Section และไม่มีลิงก์ใน navbar (ดู GLOSSARY.md)
+| หน้า | คืออะไร |
+|---|---|
+| `/` | **Room story** เลื่อนอ่านเป็นฉากๆ ในห้องเดียว มีแท็บบทที่ขอบขวา ปุ่ม "skip the tour" และปุ่มเปิดประตูที่ต้องกดก่อนเริ่ม |
+| `/details` | เนื้อหาเดียวกับเรื่องเล่า แต่เป็นหน้าธรรมดาไม่มีแอนิเมชัน สำหรับ screen reader, คนปิด JavaScript และคนที่ไม่อยากเลื่อนดู |
+| `/privacy` | นโยบายข้อมูลส่วนบุคคลของฟอร์มติดต่อ |
+| `/styleguide` | token และ base component ไว้ตรวจตอนพัฒนา ไม่ใส่ลิงก์ ไม่ให้ index |
 
-| ลำดับ | ส่วน | เนื้อหา |
+ฉากทั้ง 7 (ชื่อบทอยู่ใน `components/story/chapters.ts`)
+
+| ฉาก | บท | เนื้อหา |
 |---|---|---|
-| 1 | **Hero** | ชื่อ, ตำแหน่ง, tagline, ปุ่ม "View projects" + "Download resume" |
-| 2 | **About** | แนะนำตัว 2–3 ย่อหน้า, รายการทักษะ/เครื่องมือ (เป็นข้อความหรือ tag ไม่ใช้แถบ % ทักษะ) |
-| 3 | **Projects** | การ์ดงาน แต่ละใบมี: ชื่อ, คำอธิบาย 1–2 บรรทัด, ประเภท, tech stack, ลิงก์ demo/โค้ด |
-| 4 | **Contact** | Contact form (v1.1), อีเมล (mailto), GitHub, ปุ่มดาวน์โหลด Resume (PDF) |
-| — | Footer | © ปี + ชื่อ, ลิงก์ซ้ำ GitHub |
+| 0 | Open the door | จอดำ คำคม ปุ่มเปิดประตู แล้วตื่นนอน |
+| 1 | What I've built | โต๊ะ ซูมเข้าจอ laptop โลกขาวดำ พร้อมโปรเจกต์ 3 ชิ้น |
+| 2 | I believe | สมุดลายมือของ Owner |
+| 3 | What I'm into | ชั้นหนังสือ กรอบรูป หนังสือ และเรื่องเล่าจากจอยเกม |
+| 4 | How I work | กระดาน kanban เกียรติบัตร Hackathon และโน้ตเหลือง |
+| 5 | Where I've been | ท้องฟ้าเปลี่ยนจากเย็นเป็นมืด พร้อมไทม์ไลน์ |
+| 6 | Let's talk. | โคมไฟ จดหมาย (ฟอร์มติดต่อ) ลิงก์ และ Resume |
 
-หน้า style guide (`/styleguide`) มีไว้ใช้ตอนพัฒนา ไม่ใส่ลิงก์ใน navbar
+ภาพห้องทำด้วย AI (Gemini) แล้ว Owner ปรับต่อ ต้องบอกเรื่องนี้ตรงๆ ถ้ามีคนถาม
 
-(v1.1) หน้า **Privacy page** (`/privacy`) แยกต่างหาก ลิงก์จากช่องยินยอมใน Contact form ไม่ใส่ลิงก์ใน navbar แต่ให้ search engine index ได้
+**โค้ด v1 ที่ยังค้างอยู่:** `components/Hero.tsx`, `About.tsx`, `Projects.tsx` กับ `content/about.ts` ไม่มีหน้าไหน render แล้วตั้งแต่ v2 (เก็บไว้ก่อน รอตัดสินใจว่าจะใช้ซ้ำหรือลบ) หน้า v1 เดิม (Hero, About, Projects, Contact บนหน้าเดียว) ดูได้ที่ tag `v1.1.0` หรือ branch `v1`
 
-## 5.1 เนื้อหา About (ข้อความปัจจุบัน ตั้งแต่ Title flip 6 ธ.ค. — Owner แก้ได้ภายหลัง)
+## 5.1 เนื้อหา About (ของ v1.1 — ตั้งแต่ v2 ไม่ได้แสดงบนเว็บแล้ว เก็บไว้เผื่อใช้ซ้ำ)
 
 **Paragraphs**
 
@@ -67,7 +79,11 @@
 
 ## 6. ผลงาน (Projects)
 
-ตอนนี้มีงานจริง 1–2 ชิ้น จึงออกแบบให้ **เพิ่มงานได้ง่ายโดยแก้ไฟล์ข้อมูลไฟล์เดียว** (เช่น `content/projects.ts`) ไม่ต้องแตะ component
+**ใน v2** โปรเจกต์ที่โชว์มี 3 ชิ้น: Portfolio (เว็บนี้), AI Hackathon (Honorable Mention, ต.ค. 2026) และ CEDT Capstone ข้อความอยู่ใน `content/story.ts` (`storyProjects` กับ `timeline`) ลิงก์โค้ดอยู่ใน `content/projects.ts` (`codeUrls`) กฎเรื่องห้ามสร้างงานปลอมและห้ามระบุอันดับของ Hackathon ยังใช้เหมือนเดิม
+
+ตารางด้านล่างคือของ v1/v1.1 ซึ่งตอนนี้ใช้เป็นข้อมูลของหน้า v1 ที่ไม่ได้ render แล้ว
+
+ตอนนั้นมีงานจริง 1–2 ชิ้น จึงออกแบบให้ **เพิ่มงานได้ง่ายโดยแก้ไฟล์ข้อมูลไฟล์เดียว** (`content/projects.ts`) ไม่ต้องแตะ component
 
 | # | ชื่องาน | ประเภท | สถานะ |
 |---|---|---|---|
@@ -128,7 +144,7 @@
   - ตั้งใจให้ Production รอ GitHub checks ผ่านก่อน (Vercel Deployment Checks) แต่ **ณ 6 ธ.ค. ยังไม่ได้ตั้ง** Production จึงขึ้นทันทีหลัง merge · สิ่งที่กั้นของเสียอยู่ตอนนี้คือ CI บน PR
   - GitHub Actions: lint + test + build ทุก push และ PR · เฉพาะ push เข้า `main`: ตรวจหน้าเว็บ (`check-output.sh` ผ่าน `next start` + curl) · push เข้า `main` และ PR ที่ชี้ไป `main`: ค้น `[[TODO` ใน build output (`check-no-todo.sh` ดู HTML และ `.next/static`)
   - `https://phuwanaimark24.github.io` เหลือแค่หน้า redirect (`index.html` + `404.html`) ไป URL ของ Vercel
-- ไม่มี `output: 'export'` แล้ว แต่หน้าที่ข้อมูลไม่เปลี่ยน (Hero, About, Projects, Privacy page, Styleguide) ยังต้องเป็น static
+- ไม่มี `output: 'export'` แล้ว แต่หน้าที่ข้อมูลไม่เปลี่ยน (`/`, `/details`, Privacy page, Styleguide) ยังต้องเป็น static
 - `images: { unoptimized: true }` คงไว้ · `cacheComponents` ยังปิด (ADR-0001, ADR-0002)
 - **Backend v1.1**: Server Action + `useActionState` · Zod · Drizzle → Supabase Postgres · Resend · pg_cron (Supabase) สำหรับลบข้อมูลตามกำหนด
 - **ฐานข้อมูล 2 ชุด**: `portfolio-dev` (local + Preview) และ `portfolio-prod` (Production) · เปิด RLS โดยไม่มี policy · ต่อด้วย connection string ฝั่ง server เท่านั้น
@@ -142,14 +158,18 @@
 - บล็อก, หลายภาษา, dark/light toggle (เว็บเป็นโทนเข้มอย่างเดียว), analytics, CMS
 - โดเมนของตัวเอง (รอไปก่อน ใช้ `*.vercel.app`)
 - อีเมลตอบกลับอัตโนมัติหา Visitor (ต้องมีโดเมนที่ verify กับ Resend ก่อน)
-- หน้าให้ Owner ดูหรือลบ Message → v2 (owner admin) · (การลบอัตโนมัติเมื่อครบ 12 เดือนทำใน v1.1 แล้ว ด้วย pg_cron)
+- หน้า `/admin` ให้ Owner ดูหรือลบ Message → วางแผนไว้ (ADR-0003) แต่ยังไม่ได้ทำใน v2 · (การลบอัตโนมัติเมื่อครบ 12 เดือนทำใน v1.1 แล้ว ด้วย pg_cron)
+- ห้อง 3D กับ guestbook → v3 (ยังเป็นแผน)
 - CAPTCHA / Turnstile (ใช้ honeypot + rate limit ก่อน เพิ่มเมื่อเจอสแปมจริง)
 
 ไม่อยู่นอกขอบเขตแล้ว: ~~ฟอร์มติดต่อ~~ (ทำใน v1.1)
 
 ## 10. นิยามว่า "เสร็จ"
 
-- ครบ Hero + 3 Section (About, Projects, Contact) ตาม GLOSSARY.md, ใช้ได้ดีบนมือถือ (กว้าง 360px) ถึงจอใหญ่
-- ใช้ token จาก DESIGN.md เท่านั้น
-- Lighthouse: Accessibility ≥ 95, Performance ≥ 90
-- Deploy ผ่าน GitHub Actions อัตโนมัติเมื่อ push เข้า `main` (v1) · v1.1: Vercel deploy เองเมื่อ push เข้า `main` · CI บน PR ต้องผ่านก่อน merge (§8)
+ใช้กับทุกเวอร์ชัน
+
+- ใช้ได้ดีบนมือถือ (กว้าง 360px) ถึงจอใหญ่ และเนื้อหาครบแม้ปิดแอนิเมชัน (reduced motion) หรือปิด JavaScript (`/details`)
+- `npm test`, `npm run lint`, `npm run build` ผ่าน และ `scripts/check-no-todo.sh` ไม่เจอ `[[TODO`
+- CI บน PR ต้องเขียวก่อน merge (ดู §8)
+- ผ่านรายการเช็กด้วยตาใน `docs/RELEASE-v2.md` (v2)
+- Lighthouse: Accessibility ≥ 95, Performance ≥ 90 · v1 วัดได้ 100 ทั้ง 4 หมวด แต่ **v2 ยังไม่ได้วัดใหม่** ห้ามอ้างตัวเลขเก่าว่าเป็นของ v2

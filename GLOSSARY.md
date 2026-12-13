@@ -1,6 +1,6 @@
 # Portfolio
 
-A single-page personal portfolio for a developer (Frontend, becoming Full-stack at the Title flip), read by Recruiters and Clients, who can contact the Owner through it.
+A personal portfolio for a developer (Full-stack, student), read by Recruiters and Clients, who can contact the Owner through it. Since v2 the home page is a scroll story told in one room. A plain page with the same content sits next to it.
 
 ## Language
 
@@ -22,10 +22,40 @@ _Avoid_: HR, company, employer
 A Visitor considering hiring the Owner for freelance work.
 _Avoid_: Customer, freelance client
 
-### Page
+### Story (v2)
+
+**Story**:
+The home page `/`. A Visitor scrolls through seven Scenes in one room. It is the main way to read the portfolio.
+_Avoid_: Slideshow, intro, landing animation
+
+**Scene**:
+One part of the Story, numbered 0 to 6, with its own picture of the room and its own motion. Scene 0 is the door, Scene 6 is the contact letter.
+_Avoid_: Slide, screen, level
+
+**Chapter**:
+The name of a Scene as shown on the chapter tabs and the chapter card, for example "How I work". Each Scene has exactly one Chapter.
+_Avoid_: Section, page, tab (the tab only shows the Chapter)
+
+**Details page**:
+The route `/details`. The same content as the Story, as a still page with no motion. It is the fallback for reduced motion, no JavaScript and screen readers. It used to be called `/skip` and that address still redirects.
+_Avoid_: Skip page, skip the tour page, plain version
+
+**Dialog**:
+A native `<dialog>` a Visitor opens from a Scene to read more: a project room, the book, the photo gallery, the certificate, the note, or the game story.
+_Avoid_: Modal, popup, lightbox
+
+**Story layer**:
+Everything under `components/story/` and `app/(story)/`. It may use the extra fonts, shadows and the gradients listed in `docs/v2/DESIGN-v2.md`. Nothing outside it may.
+_Avoid_: v2 code, scene code
+
+**Reduced motion**:
+The Visitor's system setting that asks for less movement. The Story then shows still pictures, never locks the scroll, and keeps all text.
+_Avoid_: Accessibility mode, no-animation mode
+
+### Page (v1 and the Details page)
 
 **Hero**:
-The top of the page that introduces the Owner by name. The Hero is not a Section.
+The top of the old v1 page that introduces the Owner by name. The Hero is not a Section. Not rendered since v2 (the name sits on the chapter card of Scene 1 and on the Details page).
 _Avoid_: Header, banner, intro section
 
 **Section**:
@@ -37,7 +67,7 @@ The bottom strip of the page with the copyright line. The Footer is not a Sectio
 _Avoid_: Bottom bar
 
 **Contact form**:
-The form in the Contact Section where a Visitor writes a Message to the Owner. Sending requires the Visitor's consent to the Privacy page. The `mailto` email link stays next to it as the fallback.
+The form where a Visitor writes a Message to the Owner. It is the letter in Scene 6 and a section of the Details page. Sending requires the Visitor's consent to the Privacy page. The `mailto` email link stays next to it as the fallback.
 _Avoid_: Contact page, enquiry form, message box
 
 **Privacy page**:
