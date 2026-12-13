@@ -52,6 +52,58 @@ _Avoid_: v2 code, scene code
 The Visitor's system setting that asks for less movement. The Story then shows still pictures, never locks the scroll, and keeps all text.
 _Avoid_: Accessibility mode, no-animation mode
 
+### House (v3, planned)
+
+These terms are for v3. They become true when v3.0.0 is released. Until then the Story terms above describe the live site.
+
+**House**:
+The 3D world of v3: a city street, a house with two floors, and a garden. A Visitor scrolls to walk through it. It replaces the Story as the home page `/` at v3.0.0.
+_Avoid_: 3D room, game, level, map
+
+**House chapter**:
+One numbered part (0 to 10) of the House tour, such as the Kitchen or the Secret study. Not the same as a Story Chapter, which names a Scene of v2.
+_Avoid_: Scene, level, section
+
+**Stop**:
+A place on the camera path where the camera pauses and the labels of that spot appear.
+_Avoid_: Waypoint, checkpoint, keyframe
+
+**Hotspot**:
+An object in the House that has a label and a Look closer card.
+_Avoid_: Clickable, interactive object, pin
+
+**Look closer card**:
+The `<dialog>` a Visitor opens from a Hotspot to read more. It is real HTML, so a screen reader can read it.
+_Avoid_: Modal, popup, tooltip
+
+**HUD**:
+The flat controls drawn over the 3D picture: the House map, subtitles, sound button, progress line and the skip link.
+_Avoid_: Overlay, UI, toolbar
+
+**House map**:
+The small floor plan in the HUD. It shows the Visitor's position and the rooms already passed, and lets the Visitor jump back to a passed room.
+_Avoid_: Minimap, menu, chapter tabs
+
+**TV**:
+The television in the living room. It plays v2 (the Story at `/story`) inside the House, as the father's old website.
+_Avoid_: Screen, video, embed
+
+**Secret study**:
+The room upstairs that is the v2 room rebuilt in 3D, with deeper detail for each Project.
+_Avoid_: Secret room, office, workroom
+
+**Quality tier**:
+One of `high`, `low` or `none`, chosen from the Visitor's device and settings. It sets texture size, effects and whether the TV embeds v2.
+_Avoid_: Quality level, graphics setting, mode
+
+**Fallback**:
+What a Visitor gets when the House cannot run (no WebGL, a very weak device, or reduced motion): the Details page, with a link to the Story.
+_Avoid_: Plan B, lite mode, mobile version
+
+**House layer**:
+Everything under `app/house/`, `components/house/`, `lib/house/` and `content/house.ts`. It may use the exceptions in `docs/v3/DESIGN-v3.md`. Nothing outside it may.
+_Avoid_: v3 code, 3D code
+
 ### Page (v1 and the Details page)
 
 **Hero**:

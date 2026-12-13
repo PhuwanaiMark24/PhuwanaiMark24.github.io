@@ -6,9 +6,9 @@
 
 Plan: `docs/v3/README.md` (rules), `docs/v3/STORY-TIMELINE.md`, `docs/v3/TECH-PLAN.md`, `docs/v3/ROADMAP.md`.
 
-**Blocked by:** 01, 02
+**Blocked by:** 01 (done), 02
 
-**Status:** ready-for-agent
+**Status:** in-review (edits made, waiting for the Owner)
 
 - [ ] Each term has an `_Avoid_` line.
 - [ ] No still-true text is removed.

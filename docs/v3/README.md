@@ -1,6 +1,6 @@
 # docs/v3: v3 "Dad's House" (3D) and how to work on it
 
-Status: **plan, nothing built** (2026-12-13). Read this first, then the two files next to it.
+Status: **plan, nothing built** (2026-12-13). `DESIGN-v3.md` is accepted. ADR-0004 is proposed. Read this first, then the two files next to it.
 
 1. `STORY-TIMELINE.md` the story, chapter by chapter, and what each object opens (Thai)
 2. `TECH-PLAN.md` what we learned from the Maxime Guillon reference code, the Blender pipeline, budgets (Thai)
@@ -38,7 +38,7 @@ These are for Claude Code and for anyone reviewing. GitHub CI enforces the check
 - Every effect has a cleanup and is safe in React Strict Mode (runs twice).
 
 **Fallback and access (never negotiable)**
-- No WebGL, a weak device, or reduced motion goes to v2 (`/story`) or `/details`. Content is never only in 3D.
+- No WebGL, a weak device, or reduced motion goes to `/details` (with a link to v2 at `/story`), as decided in `DESIGN-v3.md`. Content is never only in 3D.
 - Every hotspot is also a real, focusable button in the page. No sound before a press.
 
 **Backend, secrets, migrations (same as v1.1)**

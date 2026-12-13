@@ -8,7 +8,7 @@ Plan: `docs/v3/README.md` (rules), `docs/v3/STORY-TIMELINE.md`, `docs/v3/TECH-PL
 
 **Blocked by:** 01 (done)
 
-**Status:** ready-for-agent
+**Status:** in-review (ADR written, waiting for the Owner)
 
 - [ ] Lists the packages that will need the Owner's approval.
 - [ ] States how this fits ADR-0002 and ADR-0003.
