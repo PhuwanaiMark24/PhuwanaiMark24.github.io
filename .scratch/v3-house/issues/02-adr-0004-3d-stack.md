@@ -6,7 +6,7 @@
 
 Plan: `docs/v3/README.md` (rules), `docs/v3/STORY-TIMELINE.md`, `docs/v3/TECH-PLAN.md`, `docs/v3/ROADMAP.md`.
 
-**Blocked by:** 01
+**Blocked by:** 01 (done)
 
 **Status:** ready-for-agent
 

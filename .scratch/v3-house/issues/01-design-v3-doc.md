@@ -8,10 +8,10 @@ Plan: `docs/v3/README.md` (rules), `docs/v3/STORY-TIMELINE.md`, `docs/v3/TECH-PL
 
 **Blocked by:** —
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] The Owner approved every decision.
-- [ ] Budgets are numbers the Owner confirmed.
-- [ ] Same structure as DESIGN-v2 (scope, exceptions table, tokens to add).
+- [x] The Owner approved every decision.
+- [x] Budgets are numbers the Owner confirmed (proposed by Claude, measured later).
+- [x] Same structure as DESIGN-v2 (scope, exceptions table, tokens to add).
 - [ ] `npm run lint`, `npm test` and `npm run build` pass locally (not needed for docs-only or Blender-only tickets).
 - [ ] Explanation (in Thai) of each new or changed component or script, its props or inputs, and the idea it uses.
