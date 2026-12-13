@@ -2,71 +2,106 @@
 
 Live: **https://phuwanai-mark24-github-io.vercel.app**
 
-A single-page portfolio built with Next.js (App Router), TypeScript and Tailwind CSS v4, deployed to Vercel.
+My personal portfolio. You scroll through a small room, one scene at a time: the desk, a notebook, a bookshelf, a corkboard, a window that goes from sunset to night, and a lamp that lights up the contact letter. If you would rather skip the story, `/details` has the same content as a normal page.
 
-The site is also a record of how I work with AI coding agents: I write the brief and design rules first, break the work into small tickets, and review every diff before it ships.
+I am a first-year Computer Engineering and Digital Technology (CEDT) student at Chulalongkorn University, applying for frontend and full-stack internships. The site is my own project, and I use it to show how I work with AI coding agents. I write the brief and the rules first, cut the work into small tickets, and read every diff before I commit it.
+
+## Versions
+
+Each version is tagged, and the older ones stay in the history.
+
+| Tag | What it is |
+|---|---|
+| `v1.0.0` | A static one-page portfolio (Hero, About, Projects, Contact) on GitHub Pages. Kept on the `v1` branch. |
+| `v1.1.0` | Moved to Vercel. The contact form now has a real backend, and there is a privacy page. |
+| `v2.0.0` | **Current.** The "Room story": a scroll story in seven scenes, plus the plain `/details` page. |
+
+**Planned.** An owner `/admin` page, then v3: the same idea as a 3D room, built with Blender and WebGL, with a guestbook for visitors. Neither is started. Plans live in the project notes, not in this repo yet.
+
+## What is in v2
+
+- **Seven scenes** from a wooden door to a lamp. Scene 1 zooms into the laptop and turns the room black and white to show three projects. Scene 3 has photo frames, a book and a game controller that opens a short picture story. Scene 4 has a note on a corkboard and a hackathon certificate. Scene 5 changes the sky while a timeline plays.
+- **`/details`**, a static page with the same words and links, for screen readers, no-JavaScript visitors and anyone in a hurry. Reached by the "skip the tour" link or by pushing past the end of the last scene.
+- **Reduced motion is respected.** With `prefers-reduced-motion` the scenes show still pictures, nothing locks the scroll, and all text is still there.
+- **A contact form** (the letter in scene 6, and on `/details`). A Server Action checks the input with Zod, saves the message to Postgres, and emails me through Resend. Spam is handled by a honeypot field and a limit of 3 sends per hour per IP.
+- **Privacy.** The form stores a name, an email, a message and the visitor's consent. IPs are kept only as a salted hash, for about an hour, to count sends. Messages are deleted after 12 months. `/privacy` explains this in full.
+
+The room pictures were made with AI (Gemini) and edited by me. The certificate photo has the other people's signatures blurred.
+
+## Stack
+
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, GSAP with ScrollTrigger, Zod, Drizzle ORM on Supabase Postgres, Resend, Vitest with Testing Library. Hosted on Vercel.
 
 ## How it was built
 
-1. **Brief and design rules first** — [`BRIEF.md`](BRIEF.md) (what and for whom) and [`DESIGN.md`](DESIGN.md) (tokens and hard rules).
-2. **Shared vocabulary and decisions** — [`GLOSSARY.md`](GLOSSARY.md) and [`docs/adr/`](docs/adr/).
-3. **Spec → 13 small tickets** — [`.scratch/portfolio-v1/`](.scratch/portfolio-v1/).
-4. **One ticket at a time with Claude Code** — test first (Vitest + Testing Library), then code review, then I read the diff and commit.
-5. **CI/CD** — every push and PR runs lint, tests and build. On `main`, CI also starts the built site and checks its pages (no placeholders, resume present, noindex on the styleguide). Vercel deploys `main` to Production only after those checks pass, and every PR gets a Preview.
+1. **Brief and design rules first.** [`BRIEF.md`](BRIEF.md) says what the site is for. [`DESIGN.md`](DESIGN.md) and [`docs/v2/DESIGN-v2.md`](docs/v2/DESIGN-v2.md) set the tokens and the few exceptions the story layer is allowed.
+2. **Shared words and decisions.** [`GLOSSARY.md`](GLOSSARY.md) and the ADRs in [`docs/adr/`](docs/adr/) (static export, the move to Vercel, admin login).
+3. **A spec, then small tickets.** One folder per version in [`.scratch/`](.scratch/) (13 tickets for v1, 9 for v1.1, 28 for v2).
+4. **One ticket at a time with Claude Code.** Tests first, then the code, then a review. Claude Code does not commit or install packages on its own, so I read each diff and commit it myself.
+5. **A written release checklist** for the things only a person can check, such as how a scene feels on a phone: [`docs/RELEASE-v2.md`](docs/RELEASE-v2.md).
 
-Workflow skills: [Matt Pocock's skills](https://github.com/mattpocock/skills) (`/grill-with-docs` → `/to-spec` → `/to-tickets` → `/implement` → `/code-review`).
+Workflow skills come from [Matt Pocock's skills](https://github.com/mattpocock/skills): `/grill-with-docs`, `/to-spec`, `/to-tickets`, `/implement`, `/code-review`.
 
-## Design system
-
-- Every color, size, spacing and radius comes from a token in `app/globals.css` (`@theme`). Tailwind's defaults are reset, so values outside the tokens are not generated.
-- `/styleguide` (unlinked, `noindex`) shows every token and base component.
-- Lighthouse (mobile): Performance 100 · Accessibility 100 · Best Practices 100 · SEO 100.
+Not everything was easy. Some of the bugs that cost the most time (a button that could not be clicked because of a stacking context, a scroll lock that stayed on after the back button, effects running twice in Strict Mode) are written up in the v2 course notes in `docs/course/`.
 
 ## Project structure
 
 ```
-app/            layout, page, globals.css (tokens), styleguide/
-components/ui/  Button, Card, Tag, Navbar, Section, Container, GithubIcon
-components/     Hero, About, Projects, Contact, Footer
-content/        site and project data (add projects here only)
-__tests__/      Vitest + Testing Library
+app/(story)/       the home page, the Room story
+app/details/       the plain version of the same content
+app/privacy/       privacy page
+app/styleguide/    every token and base component (not linked, noindex)
+components/story/  scenes 0 to 6, dialogs, scroll lock, motion helpers
+components/ui/     base components made only from tokens
+content/           all site text (story.ts is the main one), projects, privacy
+lib/               contact form: Server Action, Zod schema, database, email
+drizzle/           SQL migrations (committed)
+__tests__/         Vitest tests, about 490 cases in 45 files
+scripts/           checks that run in CI and by hand
+docs/              ADRs, v2 notes, release checklist, the courses
+.scratch/          specs and tickets, one folder per version
 ```
 
-## Scripts
+Every number that moves a scene (zoom levels, camera stops, typing speed) is a pure function in `components/story/motion.ts`. That makes it testable without a browser.
+
+## Run it locally
 
 ```bash
-npm run dev     # local dev server
-npm test        # run tests once
-npm run lint
-npm run build   # production build into .next/
-bash scripts/check-output.sh        # after a build: start the site and check its pages
-bash scripts/check-output.sh <url>  # check a running site, e.g. a Vercel Preview
+npm install
+cp .env.example .env.local   # then fill in the values; never commit this file
+npm run dev
 ```
 
-## Deploy
+The site runs without the database values, but the contact form will fail until `DATABASE_URL`, `RESEND_API_KEY`, `CONTACT_TO_EMAIL` and `IP_HASH_SALT` are set. They are server-only and must never start with `NEXT_PUBLIC_`.
 
-Hosting is Vercel through its Git integration ([ADR-0002](docs/adr/0002-move-to-vercel.md)). Push to `main` → Production. Open a PR → Preview. GitHub Actions (`.github/workflows/ci.yml`) is the quality gate.
+```bash
+npm test                              # all tests, once
+npm run lint
+npm run build
+bash scripts/check-no-todo.sh         # after a build: fails if a [[TODO placeholder is in the output
+bash scripts/check-output.sh          # after a build: starts the site and checks its pages
+bash scripts/check-output.sh <url>    # same, for a running site such as a Vercel Preview
+node scripts/check-browser.mjs <url>  # drives the story in a real Chrome or Edge and fails on any console error
+```
 
-One-time setup (Owner, in the Vercel dashboard):
+Database changes: `drizzle-kit generate` writes the SQL into `drizzle/`, and I run `drizzle-kit migrate` myself, on the dev database first and then production, using `MIGRATION_DATABASE_URL`. I never use `drizzle-kit push`.
 
-1. **Add New… → Project**, import this GitHub repo. Framework preset: Next.js. Leave the build command and output directory at their defaults. Deploy.
-2. **Settings → Environments → Production**: make sure automatic aliasing for Production is on (needed for step 3).
-3. **Settings → Build and Deployment → Deployment Checks → Add Checks**: choose **GitHub** and select the `check` job from the CI workflow. Production deploys are then built but not made live until that job passes. To release one anyway: **Force Promote** on the deployment page.
-4. Write the Production URL (`<project>.vercel.app`) into `BRIEF.md` §8.
-5. Check that the step-3 hold also covers the `*.vercel.app` Production URL (Vercel's docs only mention custom domains): push a commit to `main` and confirm the URL keeps the old version until the CI `check` job turns green. If it doesn't, use the fallback below.
+## Deploy and CI
 
-Fallback: on GitHub, **Settings → Branches → Add branch ruleset** for `main`: require a pull request and require the status check `check` to pass. Then nothing reaches `main` (and Production) without green CI.
+Vercel deploys through its Git integration. A push to `main` goes to Production, and every pull request gets a Preview. Two Supabase projects keep test messages away from real ones: `portfolio-dev` for local work and Previews, `portfolio-prod` for Production.
 
-GitHub Pages (`https://phuwanaimark24.github.io`) only serves a redirect. On every push to `main`, after the `check` job passes, the `deploy-redirect` job publishes `pages-redirect/index.html` as both `index.html` and `404.html`. Any old URL, such as `/resume.pdf` or `/#projects`, opens the same place on Vercel. Without JavaScript it opens the Vercel home page.
+GitHub Actions (`.github/workflows/ci.yml`) runs lint, tests and build on every push and PR. On `main` and on PRs into `main` it also fails the build if a `[[TODO` placeholder reached the output. On `main` it starts the built site and checks the pages.
 
-After the first redirect deploy (Owner):
+**One gap, so you do not assume otherwise:** Vercel Deployment Checks are not set up. Production goes live right after a merge, without waiting for CI. Until I turn that on, the gate is that CI on the pull request has to be green before I merge.
 
-1. Open `https://phuwanaimark24.github.io/resume.pdf` and `https://phuwanaimark24.github.io/#projects` and check they land on the same place on Vercel.
-2. Update the site URL in the Resume (`public/resume.pdf`) and on the GitHub profile.
+`https://phuwanaimark24.github.io` now only serves a redirect page to the Vercel site, so old links to it keep working.
 
-## Roadmap
+Why things are the way they are: [`docs/adr/`](docs/adr/).
 
-- **v1** — this static site ✅
-- **v1.1** — contact form with a small backend (Next.js Server Action, Postgres) and a move to Vercel
-- **v2** — an interactive, scroll-driven "Look closer" version with an owner admin
-- **v3** — a 3D room with a guestbook
+## Performance
+
+v1 scored 100 in all four Lighthouse categories on mobile when it was a static page. v2 has a lot more images and motion, and I have not measured it again yet. I would rather say that than copy the old number.
+
+## Contact
+
+phuwanaimark.work@gmail.com · [github.com/PhuwanaiMark24](https://github.com/PhuwanaiMark24)

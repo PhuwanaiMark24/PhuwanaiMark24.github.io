@@ -2,6 +2,8 @@
 
 Branch `v2-round2` into `main`. No secrets or values belong in this file.
 
+> **Status (2026-12-13):** merged as PR #8 on 2026-12-11 (`044e35e`) and tagged `v2.0.0`. The Production site has been opened and works. The checklist below is kept as the record of what was checked.
+
 ## 1. PR description
 
 **What this adds**
