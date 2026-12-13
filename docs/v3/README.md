@@ -1,16 +1,17 @@
-# docs/v3: v3 "The House" (3D) and how to work on it
+# docs/v3: v3 "Dad's House" (3D) and how to work on it
 
 Status: **plan, nothing built** (2026-12-13). Read this first, then the two files next to it.
 
-1. `STORY-TIMELINE.md` what a Visitor sees and does, beat by beat
-2. `ROADMAP.md` phases, dates, gates, what is cut first
-3. `../../.scratch/v3-room/issues/` the 39 tickets (cap 50 for all of v3)
+1. `STORY-TIMELINE.md` the story, chapter by chapter, and what each object opens (Thai)
+2. `TECH-PLAN.md` what we learned from the Maxime Guillon reference code, the Blender pipeline, budgets (Thai)
+3. `ROADMAP.md` phases, dates, gates, what is cut first (Thai)
+4. `../../.scratch/v3-house/issues/` the 43 tickets (cap 50 for all of v3)
 
 Also read before any v3 ticket: `CLAUDE.md`, `BRIEF.md`, `DESIGN.md`, `docs/v2/DESIGN-v2.md`, `docs/adr/` (ADR-0003 for `/admin`), `GLOSSARY.md`. When `DESIGN-v3.md` and ADR-0004 exist (tickets 01 and 02) they are read too. If a ticket conflicts with any of them, stop and say so before writing code.
 
 ## In one paragraph
 
-v3 turns the 2D "Room story" into a 3D house a Visitor can look around. v3.0 is one room (the work room) modelled by the Owner in Blender, with the v2 story playing on a TV inside it. The same Next.js site, Vercel hosting and Supabase backend. v2 is not rewritten: it moves to `/story` and is shown on the TV.
+v3 is a scroll story in a 3D world. The Visitor plays a child who comes by taxi to the house of a father (Mark) who is away, and explores it room by room to learn who he is and what he does. The ground floor shows who he is, the TV plays v2 as "Dad's old website", and a secret room upstairs (the v2 room in 3D) shows his work in depth. The story ends by flying into Dad's laptop screen and landing on `/details`. Blender scenes are built mostly by Claude through the Blender connector, from free CC0 assets, with the Owner in control. Same Next.js site, Vercel and Supabase. v2 is not rewritten: it moves to `/story`.
 
 ## Rules for every v3 ticket (on top of CLAUDE.md)
 
@@ -47,9 +48,12 @@ These are for Claude Code and for anyone reviewing. GitHub CI enforces the check
 - Tests never call a real service. Mock `lib/db` and `lib/email` with `vi.mock`.
 
 **Assets and repo size (the repo is public)**
-- `.blend` files, raw renders, and original photos stay **outside** the repo (`D:\Projects\portfolio-assets\v3\`). Only the optimised `.glb` and its textures go in `public/`.
+- `.blend` files, raw renders, and original photos stay **outside** the repo (`D:\Projects\portfolio-assets\v3\`). Only the optimised `.glb` and its textures go in `public/house/`. Blender Python scripts are code and live in `tools/blender/`.
+- Before Claude runs a big change through the Blender connector, the Owner saves a numbered copy of the `.blend`.
+- No real brand, logo or game name on any model or texture (a taxi, a shampoo bottle, a controller).
+- Sound and music only with a free licence (CC0 or one that allows this use). Never copyrighted songs. A favourite song may appear only as a written title, never lyrics.
 - Every model, font or picture that is not the Owner's own needs its licence recorded and a line on `/credits`. Room pictures made with AI are credited too.
 
 ## What GitHub CI must check for v3 (extend, do not replace)
 
-`npm run lint`, `npm test`, `npm run build`, `check-no-todo.sh`, `check-output.sh` (pages `/`, `/story`, `/details`, `/privacy`, `/credits`, and `/admin/login` must answer; `/admin` pages must be `noindex`; `/room` must be `noindex` until it is released), and a size check that fails when the `.glb` in `public/` is over the budget in `DESIGN-v3.md`.
+`npm run lint`, `npm test`, `npm run build`, `check-no-todo.sh`, `check-output.sh` (pages `/`, `/story`, `/details`, `/privacy`, `/credits`, and `/admin/login` must answer; `/admin` pages must be `noindex`; `/house` must be `noindex` until it is released), and a size check that fails when the `.glb` in `public/` is over the budget in `DESIGN-v3.md`.

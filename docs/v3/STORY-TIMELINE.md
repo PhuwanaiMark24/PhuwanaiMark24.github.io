@@ -1,52 +1,193 @@
-# v3 story timeline: how a Visitor moves through the house
+# v3 "Dad's House" โครงเรื่องและไทม์ไลน์ของเรื่องเล่า
 
-Status: **draft for the Owner to approve** (2026-12-13). Nothing here is built yet. This file says *what happens and in what order*. `ROADMAP.md` says *when* and `.scratch/v3-room/issues/` says *how*. Site copy is not written here: every text comes from `content/story.ts` (the keys are named below) or stays a `[[TODO: ...]]` until the Owner writes it.
+สถานะ: **ร่าง Owner อนุมัติทิศทางแล้ว 13 ธ.ค. 2026** · ไฟล์นี้บอกว่า "เกิดอะไร ตามลำดับไหน กดแล้วได้อะไร" ส่วนวิธีสร้างอยู่ใน `TECH-PLAN.md` และวันที่อยู่ใน `ROADMAP.md`
 
-## The idea in one paragraph
+**กติกาข้อความ:** ประโยคภาษาอังกฤษในไฟล์นี้ที่เขียนว่า *(ร่าง)* เป็นของ Claude ต้องให้ Owner เขียนใหม่หรืออนุมัติก่อนขึ้นเว็บ ข้อเท็จจริงทุกอย่างมาจาก `content/story.ts`, README ของโปรเจกต์ หรือที่ Owner ยืนยันในแชท ช่องที่เขียน **[ต้องให้ข้อมูล]** ห้ามเดา ข้อความบนเว็บห้ามมี colon, pipe, ชื่อเกมจริง และห้ามระบุอันดับ Hackathon (Honorable Mention เท่านั้น)
 
-v2 is a path: you scroll and the story walks you through one room. v3 is a place: you stand in a 3D house and look around yourself. v2 does not disappear. It lives on a TV in the house, so a Visitor who wants the guided story can watch it there, and anyone can still open it full screen at `/story`. v3.0 is one room (the work room). The other rooms and the guestbook come later (v3.1 and up).
+---
 
-## Beats of v3.0
+## 1. แกนเรื่อง
 
-| # | Beat | What the Visitor sees and does | Words and data come from | Built in |
-|---|---|---|---|---|
-| S0 | Loading | A black screen with the first quote while the room downloads. A thin progress line. | `loaderQuote` | Phase C |
-| S1 | The door | A button "Open the door". Nothing moves and no sound plays before it is pressed. After the press the camera steps into the room (the same beat as v2 scene 0). | `openDoorLabel`, `doorCaption` | Phase C |
-| S2 | First look | The room in morning light. The camera settles. The Visitor can look around by dragging, by touch, or by the arrow keys, inside limited angles. A small hint tells them they can look around. | the hint text is `[[TODO: owner writes]]` | Phase C |
-| S3 | Explore | Seven things glow softly when hovered or focused: laptop, notebook, shelf, board, window, TV, lamp. Pressing one flies the camera to it and opens a short card (see the table below). Close the card and the camera goes back. | see below | Phase C and D |
-| S4 | The day passes | Each *new* hotspot a Visitor opens moves the light one step: morning, sunset, dusk, night. Three steps at most, the same three times of day as v2 scene 5. The window shows the sky for that time. | `timePhases`, `skyImages` | Phase C |
-| S5 | Night and the lamp | The lamp only works once it is night. Pressing it turns it on (the lamp-lit version of the room) and opens the contact letter with the existing contact form. | `storyContact`, `letterForm`, `lib/contact-action.ts` | Phase C and E |
-| S6 | The TV | Pressing the TV zooms the camera to the screen. The screen plays the v2 story (`/story`). A visible Exit button and the Esc key bring the camera back. On a phone the TV opens `/story` full screen instead. | v2 itself | Phase D |
-| S7 | The plain way out | A link to `/details` is on screen the whole time. It is the same content as a normal page. | `backToStory`, `/details` | Phase D |
+**คนดูคือ "ลูก"** ในอนาคตอีกหลายปี พ่อชื่อ Mark (Phuwanai Mark) ทำงานอยู่ไกล ไม่ได้เจอกันนาน ลูกไม่เคยสนใจเลยว่าพ่อทำอาชีพอะไร มีผลงานอะไร วันหนึ่งลูกนั่งแท็กซี่มาที่บ้านพ่อ แล้วเปิดเข้าไปสำรวจเอง
 
-**Rule for S4** is a proposal (one step per new hotspot, three steps). The Owner can change it in `DESIGN-v3.md`. The point is that the day passing is *caused by exploring*, and that the lamp ending echoes v2.
+- **พ่อไม่ได้เสียชีวิต** แค่ไม่อยู่บ้าน (ตัดสินแล้ว 13 ธ.ค.)
+- **ชั้นล่าง** ตอบว่า "พ่อเป็นคนแบบไหน" (ชอบกินอะไร ฟังเพลงอะไร คิดยังไง ผ่านอะไรมา)
+- **ทีวี** คือ "เว็บเก่าที่พ่อทำไว้ปี 2026" (คือ v2)
+- **ชั้นบน ห้องลับ** คือ "ห้องของพ่อในปี 2026" ที่ยังเก็บไว้เหมือนเดิม (ห้องของ v2 ในรูป 3D) ตอบว่า "พ่อทำงานอะไร" แบบลงลึก
+- **ตอนจบ** ลูกถูกดูดเข้าไปในจอคอมของพ่อ กลับมาสู่ปัจจุบัน ที่เว็บหลัก (`/details`)
 
-### What each hotspot opens in v3.0
+คนดูจริงคือ recruiter เขาจะได้ประสบการณ์เดียวกับลูก คือ "ไม่รู้จักคนนี้มาก่อน แล้วค่อยๆ รู้จัก"
 
-The rich dialogs of v2 (photo gallery, certificate, the picture story) stay inside the TV. In v3.0 a hotspot opens **one short card** made from the same content, so v3.0 stays small. Each card also has a link "Read more" that opens the matching part of `/details`.
+**Vibe:** อบอุ่น เงียบ คิดถึง เหมือนเดินในบ้านคนที่เรารักตอนเขาไม่อยู่ แสงเปลี่ยนจากบ่ายแก่เป็นกลางคืนตามการเดิน ทุกห้องมีร่องรอยว่ามีคนอยู่จริง (แก้วกาแฟหก ขวดแชมพูใช้ไปครึ่ง วิทยุยังเปิดค้าง)
 
-| Hotspot | Card shows | Content key |
-|---|---|---|
-| Laptop | the three projects, each with its code link | `storyProjects`, `codeUrls` |
-| Notebook | the four beliefs (the Owner's handwriting images) | `beliefs` |
-| Shelf | the two "into" cards | `intoCards` |
-| Board | how I work, and the hackathon certificate text | `howIWorkCard`, `certificate` |
-| Window | the timeline "Where I've been" | `timeline` |
-| TV | no card, goes to S6 | none |
-| Lamp | the contact letter (after night only) | `storyContact` |
+## 2. วิธีเล่น (ได้แรงบันดาลใจจาก maximeguillon.com ราว 60%)
 
-Hard rules that still apply to every word and picture: no colons in site text, no real game names, no pipe characters, never a rank for the Hackathon (Honorable Mention only), the certificate photo keeps other people's signatures blurred.
-
-## Always true, in every beat
-
-- **Reduced motion, no WebGL, or a weak device:** the Visitor gets v2 (`/story`) or `/details`. Content is never only in 3D.
-- **Every hotspot is also a real button** in the page (a list that screen readers and the Tab key can reach), not only a shape in the canvas.
-- **No sound** until a Visitor presses something. v3.0 has no sound file.
-- **Mobile** gets the same room with lower quality (smaller textures, lower pixel ratio, no extra effects).
-
-## After v3.0 (planned, not ticketed yet)
-
-| Version | Idea |
+| เรื่อง | ทำอย่างไร |
 |---|---|
-| v3.1 | More rooms until it is a house. Which rooms and what each holds is a decision for later. |
-| v3.2 | Guestbook: a Visitor signs in, writes a short note, the Owner approves it in `/admin`, and it appears as a Post-it on the corkboard in the room. Needs its own ADR first (the login must not break ADR-0003). |
+| เดิน | **เลื่อนเมาส์หรือปัดนิ้ว = เดินตามเส้นทาง** กล้องเคลื่อนตามเส้นทางที่วาดใน Blender ไม่ต้องบังคับทิศเอง |
+| จุดแวะ | ทุกจุดแวะ ป้ายข้อความ 3D ค่อยๆ ปรากฏข้างของชิ้นนั้น (แบบของ Maxime) |
+| ดูลึก | ของบางชิ้นมีปุ่ม "Look closer" กดแล้วการ์ดรายละเอียดเปิด (เป็น HTML จริง อ่านด้วย screen reader ได้) |
+| คำบรรยาย | ความคิดในหัวของลูก พิมพ์ทีละตัวที่ด้านล่างจอ แบบซับไตเติลของ v2 |
+| เสียง | ปิดไว้ก่อน มีปุ่มเปิดปิดเสียงตลอด เสียงทุกเสียงมีคำบรรยายในวงเล็บ เช่น `[ an alarm rings upstairs ]` |
+| ทางลัด | แผนผังบ้านเล็กๆ ที่มุมจอ ติ๊กห้องที่ผ่านแล้ว กดเพื่อกระโดดไปห้องนั้นได้ และลิงก์ "skip the tour" ไป `/details` ตลอดเวลา |
+| ไม่บังคับ | ไม่ต้องกดอะไรเลยก็เลื่อนจนจบเรื่องได้ ยกเว้นปุ่มเปิดประตูกับปุ่มเปิดโคม |
+
+## 3. ไทม์ไลน์ของเรื่อง
+
+ตัวเลข % คือสัดส่วนความยาวการเลื่อนโดยประมาณ (ปรับได้ใน DESIGN-v3) เวลาในเรื่องคือแสงที่เห็น
+
+| บท | ที่ไหน | เวลาในเรื่อง | % การเลื่อน |
+|---|---|---|---|
+| 0 | จอดำ (โหลด) | | |
+| 1 | แท็กซี่ในเมือง → หน้าบ้าน | บ่ายแก่ | 0–8 |
+| 2 | ประตูหน้าบ้าน | บ่ายแก่ | 8–10 |
+| 3 | ห้องนั่งเล่น | บ่ายแก่ | 10–22 |
+| 4 | ห้องครัว | บ่ายแก่ | 22–34 |
+| 5 | ห้องน้ำ | เย็น | 34–42 |
+| 6 | สวนหลังบ้าน | พระอาทิตย์ตก → พลบค่ำ | 42–54 |
+| 7 | กลับมาโซฟา เปิดทีวี (v2) | ค่ำ | 54–60 |
+| 8 | เสียงนาฬิกาปลุกชั้นบน → ห้องนอน | กลางคืน | 60–70 |
+| 9 | ห้องลับ | กลางคืน | 70–95 |
+| 10 | วาร์ปเข้าจอ → `/details` | | 95–100 |
+
+---
+
+### บท 0 จอดำ
+- จอดำ ประโยคแรก "Great code won't save you if you can't work with AI." (คำคมที่ยืนยันแล้ว)
+- เส้นความคืบหน้าบางๆ ใต้ประโยค เป็นความคืบหน้าจริงของการโหลด
+- โหลดเสร็จแล้วมีปุ่ม **"Enter"** หรือ **"Sound on / Sound off"** ให้เลือก (การกดครั้งนี้ทำให้เบราว์เซอร์ยอมเล่นเสียงได้)
+
+### บท 1 แท็กซี่
+- กล้องอยู่เบาะหลังแท็กซี่ วิ่งผ่านเมือง low-poly ยามบ่ายแก่ แสงทอง ตึกสูงไกลๆ (เมืองเดียวกับวิวหน้าต่างห้อง v2)
+- เสียง: เครื่องยนต์เบาๆ เสียงไฟเลี้ยว
+- คำบรรยาย *(ร่าง)*
+  - "Dad was always somewhere else."
+  - "I never asked what he did."
+  - "This time I came to find out."
+- แท็กซี่จอดหน้าบ้านสองชั้น ประตูรถเปิด กล้องก้าวลงมา
+- **ตู้จดหมายหน้ารั้ว** มีชื่อ **Phuwanai Mark** (recruiter รู้ภายใน 10 วินาทีว่าเว็บของใคร)
+
+### บท 2 ประตู
+- กล้องเดินถึงประตูไม้ ลูกหยิบกุญแจใต้กระถางต้นไม้
+- ปุ่ม **"Open the door"** (คำเดียวกับ v2 เป็นการส่งไม้ต่อ) กดแล้วกุญแจหมุน ประตูเปิด เสียงเอี๊ยด `[ the key sticks, then turns ]`
+- ต้องกดปุ่มนี้ก่อนจึงเดินต่อได้ (เหมือนล็อกเลื่อนใน v2)
+
+### บท 3 ห้องนั่งเล่น "ความทรงจำของพ่อ"
+บรรยากาศ: แสงบ่ายส่องผ่านม่าน ฝุ่นลอยในแสง โซฟา ทีวีที่ปิดอยู่ แต่จอยังมีแสงสัญญาณรบกวนกะพริบเป็นระยะ (ทีวีจะ "แอบเรียก" ตลอดทางจนถึงบท 7)
+
+| ของ | ป้ายที่ขึ้น | กด Look closer แล้วได้ | ข้อมูลจาก |
+|---|---|---|---|
+| กรอบรูปบนชั้นวาง | "Old photos" *(ร่าง)* | แกลเลอรีรูปจริง 9 รูป โรงเรียน จุฬาฯ ช่วงทำโปรเจกต์ พร้อมคำบรรยาย | `shelfFrames` |
+| กรอบ CEDT | "CEDT, Chulalongkorn" | ประโยค CEDT เดิม | `shelfLogo` |
+| หนังสือบนโต๊ะกลาง | ชื่อหนังสือ | คำอธิบายหนังสือที่พ่ออ่าน | `book` |
+| จอยเกมสีขาวหน้าทีวี | "Dad played games?" *(ร่าง)* | เรื่องเล่าภาพกระจกสี 11 ภาพ และคำคมปิด (ไม่มีชื่อเกมจริง) | `stainedFrames`, `stainedQuote` |
+| ทีวี | `[ static flickers on the screen ]` | ยังเปิดไม่ได้ ลูกคิด "Later." *(ร่าง)* | |
+
+คำบรรยายตอนออกจากห้อง *(ร่าง)* "He kept everything."
+
+### บท 4 ห้องครัว "พ่อกินอะไร ฟังอะไร ทำงานยังไง"
+บรรยากาศ: วิทยุบนเคาน์เตอร์ยังเปิดค้าง เล่นเพลงเบาๆ ไอกาแฟจางๆ จากแก้ว แสงจากหน้าต่างครัว
+
+| ของ | ป้ายที่ขึ้น | กดแล้วได้ | ข้อมูลจาก |
+|---|---|---|---|
+| **พิซซ่า** ในกล่องบนเคาน์เตอร์ | "Pizza" | ของโปรดของพ่อ | Owner ยืนยัน 13 ธ.ค. |
+| **สเต๊ก** บนกระทะหรือจาน | "Steak" | ของโปรด | Owner ยืนยัน |
+| **ชาดำเย็น** ในแก้วมีน้ำแข็ง | "Iced black tea" | ของโปรด | Owner ยืนยัน |
+| **แก้วกาแฟหกบนโต๊ะ** (มีไอลอย) | "Late nights" *(ร่าง)* | คำบรรยาย "He never finished his coffee." *(ร่าง)* | ภาพบรรยากาศ ไม่ใช่ข้อเท็จจริง |
+| **โพสต์อิทบนตู้เย็น** To do / Doing / Done | "How he worked" *(ร่าง)* | วิธีทำงาน: brief → กฎดีไซน์ → แตก ticket → เทสต์ก่อน → AI เขียน → อ่านทุก diff เอง · โน้ตเหลืองที่มีลายเซ็น | `howIWorkCard`, `stickyNote` |
+| **วิทยุ** | ชื่อเพลงที่เล่น | เพลงที่พ่อชอบ | **[ต้องให้ข้อมูล]** ดูหมายเหตุเพลงด้านล่าง |
+| **สมุดสูตรอาหาร** *(เสนอ)* | "Recipe" | สูตรทำเว็บกับ AI ฉบับย่อ (ตรงกับ README) | README |
+
+**หมายเหตุเรื่องเพลง (สำคัญ):** เพลงที่มีลิขสิทธิ์เปิดบนเว็บไม่ได้ วิทยุจะเล่น **เพลงไม่มีลิขสิทธิ์ (CC0) หรือที่ได้สิทธิ์ถูกต้อง** แนวเดียวกับที่พ่อชอบ ส่วน "เพลงที่พ่อชอบจริงๆ" แสดงเป็น **ชื่อเพลงและศิลปินเป็นตัวหนังสือ** ได้ (เช่นป้ายบนวิทยุ) แต่ห้ามมีเนื้อเพลง Owner ต้องบอกว่าชอบเพลงหรือแนวไหน
+
+### บท 5 ห้องน้ำ "พ่อคิดอะไรอยู่"
+บรรยากาศ: ไอน้ำเต็มห้อง แสงเย็นเริ่มส้ม ห้องเล็กและเงียบที่สุดในบ้าน กล้องค่อยๆ ไล่ดูของบนอ่างทีละชิ้นเหมือนดูชีวิตประจำวัน
+
+| ของ | กดหรือเลื่อนผ่านแล้วได้ | ข้อมูลจาก |
+|---|---|---|
+| **กระจกมีไอน้ำ** | ลายมือพ่อค่อยๆ ปรากฏบนไอน้ำทีละบรรทัด ความเชื่อ 4 ข้อ (ใช้ภาพลายมือจริง) | `beliefs` |
+| กระจกเมื่อไอน้ำจางหมด | "Everything moves so fast, you forget who you are." | คำคมที่ยืนยันแล้ว |
+| **สบู่ แชมพู ครีม** บนชั้น | ภาพบรรยากาศ "มีคนอยู่จริง" กล้องไล่ผ่านช้าๆ *(เสนอ)* ป้ายบนขวดแต่ละขวดเป็นทักษะ HTML/CSS, JavaScript, TypeScript, React, Next.js, Tailwind CSS, PostgreSQL, Drizzle, Claude Code (แนวเดียวกับสบู่ของ Maxime) | รายการ Skills ใน BRIEF §5.1 |
+| แปรงสีฟันอันเดียว ผ้าเช็ดตัว | บรรยากาศอย่างเดียว ไม่มีข้อความ | |
+
+### บท 6 สวน "พ่อผ่านอะไรมา"
+บรรยากาศ: เดินออกประตูหลัง ฟ้าเปลี่ยนจากพระอาทิตย์ตกเป็นพลบค่ำตามการเลื่อน (ฉากท้องฟ้าของ v2 ในรูป 3D) ไฟสวนค่อยๆ ติด ต้นไม้ปลูกเรียงเป็นทางเดิน แต่ละต้นคือช่วงหนึ่งของชีวิต มีป้ายไม้ปักอยู่หน้าต้น
+
+| ต้นไม้ | ป้าย | Look closer | ข้อมูลจาก |
+|---|---|---|---|
+| ต้นแรก | CEDT, Chulalongkorn | เริ่มเรียนปี 1 คาดจบ 2030 | ยืนยันแล้ว |
+| ต้นที่สอง | AI Hackathon, Oct 2026 | ข้อความ timeline เดิม | `timeline` |
+| ต้นที่สาม | CEDT Capstone, Oct 2026 | ข้อความ timeline เดิม | `timeline` |
+| ต้นอ่อน | This website, Nov 2026 | v1 → v2 → v3 | `timeline` |
+| ต้นอ่อนอีกต้น | KitHub, Dec 2026 | สั้นๆ ไปดูเต็มในห้องลับ | README ของ website-kit |
+| **แปลงดินว่าง** | "Next" *(ร่าง)* | สิ่งที่พ่อกำลังมองหาตอนนั้น เช่น ที่ฝึกงาน | **[ต้องให้ข้อมูล]** |
+
+คำบรรยายตอนกลับเข้าบ้าน *(ร่าง)* "It's getting dark. The TV is still flickering."
+
+### บท 7 ทีวี "เว็บเก่าของพ่อ"
+- ลูกกลับมานั่งโซฟา ห้องมืดแล้ว แสงสีฟ้าจากทีวีเป็นแสงเดียวในห้อง
+- เลื่อนต่อ กล้องซูมเข้าจอ จอเปิดขึ้น เล่น **v2 ทั้งเรื่อง** (`/story`) ข้างในใช้งานได้จริง เลื่อนได้ กดได้
+- มุมจอมีป้ายเล็ก "Dad's website, 2026" *(ร่าง)*
+- ปุ่ม **"Skip"** และ Esc ออกจากทีวีได้ตลอด ถ้าดู v2 จนจบ จะออกจากทีวีอัตโนมัติ
+- บนมือถือ ทีวีไม่ฝัง v2 กดแล้วเปิด `/story` เต็มจอ แล้วกลับมาที่บ้าน
+- คำบรรยายหลังดูจบ *(ร่าง)* "So this is what he did all those nights."
+
+### บท 8 เสียงนาฬิกาปลุก ห้องนอนพ่อ
+- ทันทีที่ออกจากทีวี **นาฬิกาปลุกดังจากชั้นบน** `[ an alarm clock rings upstairs ]` (นาฬิกาปลุกสีชมพูจากห้อง v2)
+- กล้องเดินขึ้นบันได เข้าห้องนอน ไฟสลัว แสงจันทร์ผ่านหน้าต่าง
+- ลูกกดปิดนาฬิกา นาฬิกาหล่นจากโต๊ะข้างเตียง ใต้โต๊ะมี **กุญแจ** ป้ายเขียนว่า "study" *(ร่าง)*
+
+| ของในห้องนอน | กดแล้วได้ | ข้อมูลจาก |
+|---|---|---|
+| นาฬิกาปลุกสีชมพู | เปิดเรื่องต่อ (ตัวกระตุ้น) | |
+| ใบประกาศบนผนัง | AI Hackathon Route Optimization 2026, Honorable Mention (รูปที่เบลอลายเซ็นคนอื่นแล้ว) | `certificate`, `certificateImage` |
+| เตียงและผ้าห่ม | บรรยากาศ | |
+| ของส่วนตัวอื่น เช่น เป้าหมายหรือความฝัน | **[ต้องให้ข้อมูล]** ถ้าไม่ให้ ห้องนี้มีแค่ของข้างบน | |
+
+### บท 9 ห้องลับ "พ่อทำงานอะไร" (หัวใจของ v3)
+- ประตูท้ายทางเดินที่ล็อกอยู่ ลูกไขด้วยกุญแจ `[ a lock clicks ]`
+- ข้างในมืด คือ **ห้องของ v2** โต๊ะขาวขาเหล็ก หน้าต่างโค้ง 4 บาน เห็นเมืองยามค่ำ ชั้นหนังสือดำ บอร์ดไม้ก๊อก กรอบรูปใหญ่ ทุกอย่างอยู่ที่เดิม
+- คำบรรยาย *(ร่าง)* "He kept this room exactly as it was."
+- ห้องนี้ลงรายละเอียดกว่า v2 ทุกอย่าง
+
+| ของ | ป้าย | Look closer ได้ (ลึกกว่า v2) |
+|---|---|---|
+| **Laptop** | "What he built" *(ร่าง)* | โปรเจกต์ 4 ชิ้น แต่ละชิ้นมี ปัญหา · บทบาทของพ่อ · วิธีคิด · stack · ผลลัพธ์ · สิ่งที่เรียนรู้ · ลิงก์ (ดูข้อมูลด้านล่าง) |
+| **บอร์ดไม้ก๊อก** | "How he planned" *(ร่าง)* | ระบบทำงานของเว็บนี้ ticket 13 + 9 + 28 + v3 ADR ทั้งหมด ลิงก์ไป `.scratch/` บน GitHub |
+| **สมุดบนโต๊ะ** | "What went wrong" *(ร่าง)* | บั๊กที่เจอและแก้อย่างไร 3 เรื่องจากคอร์ส v2 (ปุ่มกดไม่ได้เพราะ stacking context, ล็อกเลื่อนค้างหลังกด Back, effect รันสองรอบใน Strict Mode) |
+| **ชั้นหนังสือ** | "What he was learning" | สิ่งที่กำลังเรียน **[ต้องยืนยัน]** เช่น Three.js, Blender |
+| **กรอบรูปใหญ่** | | รูปทีมหรือภาพหน้าจอ **[ต้องให้ข้อมูล]** ห้ามมีหน้าคนอื่นโดยไม่ได้ขอ |
+| **โคมไฟ** | "click the lamp" | ไปบท 10 |
+
+**ข้อมูลโปรเจกต์ที่ใช้ได้ (ยืนยันแล้ว)**
+1. **AI Hackathon Route Optimization 2026** มหาวิทยาลัยกรุงเทพ ร่วมกับ SCG CBM × CPAC · 17 Oct 2026 · Honorable Mention · 264 ทีม คัดเหลือ 30 ทีมเข้ารอบสุดท้าย · บทบาท เก็บข้อมูล ศึกษา algorithm เลือกแนวทาง สั่ง AI เขียน อ่านตรวจ · ผล ถึงเป้า 4 จาก 4 วัน (เดิม 0), contribution +26.4%, ปูนเสีย 0, เจอข้อมูลความจุผิด 2 จาก 8 โรงงาน · รอบคัดเลือก Clarke-Wright + 2-opt ห่างค่าดีที่สุด 0.74–12.23% บน 3 benchmark
+2. **CEDT Capstone (CEDT Solution)** เริ่ม Oct 2026 · UX/UI & Frontend Developer · ระบบจริงของภาควิชา 4 บทบาท (Student, Professor/Advisor, PO, Admin/TA) · รายงาน TA และอาจารย์ทุก 2 สัปดาห์ **[ต้องให้ข้อมูลเพิ่ม: หน้าที่ทำเอง, ภาพหน้าจอที่ไม่มีข้อมูลส่วนตัว]**
+3. **Portfolio (เว็บนี้)** เริ่ม Nov 2026 · v1 → v1.1 → v2 → v3 ทุกเวอร์ชันมี tag · ราว 490 เทสต์ · ADR · ฟอร์มติดต่อพร้อม backend และ `/admin`
+4. **KitHub (Website Kit Template)** เริ่ม Dec 2026 · แคตตาล็อก press kit ของแบรนด์สมมติ · นับการดาวน์โหลดฝั่งเซิร์ฟเวอร์ด้วย SQL function เดียว (บันทึก + บวกตัวนับใน transaction เดียว ไม่นับซ้ำคนเดิมภายใน 1 นาที) · ตัวนับอัปเดตสดด้วย Supabase Realtime · หน้า stats พร้อม CSV · หน้าจัดการ tag หลังรหัสผ่าน ใช้ cookie เซ็นลายเซ็น และเช็กสิทธิ์ทุก Server Action · RLS ทุกตาราง · Next.js, TypeScript, Tailwind, shadcn/ui, Supabase, Vercel · บอกข้อจำกัดของตัวเองตรงๆ ใน README · ลิงก์ github.com/PhuwanaiMark24/website-kit
+
+### บท 10 วาร์ป
+- กดโคมไฟ ห้องสว่างอุ่น (ตอนจบเดียวกับ v2 เป็นการส่งไม้ต่อ)
+- จอ laptop ของพ่อเปิดขึ้นเอง มีข้อความ *(ร่าง)* "If you made it here, you finally asked."
+- กล้องพุ่งเข้าจอ ภาพแตกเป็นอนุภาค `[ the room folds into the screen ]`
+- จบที่ **`/details`** หน้าเว็บหลัก มีทุกอย่าง ฟอร์มติดต่อ GitHub Resume ประโยคปิด "Don't copy anyone. It always starts with you."
+- (v4 จะปรับ `/details` ให้ดีขึ้น นอกขอบเขต v3)
+
+---
+
+## 4. ของที่ต้องเป็นจริงทุกบท
+
+- **reduced motion, ไม่มี WebGL หรือเครื่องอ่อนมาก** → ไป `/story` (v2 แบบภาพนิ่ง) หรือ `/details` เนื้อหาไม่อยู่แค่ใน 3D
+- ข้อความทุกป้ายและทุกการ์ดเป็น **HTML จริง** ด้วย ไม่ใช่แค่ตัวหนังสือใน 3D (Maxime ซ่อนข้อความไว้ใน div ที่มองไม่เห็นเพื่อ SEO เราไม่ทำแบบนั้น)
+- แผนผังบ้านและปุ่ม Look closer **ใช้คีย์บอร์ดได้**
+- มือถือได้ 3D แบบลดคุณภาพ (texture เล็กลง ไม่มี effect เสริม)
+- ไม่มีเสียงก่อนผู้ใช้กด ปิดเสียงได้ตลอด ทุกเสียงมีคำบรรยาย
+
+## 5. สิ่งที่ Owner ต้องตอบก่อนใช้ข้อความจริง
+
+1. เพลงที่พ่อชอบ (ชื่อเพลงหรือศิลปิน หรือแค่แนว) สำหรับป้ายบนวิทยุ
+2. แปลงดินว่างในสวน "Next" เขียนว่าอะไร
+3. ของส่วนตัวในห้องนอน (ถ้ามี)
+4. สิ่งที่กำลังเรียน สำหรับชั้นหนังสือในห้องลับ
+5. รายละเอียดเพิ่มของ Capstone และภาพที่ใช้ได้
+6. อนุมัติหรือเขียนใหม่ทุกประโยค *(ร่าง)* ในไฟล์นี้
+7. ใช้ป้ายทักษะบนขวดสบู่ไหม

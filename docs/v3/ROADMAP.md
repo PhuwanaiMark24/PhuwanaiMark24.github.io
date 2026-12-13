@@ -1,77 +1,101 @@
-# v3 roadmap, phases and dates
+# v3 แผนงาน phase วันที่ และด่านตรวจ
 
-Status: **draft for the Owner to approve** (2026-12-13). Target: **v3.0.0 by 2026-12-31**. Not a rush, but the date is real, so this file also says what is cut first.
+สถานะ: ร่าง 13 ธ.ค. 2026 · **เป้า: v3.0.0 ครบทั้งเรื่อง ภายใน 31 ธ.ค. 2026** (Owner ตัดสินแล้ว) · ticket ทั้งหมดของ v3 ไม่เกิน 50 ตัว ตอนนี้ใช้ 43 ตัว เหลือ 7 ตัวสำหรับ v3.1
 
-Related: `STORY-TIMELINE.md` (what happens), `README.md` (rules), `.scratch/v3-room/issues/` (39 tickets, hard cap 50 for all of v3).
+ไฟล์ที่เกี่ยว `STORY-TIMELINE.md` (เรื่อง) · `TECH-PLAN.md` (วิธีสร้าง) · `README.md` (กติกา) · `.scratch/v3-house/issues/` (ticket)
 
-## What "done" means for v3.0
+## 1. "v3.0 เสร็จ" แปลว่า
 
-1. A Visitor opens `/`, presses "Open the door", and looks around a 3D work room built in Blender.
-2. The seven hotspots work (laptop, notebook, shelf, board, window, TV, lamp), by mouse, touch and keyboard.
-3. The TV plays v2. v2 itself is untouched and also lives at `/story`.
-4. The Owner has a working `/admin` (login, see and delete Messages).
-5. A phone opens it with lower quality. No WebGL or reduced motion goes to v2.
-6. Tests, lint, build, `check-no-todo.sh` and the checklist in `docs/RELEASE-v3.md` pass.
+1. เปิด `/` แล้วเล่นได้ตั้งแต่จอดำ แท็กซี่ จนวาร์ปไป `/details` ครบ 11 บทตาม `STORY-TIMELINE.md`
+2. ทุกห้องมีของครบ: ห้องนั่งเล่น ครัว ห้องน้ำ สวน ห้องนอน ห้องลับ
+3. ทีวีเล่น v2 ได้ และ v2 ยังเปิดตรงๆ ที่ `/story`
+4. `/admin` ใช้งานได้ (ล็อกอิน ดูและลบ Message)
+5. มือถือเล่นได้แบบลดคุณภาพ ไม่มี WebGL หรือ reduced motion ได้ `/story` หรือ `/details`
+6. เทสต์ lint build `check-no-todo.sh` และรายการเช็กใน `docs/RELEASE-v3.md` ผ่าน
 
-**Not in v3.0:** more rooms (the rest of the house), the guestbook, the `quotes` table in `/admin`, sound.
+**ไม่อยู่ใน v3.0:** guestbook, ตาราง quotes ใน `/admin`, การปรับ `/details` ใหม่ (เป็นงาน v4)
 
-## Phases
+## 2. ใครทำอะไร
 
-Tickets are numbered once across the whole effort (01 to 39). Ticket count per phase is a limit, not a goal.
+| คน | หน้าที่ |
+|---|---|
+| **Claude ในแชท** | วางแผน เขียน prompt ต่อ ticket รีวิว diff และภาพ สอน Blender |
+| **Claude Code** | เขียนโค้ดเว็บใน repo ทีละ ticket |
+| **Claude + Blender connector** | จัดฉากใน Blender, ประกอบ asset, เขียนสคริปต์ bake และ export (Owner นั่งดูและสั่ง) |
+| **Owner** | ตัดสินใจ อ่าน diff commit merge ติดตั้ง package รัน migration ปั้นห้องลับเอง (เรียนไปด้วย) ให้ข้อมูลที่ขาด |
 
-| Phase | What | Tickets | Who does the hard part | Target dates |
+## 3. Phase (ทำขนานกัน 2 สาย)
+
+| Phase | งาน | Ticket | สาย | วันที่ |
 |---|---|---|---|---|
-| 0 | Plans that the rest depends on (DESIGN-v3, ADR-0004, glossary) | 01 to 03 | Claude drafts, Owner approves | 13 to 15 Dec |
-| A | `/admin` (ADR-0003) | 04 to 12 | Claude Code | 14 to 22 Dec |
-| B | Blender: model, bake, export | 13 to 18 | **Owner** (Claude writes guides, reviews pictures) | 13 to 27 Dec, in parallel with A and C |
-| C | 3D engine in the browser (stand-in boxes first, real room when B delivers) | 19 to 27 | Claude Code | 20 to 26 Dec |
-| D | TV, the move of v2 to `/story`, fallbacks | 28 to 33 | Claude Code | 24 to 28 Dec |
-| E | Content, credits, flip `/`, checks, tag | 34 to 39 | both | 28 to 31 Dec |
+| 0 | DESIGN-v3, ADR-0004, glossary | 01–03 | แชท | 13–14 ธ.ค. |
+| A | `/admin` | 04–11 | โค้ด | 14–20 ธ.ค. |
+| B | โลก 3D ใน Blender | 12–23 | Blender | 13–27 ธ.ค. |
+| C | เครื่องยนต์ 3D บนเว็บ | 24–32 | โค้ด | 19–27 ธ.ค. |
+| D | ทีวีและย้าย v2 ไป `/story` | 33–36 | โค้ด | 24–28 ธ.ค. |
+| E | เนื้อหา ตอนจบ ปล่อยงาน | 37–43 | ทั้งคู่ | 27–31 ธ.ค. |
 
-That is 39 tickets. Up to 11 more are reserved for v3.1 (cap 50 in total).
+สายโค้ดกับสาย Blender ไม่ต้องรอกัน: phase C เริ่มด้วยกล่องที่เขียนในโค้ดแทนห้องจริง พอ phase B ส่งไฟล์มาก็สลับเข้าไป
 
-## Release steps (small releases, not one big one)
+## 4. ตารางรายวัน (โดยประมาณ)
 
-| When | Release | What goes live |
+| วัน | สายโค้ด | สาย Blender |
 |---|---|---|
-| about 22 Dec | `v2.1.0` | `/admin`. Visible change for the Owner only. |
-| 20 to 28 Dec | no tag | `/room` is merged in small PRs but is **not linked and is `noindex`**, so Production visitors never see half a room. |
-| 31 Dec | `v3.0.0` | `/` becomes the 3D room, `/story` is v2. |
+| 13 อา. | merge แผน v3 | ติดตั้ง Blender 5.1+ และ connector, บทเรียน L1 (ticket 12) |
+| 14 จ. | 01 02 03 | smoke test ส่งกล่องเดียวจาก Blender ขึ้นเว็บ (13) |
+| 15–16 | 04 05 06 | blockout บ้าน 2 ชั้น สวน ถนน และเส้นทางกล้อง (14) |
+| 17–18 | 07 08 09 | เมืองและแท็กซี่ (15), ห้องนั่งเล่น (16) |
+| 19–20 | 10 11 → ปล่อย `v2.1.0` (`/admin`) · 24 25 | ครัว (17), ห้องน้ำ (18) |
+| 21–22 | 26 27 28 | สวน (19), ห้องนอน (20) |
+| 23–24 | 29 30 33 | ห้องลับ Owner ปั้น (21) |
+| 25–26 | 31 32 34 | UV และ bake ทุกห้อง (22) |
+| 27 ส. | 35 36 | export และบีบไฟล์ (23) |
+| 28 อา. | 37 38 39 40 | ห้องจริงเข้าเว็บ แก้ภาพ |
+| 29 จ. | 41 42 | |
+| 30 อ. | 43 เช็กมือถือจริง แก้ปัญหา | |
+| 31 พ. | ปล่อย `v3.0.0` | |
 
-Each ticket is its own short branch and PR. CI on the PR must be green before the Owner merges (Vercel Deployment Checks are not set up).
+จังหวะ ~2–3 ticket ต่อวันในสายโค้ด Owner ต้องอ่าน diff ทุกตัว ถ้าอ่านไม่ทัน **หยุดเปิด ticket ใหม่** ดีกว่าปล่อยให้ค้าง
 
-## Gates and the cut list
+## 5. การปล่อยงานทีละขั้น
 
-| Date | Gate | If it fails |
+| ราววันที่ | ปล่อย | สิ่งที่ขึ้นจริง |
 |---|---|---|
-| 22 Dec | `/admin` live on Production | Cut ticket 12's extras. Do not start phase E before it is live. |
-| 24 Dec | Ticket 17 done: a baked room as a `.glb` that loads | Use free models with the right licence (CC BY) for most objects and model only the Owner's own things. This needs the `/credits` page (ticket 35). |
-| 26 Dec | Phase C: a room you can look around, with one working hotspot | Drop ticket 27 (time of day) and ship with one fixed light. |
-| 28 Dec | Phase D: the TV plays v2 | Drop ticket 32 (phone TV) and 31's polish, and make the TV a plain link to `/story`. |
-| 29 Dec | Real phone check (ticket 38) | Lower the quality tier further. Never remove the fallback. |
+| 20 ธ.ค. | `v2.1.0` | `/admin` (เห็นเฉพาะ Owner) |
+| 19–29 ธ.ค. | ไม่มี tag | `/house` และ `/story` merge ทีละ PR แต่ `/house` **ซ่อนไว้** (`noindex`, ไม่มีลิงก์) คนดูไม่เห็นบ้านที่ยังไม่เสร็จ |
+| 31 ธ.ค. | `v3.0.0` | `/` เป็นบ้าน, `/story` เป็น v2, `/details` เป็นเว็บหลัก |
 
-**What is cut first, in order:** the lamp-lit variant, the time-of-day swap, the TV on phones, the TV inside the 3D scene (a link instead). **Never cut:** the fallback to v2, the `/details` link, keyboard access to the hotspots, the content rules.
+## 6. ด่านตรวจ
 
-## Risks to watch
+| วันที่ | ต้องได้ | ถ้าไม่ได้ |
+|---|---|---|
+| 14 ธ.ค. | Blender + connector ทำงาน กล่องเดียวขึ้นเว็บได้ (13) | ใช้ community MCP หรือสคริปต์ `blender -b` |
+| 16 ธ.ค. | เดินตามเส้นทางกล้องผ่านบ้านกล่องๆ ได้ในเว็บ (14 + 27) | ลดเส้นทางให้สั้นลง ตัดห้องที่ซับซ้อน |
+| 20 ธ.ค. | `/admin` ขึ้น Production | ตัดของเสริมใน 11 ห้ามเริ่ม phase E ก่อน `/admin` เสร็จ |
+| 24 ธ.ค. | ทุกห้องจัดของครบ (ยังไม่ bake) | ใช้ตัวตัดข้อ 1–3 ด้านล่าง |
+| 27 ธ.ค. | บ้านที่ bake แล้วเล่นในเว็บจากต้นจนจบ | ใช้ตัวตัดข้อ 4–6 |
+| 29 ธ.ค. | ทีวี ตอนจบ เสียง ทำงาน | ทีวีเป็นลิงก์แทน, ปิดเสียงทั้งหมด |
+| 30 ธ.ค. | เช็กบนมือถือจริงผ่าน | ลด tier ลง ห้ามตัด fallback |
 
-- **Blender is new to the Owner.** The plan tests the whole pipeline with a tiny scene first (ticket 14) so a surprise shows up in week one, not week three.
-- **The Owner reads every diff.** 39 tickets in 18 days is about two a day. Tickets are written small on purpose. If review falls behind, stop starting new tickets.
-- **Moving v2 to `/story`** touches links in v2 and its tests. Ticket 28 does only the move, with no behaviour change, and keeps `/` on v2 until ticket 36.
-- **An iframe inside a 3D scene** can fight with scroll and focus. Tickets 29 to 31 exist for that. If it gets ugly, the fallback is a plain link.
-- **Page weight.** The v2 pictures are about 6 MB. The iframe loads only when the Visitor goes to the TV.
+## 7. ถ้าเวลาไม่พอ ตัดตามลำดับนี้
 
-## Decisions already made (2026-12-13, by the Owner)
+1. Effect shader (ไอกาแฟ ไอน้ำกระจก) → ใช้ภาพนิ่ง
+2. เพลงวิทยุและเสียงบรรยากาศ → เหลือแค่เสียงประตูกับนาฬิกาปลุก
+3. รายละเอียดเมือง → เหลือแค่ถนนหน้าบ้านกับแท็กซี่
+4. ห้องน้ำกับสวนแบบเต็ม → ฉากสั้น ของน้อยลง (แต่ยังมีกระจกและต้นไม้ timeline)
+5. แสงสองชุดของห้องนั่งเล่น → ชุดเดียว
+6. ทีวีฝัง v2 ใน 3D → กดแล้วเปิด `/story`
 
-- v3 is the whole house in the end, but v3.0 is one room.
-- v2 plays on a TV inside the house.
-- `/admin` comes first.
-- Phones get 3D at lower quality.
-- v3.0 must be out this month, and later versions ship in small steps.
+**ห้ามตัด:** ห้องลับ, ตอนจบไป `/details`, fallback, การใช้คีย์บอร์ด, กฎเนื้อหา, ลิงก์ skip
 
-## Decisions still open (answer in `DESIGN-v3.md`, ticket 01)
+## 8. ความเสี่ยง (พูดตรงๆ)
+- **ขอบเขตใหญ่มาก** บ้าน 2 ชั้น สวน เมือง 6 ห้อง ใน 18 วัน พร้อม `/admin` เป็นตารางที่ตึง จะทันได้ถ้า asset ฟรีใช้ได้จริงและ Claude ทำงานใน Blender ได้ราบรื่น ด่านวันที่ 14 และ 16 จะบอกได้เร็วว่าจริงไหม
+- **Owner อ่านทุก diff** 43 ticket ใน 18 วัน ticket จึงต้องเล็ก
+- **เวลา bake** บนเครื่อง Owner ยังไม่รู้ ทดสอบใน ticket 13
+- **การย้าย v2 ไป `/story`** แตะลิงก์และเทสต์ของ v2 ticket 33 ย้ายอย่างเดียว ไม่เปลี่ยนพฤติกรรม
+- **ข้อความที่ Owner ยังไม่ได้ให้** (เพลง แปลงดินว่าง ห้องนอน) ถ้าไม่ได้ภายใน 27 ธ.ค. ของชิ้นนั้นไม่มีป้าย
 
-- Which rooms the house has and what each holds (for v3.1).
-- The exact rule for how the day passes (the proposal is in `STORY-TIMELINE.md`).
-- Whether v3 may reuse the v2 dialogs. The recommendation is **no**: v3 builds its own small card from `components/ui/` and the same content, so the rule in DESIGN-v2 §1 is not broken.
-- Performance budget numbers (proposal: Lighthouse performance 90 or more, accessibility 95 or more, the room `.glb` plus textures about 5 MB on desktop and less for the low tier).
-- The login method for the guestbook (needs ADR-0005, only for v3.2).
+## 9. หลัง v3.0 (โควตา 7 ticket)
+- v3.1 guestbook: ผู้มาเยี่ยมเขียนโน้ตแปะตู้เย็น Owner อนุมัติใน `/admin` (ต้องมี ADR-0005 เรื่อง login ก่อน)
+- v3.1 ตาราง quotes ใน `/admin`
+- v4 ปรับ `/details` ให้เป็นเว็บหลักที่ดีกว่าเดิม (ทำแผนแยก)
