@@ -3,6 +3,7 @@
 // if one has a colon. The only strings allowed to have one are web addresses.
 import { expect, test } from "vitest";
 import * as about from "@/content/about";
+import * as admin from "@/content/admin";
 import * as contact from "@/content/contact";
 import * as privacy from "@/content/privacy";
 import * as projects from "@/content/projects";
@@ -33,7 +34,7 @@ function strings(value: unknown, path: string, out: { path: string; text: string
 
 test("no string in content/*.ts has a colon (web addresses excepted)", () => {
   const found: { path: string; text: string }[] = [];
-  const modules = { about, contact, privacy, projects, site, story };
+  const modules = { about, admin, contact, privacy, projects, site, story };
   for (const [name, module] of Object.entries(modules)) strings({ ...module }, name, found);
   expect(found.length).toBeGreaterThan(100);
   const withColon = found.filter((item) => item.text.includes(":") && !address.test(item.text));

@@ -2,7 +2,7 @@ type FieldProps = {
   label: string;
   // Form field name; also used to build the ids, so keep it unique per page.
   name: string;
-  type?: "text" | "email";
+  type?: "text" | "email" | "password";
   // true renders a <textarea> instead of an <input>.
   multiline?: boolean;
   defaultValue?: string;

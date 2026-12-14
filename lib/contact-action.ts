@@ -1,7 +1,5 @@
 "use server";
 
-import { createHash } from "node:crypto";
-import { headers } from "next/headers";
 import { z } from "zod";
 import {
   contactSchema,
@@ -9,7 +7,9 @@ import {
   type ContactValues,
 } from "@/lib/contact-schema";
 import { recordAttempt, saveMessage } from "@/lib/db";
+import { describeError } from "@/lib/describe-error";
 import { notifyOwner } from "@/lib/email";
+import { hashIp, requestIp } from "@/lib/ip-hash";
 
 // What the Contact form shows after each send (spec: the form contract).
 export type ContactState =
@@ -22,43 +22,10 @@ export type ContactState =
 // BRIEF §7.1: at most 3 sends per IP per hour.
 const MAX_SENDS_PER_HOUR = 3;
 
-// Used when a request has no IP header. All such requests then share one
-// limit, which is stricter, but the limit never switches off.
-const NO_IP_KEY = "no-ip";
-
-// The Visitor's IP as Vercel reports it. Vercel sets x-forwarded-for itself
-// (it replaces any value the browser sent), with the client's IP first.
-// x-real-ip is Vercel's other header with the same IP, used as a backup.
-async function requestIp() {
-  const requestHeaders = await headers();
-  const forwardedFor = requestHeaders.get("x-forwarded-for")?.split(",")[0];
-  const realIp = requestHeaders.get("x-real-ip");
-  return forwardedFor?.trim() || realIp?.trim() || NO_IP_KEY;
-}
-
-// Salted SHA-256 of the IP as 64 hex characters. Without the secret salt,
-// someone with the table could hash every possible IP and match them.
-function hashIp(ip: string, salt: string) {
-  return createHash("sha256").update(`${salt}:${ip}`).digest("hex");
-}
-
 // FormData values are untrusted: a missing field becomes "".
 function text(formData: FormData, field: string) {
   const value = formData.get(field);
   return typeof value === "string" ? value : "";
-}
-
-// What to log about a failure: the error's name and code only, e.g.
-// "DrizzleQueryError (ECONNREFUSED)". Error messages can repeat the Visitor's
-// name, email or Message (Drizzle puts the query parameters in its message),
-// and logs must not hold the Visitor's data.
-function describeError(error: unknown) {
-  if (!(error instanceof Error)) {
-    return "unknown error";
-  }
-  const source = error.cause instanceof Error ? error.cause : error;
-  const code = "code" in source ? String(source.code) : "";
-  return code ? `${error.name} (${code})` : error.name;
 }
 
 // The Server Action behind the Contact form, used with useActionState.
