@@ -1,4 +1,4 @@
-import { sql } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { messages } from "./schema";
@@ -90,4 +90,45 @@ export async function recordFailedAdminLogin(ipHash: string): Promise<void> {
     )
     insert into admin_login_attempts (ip_hash) values (${ipHash})
   `);
+}
+
+// One Message as the Owner sees it in /admin: only what BRIEF §7.1 stores and
+// the Owner needs. `consent` is always true, so it is not listed.
+export type StoredMessage = {
+  id: string;
+  name: string;
+  email: string;
+  message: string;
+  createdAt: Date;
+};
+
+// The most Messages /admin shows at once. A cap keeps the page small if the
+// table ever grows. Older ones can be deleted to make room.
+export const MAX_LISTED_MESSAGES = 200;
+
+// Messages, newest first. Read only. Throws if the database fails; the page
+// decides what the Owner sees then.
+export async function listMessages(): Promise<StoredMessage[]> {
+  return getDb()
+    .select({
+      id: messages.id,
+      name: messages.name,
+      email: messages.email,
+      message: messages.message,
+      createdAt: messages.createdAt,
+    })
+    .from(messages)
+    .orderBy(desc(messages.createdAt))
+    .limit(MAX_LISTED_MESSAGES);
+}
+
+// Deletes one Message for good. Returns false when there was no such Message
+// (for example it was already deleted), true when a row was removed. Throws
+// if the database fails.
+export async function deleteMessage(id: string): Promise<boolean> {
+  const removed = await getDb()
+    .delete(messages)
+    .where(eq(messages.id, id))
+    .returning({ id: messages.id });
+  return removed.length > 0;
 }
