@@ -65,3 +65,29 @@ export async function recordAttempt(ipHash: string): Promise<number> {
   `);
   return rows[0].count;
 }
+
+// How many failed /admin logins `ipHash` has made in the last hour. Read only.
+// Used by the login rate limit (ADR-0003, lib/admin-rate-limit.ts).
+export async function countFailedAdminLogins(ipHash: string): Promise<number> {
+  const rows = await getDb().execute<{ count: number }>(sql`
+    select count(*)::int as count
+    from admin_login_attempts
+    where ip_hash = ${ipHash}
+      and created_at >= now() - interval '1 hour'
+  `);
+  return rows[0].count;
+}
+
+// Records one failed /admin login from `ipHash`, and deletes every attempt
+// older than one hour (from any hash) in the same statement. The scheduled job
+// `delete-expired-admin-login-attempts` (every 5 minutes, drizzle/0004) is what
+// keeps a hash for only about an hour when nobody fails a login.
+export async function recordFailedAdminLogin(ipHash: string): Promise<void> {
+  await getDb().execute(sql`
+    with expired as (
+      delete from admin_login_attempts
+      where created_at < now() - interval '1 hour'
+    )
+    insert into admin_login_attempts (ip_hash) values (${ipHash})
+  `);
+}
