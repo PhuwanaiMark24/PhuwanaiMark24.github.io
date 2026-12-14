@@ -85,7 +85,7 @@ Owner ปั้นห้องลับเอง (เรียนไปด้ว
 
 ### 2.4 การตั้งชื่อใน Blender (โค้ดพึ่งชื่อเหล่านี้)
 ```
-room_city, room_front, room_living, room_kitchen, room_bath, room_garden, room_bedroom, room_study   รวม mesh ต่อพื้นที่
+room_city, room_front, room_foyer, room_living, room_kitchen, room_bath, room_garden, room_bedroom, room_study   รวม mesh ต่อพื้นที่
 door_front, door_study, taxi, key, alarm_clock, mirror_glass, tv_screen, laptop_screen, lamp_bulb      ของที่ต้องขยับหรือมี effect แยก
 hs_<ชื่อ>                                                                                         empty ที่บอกตำแหน่ง hotspot และป้าย
 cam_path                                                                                          curve เส้นทางกล้อง
