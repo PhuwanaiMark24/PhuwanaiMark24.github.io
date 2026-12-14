@@ -1,16 +1,19 @@
 // Makes the value for ADMIN_PASSWORD_HASH (ADR-0003). No packages, only Node.
 //
-// Usage:   node scripts/make-admin-hash.mjs
-// It asks for a password twice (nothing is shown while you type), then prints
-// one line:  ADMIN_PASSWORD_HASH=scrypt.16384.8.1.<salt>.<hash>
-// Put that line in .env.local and in Vercel (every environment). It is a
-// secret. Never commit it and never paste it into a chat. The password itself
-// is not saved anywhere.
+// Usage:   node scripts/make-admin-hash.mjs           print the line
+//          node scripts/make-admin-hash.mjs --write   save it in .env.local
+// It asks for a password twice (nothing is shown while you type). Then it
+// either prints one line:  ADMIN_PASSWORD_HASH=scrypt.16384.8.1.<salt>.<hash>
+// or, with --write, puts that line in .env.local itself (replacing an old
+// ADMIN_PASSWORD_HASH line) and prints nothing secret. Run it in the project
+// folder. For Vercel, copy the value from .env.local by hand.
+// The line is a secret. Never commit it and never paste it into a chat. The
+// password itself is not saved anywhere.
 //
 // Piped input also works (used by the tests): the first line is the password.
 import { randomBytes, scrypt } from "node:crypto";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createInterface } from "node:readline";
-import { Writable } from "node:stream";
 
 // Keep these in step with lib/admin-password.ts (a test checks they agree).
 const N = 16384;
@@ -25,22 +28,72 @@ function fail(message) {
   process.exit(1);
 }
 
-// Asks on the terminal without echoing what is typed.
+// Asks on the terminal without echoing what is typed. It reads the keys itself
+// (raw mode), one chunk at a time: a typed key, or a whole pasted password.
+// Enter ends the answer, Backspace removes the last character, Ctrl+C quits.
 function askHidden(prompt) {
   return new Promise((resolve) => {
-    const silent = new Writable({ write: (_chunk, _enc, done) => done() });
-    const rl = createInterface({
-      input: process.stdin,
-      output: silent,
-      terminal: true,
-    });
+    const stdin = process.stdin;
+    let value = "";
     process.stderr.write(prompt);
-    rl.question("", (answer) => {
-      rl.close();
+    stdin.setRawMode(true);
+    stdin.setEncoding("utf8");
+    stdin.resume();
+
+    function finish() {
+      stdin.removeListener("data", onData);
+      stdin.setRawMode(false);
+      stdin.pause();
       process.stderr.write("\n");
-      resolve(answer);
-    });
+      resolve(value);
+    }
+
+    function onData(chunk) {
+      // An arrow key or another special key arrives as one chunk that starts
+      // with ESC. Nothing to add to the password.
+      if (chunk.startsWith("\u001b")) {
+        return;
+      }
+      for (const character of chunk) {
+        if (character === "\r" || character === "\n") {
+          finish();
+          return;
+        }
+        if (character === "\u0003") {
+          // Ctrl+C. Raw mode turns off the usual Ctrl+C, so quit by hand.
+          stdin.setRawMode(false);
+          process.stderr.write("\nCancelled. Nothing was made.\n");
+          process.exit(130);
+        }
+        if (character === "\u007f" || character === "\b") {
+          value = Array.from(value).slice(0, -1).join("");
+        } else if (character >= " ") {
+          value += character;
+        }
+      }
+    }
+
+    stdin.on("data", onData);
   });
+}
+
+// Puts the line in .env.local, in the folder the script runs from. Any old
+// ADMIN_PASSWORD_HASH line is replaced; every other line stays as it was.
+function saveInEnvFile(line) {
+  if (!existsSync("package.json")) {
+    fail("Run this in the project folder (where package.json is). Nothing was saved.");
+  }
+  const file = ".env.local";
+  const old = existsSync(file) ? readFileSync(file, "utf8") : "";
+  const eol = old.includes("\r\n") ? "\r\n" : "\n";
+  const kept = old
+    .split(/\r?\n/)
+    .filter((existing) => !existing.startsWith("ADMIN_PASSWORD_HASH="));
+  while (kept.length > 0 && kept[kept.length - 1].trim() === "") {
+    kept.pop();
+  }
+  kept.push(line);
+  writeFileSync(file, kept.join(eol) + eol);
 }
 
 // Reads the first line from piped input.
@@ -86,7 +139,15 @@ scrypt(password, salt, KEY_LENGTH, { N, r: R, p: P }, (error, key) => {
     salt.toString("base64url"),
     key.toString("base64url"),
   ].join(".");
-  process.stdout.write(`ADMIN_PASSWORD_HASH=${value}\n`);
+  const line = `ADMIN_PASSWORD_HASH=${value}`;
+  if (process.argv.includes("--write")) {
+    saveInEnvFile(line);
+    process.stderr.write(
+      "Saved ADMIN_PASSWORD_HASH in .env.local. Restart npm run dev. For Vercel, copy the value from .env.local by hand.\n",
+    );
+    return;
+  }
+  process.stdout.write(`${line}\n`);
   process.stderr.write(
     "Copy the line above into .env.local and Vercel. Never commit it.\n",
   );
