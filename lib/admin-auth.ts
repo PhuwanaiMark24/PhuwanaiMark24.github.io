@@ -10,10 +10,14 @@ export const ADMIN_LOGIN_PATH = "/admin/login";
 // Anything we cannot judge (no cookie, no secret, a broken value) is "no": it
 // fails closed, never open.
 export async function isAdmin(): Promise<boolean> {
-  const secret = process.env.SESSION_SECRET;
-  if (!secret) return false;
+  // The cookie is read FIRST, even when there is no secret to check it with.
+  // Reading cookies() is what tells Next that a page depends on the request,
+  // so it is never built ahead of time. Without it, a build with no
+  // SESSION_SECRET would store the "go to the login page" answer as a fixed
+  // page and show it to everyone, the Owner too.
   const value = (await cookies()).get(ADMIN_COOKIE_NAME)?.value;
-  if (!value) return false;
+  const secret = process.env.SESSION_SECRET;
+  if (!secret || !value) return false;
   try {
     return isValidSessionValue(value, secret);
   } catch {
