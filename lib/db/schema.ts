@@ -44,3 +44,24 @@ export const submissionAttempts = pgTable(
     ),
   ],
 ).enableRLS();
+
+// One row per failed /admin login, for the login rate limit (ADR-0003). Same
+// idea as submission_attempts: only a salted SHA-256 hash of the IP, never the
+// IP itself, kept for about one hour (the scheduled job
+// `delete-expired-admin-login-attempts`, every 5 minutes) and also deleted
+// whenever someone fails a login. RLS on, no policies (as above).
+export const adminLoginAttempts = pgTable(
+  "admin_login_attempts",
+  {
+    ipHash: text("ip_hash").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("admin_login_attempts_ip_hash_created_at_idx").on(
+      table.ipHash,
+      table.createdAt,
+    ),
+  ],
+).enableRLS();

@@ -22,6 +22,20 @@
       "when": 1796543022074,
       "tag": "0002_schedule_cleanup",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797215226229,
+      "tag": "0003_create_admin_login_attempts",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797215229220,
+      "tag": "0004_schedule_admin_attempts_cleanup",
+      "breakpoints": true
     }
   ]
 }
