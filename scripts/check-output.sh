@@ -183,6 +183,54 @@ if [ "$status" != 200 ]; then
   fail "Resume missing: GET /resume.pdf returned HTTP $status. Add public/resume.pdf."
 fi
 
+# 5. The /admin pages (ADR-0003, ticket 11). No session is needed and none is
+#    given, so these checks never see a real Message.
+#    5a. The login page answers, stays out of search results, has no Placeholder.
+fetch /admin/login
+if [ "$status" != 200 ]; then
+  fail "Admin login: GET /admin/login returned HTTP $status, expected 200. Check app/admin/login/page.tsx."
+else
+  check_no_todo /admin/login
+  if ! echo "$body" | grep -q "$noindex"; then
+    fail "Admin login (/admin/login) has no noindex directive. Set robots: { index: false } in app/admin/login/page.tsx."
+  fi
+fi
+
+#    5b. /admin without a session must send the visitor to the login page and
+#        show nothing of the signed-in page. It is tried twice: with no cookie,
+#        and with a made-up cookie (a forged session must not be believed).
+#        The words below are the signed-in page's own words (content/admin.ts);
+#        if they change there, change them here too.
+check_admin_closed() {
+  label="$1"
+  shift
+  response=$(curl -s -D - -w '\n%{http_code}' "$@" "$base_url/admin")
+  code="${response##*$'\n'}"
+  for signed_in_text in "Messages from the Contact form" "Delete for good" "Log out"; do
+    if echo "$response" | grep -qF "$signed_in_text"; then
+      fail "/admin ($label) shows signed-in text \"$signed_in_text\" without a session. Check requireAdmin() in lib/admin-auth.ts and the /admin layout and page."
+    fi
+  done
+  case "$code" in
+    30[1-8])
+      if ! echo "$response" | grep -qi '^location: .*/admin/login'; then
+        fail "/admin ($label) redirected somewhere other than /admin/login (HTTP $code)."
+      fi
+      ;;
+    200)
+      # Next can answer a redirect with a 200 page that carries the target.
+      if ! echo "$response" | grep -q '/admin/login'; then
+        fail "/admin ($label) returned HTTP 200 without sending the visitor to /admin/login."
+      fi
+      ;;
+    *)
+      fail "/admin ($label) returned HTTP $code, expected a redirect to /admin/login."
+      ;;
+  esac
+}
+check_admin_closed "no cookie"
+check_admin_closed "forged cookie" -H "Cookie: admin_session=v1.9999999999.not-a-real-signature"
+
 if [ "$failed" -eq 1 ]; then
   exit 1
 fi

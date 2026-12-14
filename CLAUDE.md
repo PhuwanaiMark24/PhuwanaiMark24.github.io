@@ -42,7 +42,7 @@ See `docs/adr/0002-move-to-vercel.md` for why.
 - **Validation:** one Zod schema (`lib/contact-schema.ts`), used for the server check and the per-field errors.
 - **Database:** Supabase Postgres via Drizzle with `DATABASE_URL` (no Supabase JS client). RLS on, no policies. Two projects: `portfolio-dev` (local + Preview) and `portfolio-prod` (Production only).
 - **Migrations:** `drizzle-kit generate` → commit the SQL in `drizzle/`. The **Owner** runs `drizzle-kit migrate`, on dev first, then prod before merging. Never run migrate against prod yourself, and never use `drizzle-kit push`.
-- **Secrets:** `DATABASE_URL`, `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `IP_HASH_SALT`. Server-only. Never prefix with `NEXT_PUBLIC_`, never commit `.env*` files (only `.env.example`, names without values), never log their values. `MIGRATION_DATABASE_URL` (Session pooler, port 5432) is for `drizzle-kit migrate` on the Owner's machine only, not Vercel.
+- **Secrets:** `DATABASE_URL`, `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `IP_HASH_SALT`, `ADMIN_PASSWORD_HASH`, `SESSION_SECRET`. Server-only. Never prefix with `NEXT_PUBLIC_`, never commit `.env*` files (only `.env.example`, names without values), never log their values. `MIGRATION_DATABASE_URL` (Session pooler, port 5432) is for `drizzle-kit migrate` on the Owner's machine only, not Vercel.
 - **Tests:** never call real services. Mock `lib/db` and `lib/email` with `vi.mock`. Real services are checked by hand on a Preview deploy.
 - **Personal data (PDPA):** store only what BRIEF §7 lists. Store IPs only as a salted hash, only in `submission_attempts`, for about 1 hour (at most 1 hour 5 minutes). A pg_cron job deletes them every 5 minutes (`drizzle/0002_schedule_cleanup.sql`).
 
