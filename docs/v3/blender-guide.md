@@ -51,6 +51,7 @@ The web code depends on these names. Copied from TECH-PLAN §2.4. Do not rename 
 | `room_city`, `room_front`, `room_foyer`, `room_living`, `room_kitchen`, `room_bath`, `room_garden`, `room_bedroom`, `room_study` | One merged mesh per area |
 | `door_front`, `door_study`, `taxi`, `key`, `alarm_clock`, `mirror_glass`, `tv_screen`, `laptop_screen`, `lamp_bulb` | Objects that move or have their own effect |
 | `hs_<name>` | Empty that marks a hotspot position and its label |
+| `lr_<part>` | A part of the living room (sofa, shelf, curtain, ...). The web does not look these up by name (ticket 16) |
 | `cam_path` | Curve for the camera route |
 | `cam_stop_<chapter>_<name>` | Empty for a camera stop (its direction is where the camera looks) |
 
@@ -194,9 +195,63 @@ Plain data, no code. Version 1.
 
 Blender is Z up, glTF is Y up. The JSON uses the glTF axes, the same conversion as the glTF exporter with `export_yup = True`: the JSON x is the Blender x, the JSON y is the Blender z (up), and the JSON z is minus the Blender y. A direction is converted the same way. In Three.js the numbers can be used as they are, with the same axes as the `.glb`.
 
+## 6d. Living room (ticket 16)
+
+Script: `tools/blender/living_room.py`. Run from the repo root:
+
+```
+D:\Blender3D\blender.exe -b -P tools\blender\living_room.py
+```
+
+It opens the newest `house_NNN.blend` and reads `exports\path\house-path.json`. It saves the next numbered `house_NNN.blend` (never overwrites) and writes Workbench previews and `clearance.txt` into `exports\living\previews\house_NNN\` (a plan view, three overviews, the open front door, and one picture from each chapter 3 and chapter 7 stop). It can run again on its own output (it removes its old `lr_*` and `hs_*` objects first). It exits with code 1 and saves nothing if a check fails.
+
+What it changes:
+
+- `room_living`: the two blockout boxes (sofa, TV) are taken out. Nothing else in the mesh changes (walls, stairs, the opening are checked to be identical).
+- `tv_screen` (an old object): resized to the glass of the new TV and moved 4 mm in front of it.
+- `door_front` (an old object): its origin moves to the hinge, the corner where the west jamb meets the foyer side face of the door, so the thickness of the door swings away from the wall. It gets the action `door_front_open`: frame 1 closed, frame 2 slid 1.2 cm along +X and turned 15 degrees, frame 24 open 90 degrees into the foyer. The closed door does not move. The closed door fills the 1.1 m opening exactly (the blockout fit), so at frame 1 it touches the jambs; the slide and the first turn free both jambs by frame 2. A run replaces any older hinge or animation.
+- New collection `living_room` with the objects below. Every part is named `lr_<part>`; the five hotspots are empties named `hs_<name>`.
+
+| Object | Source | Notes |
+|---|---|---|
+| `lr_sofa` | Kenney `loungeSofa`, scale 2.05, turned to face the TV | seat centre at (-4.25, 5.62), where the chapter 7 sofa stop is |
+| `lr_coffee_table` | Kenney `tableCoffee`, scale 2.1 | centre (-4.25, 7.2) |
+| `lr_tv_stand` | Kenney `cabinetTelevision`, scale 1.65 | holds the TV and the controller. See the note below |
+| `lr_tv` | Kenney `televisionModern`, scale 1.87 | on the stand |
+| `tv_screen` | original (the old plane, resized) | 1.25 x 0.69 m, flat, dark |
+| `lr_shelf_1`, `lr_shelf_2`, `lr_shelf_3` | Kenney `bookcaseOpen`, scale 2.05, turned to face west | three units against the east wall, y 3.30 to 5.76 |
+| `lr_frame_1`, `lr_frame_2`, `lr_frame_3`, `lr_frame_cedt` | original | empty planes (4 vertices, no picture, no text) standing on the 1.25 m board. The web puts the real photos on them |
+| `lr_book` | original | hardback on the coffee table, no title |
+| `lr_controller` | original | white, generic shape, no mark, no text, on the front of the stand top |
+| `lr_curtain_left`, `lr_curtain_right` | original | zig-zag ribbon with a rod, on the north wall either side of the TV |
+| `hs_frames`, `hs_cedt`, `hs_book`, `hs_controller`, `hs_tv` | empties | names follow the chapter 3 stop names |
+
+Scale: Kenney pieces are about half of real size and their front faces -Y, so each one is scaled up (uniform) and turned.
+
+Checks (all run in memory before anything is saved, each one has a self test that feeds it bad data): names follow the rule (`lr_*`, `hs_*`, TECH-PLAN names, no `Cube.001`), `tv_screen` and the five `hs_*` exist, everything is inside the room walls (x -9.75 to -0.25, y 0.25 to 9.75) and outside the stairs with their landings (x -9.75 to -8.25, y 1.0 to 8.5) and the foyer opening (x -6 to -4, y 0 to 1.0), nothing cuts through a wall, the camera path stays 0.5 m (3D distance) from every piece, the frames are single planes without a picture, the controller is white and the scene has no text object, the door hook works (closed at frame 1, open 90 degrees at frame 24, origin on the hinge), the door swing is sampled at frame 1 and then every half frame from 2 to 24 (the whole door slab, every 1 cm, read from the real animation) and must never go into the door frame walls, the other foyer walls or the foyer items, and from frame 2 on it keeps at least 1 cm from them (the result of the last run: 1.2 cm), and no old object other than the three above changed.
+
+Path clearance: the sitting stops of chapter 7 put the camera on the sofa. Along the 4.2 m of path from 1.5 m before `cam_stop_07_sofa` to `cam_stop_07_tv` the sofa and the coffee table are exempt from the 0.5 m rule (the camera is 0.29 m from the sofa there, on purpose). Every other piece is checked along the whole path, and the sofa and table are checked everywhere else (0.95 m and 0.99 m). `clearance.txt` lists all numbers.
+
+[[TODO: Owner decides if the TV stand (`lr_tv_stand`) stays. It is not on the ticket list; the controller stop looks at a point 0.5 m above the floor, so the controller needs a surface at that height]]
+[[TODO: Owner chooses what the CEDT frame (`lr_frame_cedt`) shows and how many photo frames there are. Three is a guess]]
+
+### Known issues (ticket 16)
+
+- The north wall has no window, so the curtains hang on a plain wall. A window opening needs a blockout change later.
+- The stops `cam_stop_03_cedt`, `cam_stop_03_tv`, `cam_stop_07_sofa` and `cam_stop_07_tv` look about 0.1 to 0.17 m off the real object (`cam_stop_03_frames` is 0.16 m off, `cam_stop_03_controller` 0.28 m). The stops are placeholders and are tuned once all rooms exist. `camera_path.py` was not changed.
+- Sofa clearance exemption: along 4.2 m of path, from 1.5 m before `cam_stop_07_sofa` to `cam_stop_07_tv`, the sofa and the coffee table are exempt from the 0.5 m rule, because the camera sits on the sofa in the story. The camera is 0.29 m from the sofa there. Everywhere else both are checked.
+
 ## 7. Assets and licences
 
 - CC0 only unless the Owner approves another licence. Planned sources: Kenney and Quaternius (TECH-PLAN §2.3). Check the licence of each pack and record it for `/credits`.
 - No real brand, logo or game name on any model or texture.
 - Keep one low-poly style across all assets.
-- Asset log: [[TODO: list each pack used, its source URL, licence and date, as it is added]]
+- The kit files stay outside the repo, in `D:\Projects\portfolio-assets\v3\sources\`. Only what is exported to `public/house/` goes in the repo.
+
+Asset log:
+
+| Pack | Pieces used | Source | Licence | Used in |
+|---|---|---|---|---|
+| Kenney Furniture Kit 2.0 (`kenney_furniture-kit`) | `loungeSofa`, `tableCoffee`, `cabinetTelevision`, `televisionModern`, `bookcaseOpen` (three times) | https://kenney.nl/assets/furniture-kit, downloaded 2026-12-14 (confirmed by the Owner) | CC0. The kit's `License.txt` says `License: (Creative Commons Zero, CC0)` with http://creativecommons.org/publicdomain/zero/1.0/. Credit is not required but the `/credits` page will name Kenney | ticket 16, living room |
+
+Original shapes (no source, made in `tools/blender/living_room.py`): book, game controller, photo frames, curtains.

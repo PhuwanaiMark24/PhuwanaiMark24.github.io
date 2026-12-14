@@ -10,8 +10,8 @@ Plan: `docs/v3/README.md` (rules), `docs/v3/STORY-TIMELINE.md`, `docs/v3/TECH-PL
 
 **Status:** ready-for-human
 
-- [ ] Every hotspot object named `hs_*`.
-- [ ] No game brand on the controller.
-- [ ] Frames are empty planes (the web shows the real photos).
-- [ ] `npm run lint`, `npm test` and `npm run build` pass locally (not needed for docs-only or Blender-only tickets).
-- [ ] Explanation (in Thai) of each new or changed component or script, its props or inputs, and the idea it uses.
+- [x] Every hotspot object named `hs_*`. (`tools/blender/living_room.py` check, with a self test; five hotspots)
+- [x] No game brand on the controller. (generic white shape, no text object in the scene; checked by the script and by eye in the previews)
+- [x] Frames are empty planes (the web shows the real photos). (4 vertices, 1 face, no picture, normal facing the room)
+- [ ] `npm run lint`, `npm test` and `npm run build` pass locally (not needed for docs-only or Blender-only tickets). (not run: this diff has no web code)
+- [x] Explanation (in Thai) of each new or changed component or script, its props or inputs, and the idea it uses.
