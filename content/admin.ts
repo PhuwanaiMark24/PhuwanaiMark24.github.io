@@ -9,4 +9,9 @@ export const adminCopy = {
   rateLimited: "Too many wrong tries. Please wait an hour and try again.",
   // A missing setting or a database problem. Says nothing about which.
   failed: "The login is not available right now. Please try again later.",
+  // The signed-in pages.
+  homeTitle: "Admin",
+  homeIntro: "Messages from the Contact form will be listed here soon.",
+  headerLabel: "Signed in as the site owner",
+  logout: "Log out",
 };
