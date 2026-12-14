@@ -64,8 +64,9 @@ jobs:
 
       # Starts `next start`, fetches the pages over HTTP, then stops the
       # server. Fails on: a [[TODO Placeholder, a missing resume.pdf, a
-      # noindex home page, a Styleguide without noindex, or a missing or
-      # noindex Privacy page.
+      # noindex home page, a Styleguide without noindex, a missing or
+      # noindex Privacy page, an /admin/login that is missing or indexable, or
+      # an /admin that shows anything without a session.
       # See scripts/check-output.sh.
       - name: Check pages
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
