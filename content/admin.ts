@@ -11,7 +11,14 @@ export const adminCopy = {
   failed: "The login is not available right now. Please try again later.",
   // The signed-in pages.
   homeTitle: "Admin",
-  homeIntro: "Messages from the Contact form will be listed here soon.",
+  homeIntro: "Messages from the Contact form, newest first.",
   headerLabel: "Signed in as the site owner",
   logout: "Log out",
+  // The Messages list.
+  empty: "No messages yet.",
+  loadFailed: "The messages could not be loaded. Please try again.",
+  deleteFailed: "That message could not be deleted. Please try again.",
+  deleteSummary: "Delete",
+  deleteWarning: "This deletes the message for good. It cannot be undone.",
+  deleteConfirm: "Delete for good",
 };

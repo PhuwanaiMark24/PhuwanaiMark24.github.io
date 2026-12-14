@@ -88,6 +88,12 @@ describe("requireAdmin", () => {
     expect(await redirectedTo(requireAdmin)).toBe("/admin/login");
   });
 
+  it("reads the cookie even when there is no secret, so Next never builds /admin ahead of time", async () => {
+    vi.stubEnv("SESSION_SECRET", "");
+    expect(await isAdmin()).toBe(false);
+    expect(mocks.cookieGet).toHaveBeenCalledWith(ADMIN_COOKIE_NAME);
+  });
+
   it("fails closed when SESSION_SECRET is missing or too short", async () => {
     sendCookie(createSessionValue(SECRET));
     vi.stubEnv("SESSION_SECRET", "");
