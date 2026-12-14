@@ -1,5 +1,7 @@
 // @vitest-environment node
 import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { verifyPassword } from "@/lib/admin-password";
@@ -77,5 +79,33 @@ describe("admin password check", () => {
 
   it("refuses to make a hash for a short password", () => {
     expect(() => makeHash("short")).toThrow();
+  });
+});
+
+describe("the --write mode of the hash script", () => {
+  it("saves the line in .env.local, keeps the other lines, and prints no secret", async () => {
+    const folder = mkdtempSync(path.join(os.tmpdir(), "hash-write-"));
+    writeFileSync(path.join(folder, "package.json"), "{}");
+    writeFileSync(
+      path.join(folder, ".env.local"),
+      "DATABASE_URL=keep-1\nADMIN_PASSWORD_HASH=old-value\nSESSION_SECRET=keep-2",
+    );
+    const output = execFileSync(process.execPath, [SCRIPT, "--write"], {
+      cwd: folder,
+      input: `${PASSWORD}\n`,
+      encoding: "utf8",
+      stdio: ["pipe", "pipe", "ignore"],
+    });
+    expect(output).toBe("");
+    const lines = readFileSync(path.join(folder, ".env.local"), "utf8")
+      .split("\n")
+      .filter((line) => line !== "");
+    expect(lines).toHaveLength(3);
+    expect(lines).toContain("DATABASE_URL=keep-1");
+    expect(lines).toContain("SESSION_SECRET=keep-2");
+    const saved = lines.find((line) => line.startsWith("ADMIN_PASSWORD_HASH="));
+    expect(saved).toBeDefined();
+    expect(saved).not.toContain("old-value");
+    expect(await verifyPassword(PASSWORD, saved!.slice("ADMIN_PASSWORD_HASH=".length))).toBe(true);
   });
 });
