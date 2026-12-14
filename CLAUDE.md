@@ -1,7 +1,7 @@
 # CLAUDE.md
 
-> **Roadmap note (updated 2026-12-13).** The Owner is applying for **Frontend / Full-Stack** internships. Done and tagged: v1.0.0 (static site), v1.1.0 (Contact form on Vercel), **v2.0.0 (the 2D "Room story", live)**. Next: an owner `/admin` (ADR-0003, accepted, not written), then **v3** (a 3D room built with Blender and WebGL, plus a guestbook). v3 is only planned. Its decisions are not made yet, so do not start v3 code before a `DESIGN-v3.md` and a new ADR exist.
-> Decisions: `BRIEF.md`, `docs/adr/` and `docs/v2/`. `DESIGN.md` covers v1 and v1.1. `docs/v2/DESIGN-v2.md` covers the story layer and wins over `DESIGN.md` only inside it.
+> **Roadmap note (updated 2026-12-13).** The Owner is applying for **Frontend / Full-Stack** internships. Done and tagged: v1.0.0 (static site), v1.1.0 (Contact form on Vercel), **v2.0.0 (the 2D "Room story", live)**. Next: an owner `/admin` (ADR-0003, accepted, not written, released as v2.1.0), then **v3 "Dad's House"** (a 3D house with a story, built with Blender and WebGL, target 2026-12-31; the guestbook comes after v3.0). v3 is planned and no v3 code exists. `docs/v3/DESIGN-v3.md` is accepted and ADR-0004 is proposed. Do not start v3 code until the Owner has accepted ADR-0004 and approved the packages (ticket 24).
+> Decisions: `BRIEF.md`, `docs/adr/` and `docs/v2/`. `DESIGN.md` covers v1 and v1.1. `docs/v2/DESIGN-v2.md` covers the story layer and wins over `DESIGN.md` only inside it. `docs/v3/` holds the v3 plan, and `docs/v3/DESIGN-v3.md` will win only inside the House layer.
 > **Branches.** `main` is the live site (Vercel Production). Each ticket goes on its own short branch and lands by pull request. CI on the PR must be green before merging, because Vercel Deployment Checks are not set up yet and Production goes live right after a merge. `v1` is an archive: do not edit or merge it.
 
 Personal portfolio site. Next.js 16 (App Router) + React 19 + TypeScript + Tailwind CSS v4 + GSAP, deployed to Vercel (`*.vercel.app`). Backend: Server Action → Supabase Postgres (Drizzle) + Resend email. The home page is the Room story; `/details` is the same content as a plain page.
@@ -52,6 +52,15 @@ See `docs/adr/0002-move-to-vercel.md` for why.
 - No gradients. No emoji as icons. Icons from `lucide-react` only, except the GitHub logo (see DESIGN.md §9).
 - Base components live in `components/ui/` and are built only from tokens. Sections compose them.
 
+## v3 rules (House layer, planned)
+
+- Read `docs/v3/README.md` before any v3 ticket. It holds the rules for process, content, fallback, secrets and assets.
+- Claude Code must not install packages or commit. The Owner installs `three`, `@react-three/fiber` and `@react-three/drei` after ticket 24 names the versions.
+- `.blend` files and raw renders stay outside the repo. Only the optimised `.glb`, its textures and audio go in `public/house/`. Blender Python scripts live in `tools/blender/`.
+- No real brand, logo or game name on any model or texture. Sound only with a free licence. No copyrighted songs, no lyrics.
+- Put every number of the 3D scene in pure functions that tests can run without WebGL. A Canvas is not rendered in unit tests.
+- `/house` stays `noindex` and unlinked until v3.0.0.
+
 ## Project structure
 
 ```
@@ -67,9 +76,11 @@ content/           story.ts (all story text, one source), projects.ts, site.ts, 
 lib/               contact-schema.ts, contact-action.ts, db/, email.ts
 drizzle/           generated SQL migrations (committed)
 scripts/           check-output.sh, check-no-todo.sh, check-browser.mjs
-docs/              adr/, v2/, course/, RELEASE-v2.md
+docs/              adr/, v2/, v3/ (plan), course/, RELEASE-v2.md
 .scratch/          specs and tickets, one folder per version
 public/            resume.pdf, story/ (room photos, frames, certificate, handwriting)
+
+Planned for v3 (not created yet): `app/house/`, `components/house/`, `content/house.ts`, `public/house/`, `tools/blender/`. See `docs/v3/TECH-PLAN.md` section 3.
 ```
 
 ## Commands
