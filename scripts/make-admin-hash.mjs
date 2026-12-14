@@ -10,7 +10,6 @@
 // Piped input also works (used by the tests): the first line is the password.
 import { randomBytes, scrypt } from "node:crypto";
 import { createInterface } from "node:readline";
-import { Writable } from "node:stream";
 
 // Keep these in step with lib/admin-password.ts (a test checks they agree).
 const N = 16384;
@@ -25,21 +24,52 @@ function fail(message) {
   process.exit(1);
 }
 
-// Asks on the terminal without echoing what is typed.
+// Asks on the terminal without echoing what is typed. It reads the keys itself
+// (raw mode), one chunk at a time: a typed key, or a whole pasted password.
+// Enter ends the answer, Backspace removes the last character, Ctrl+C quits.
 function askHidden(prompt) {
   return new Promise((resolve) => {
-    const silent = new Writable({ write: (_chunk, _enc, done) => done() });
-    const rl = createInterface({
-      input: process.stdin,
-      output: silent,
-      terminal: true,
-    });
+    const stdin = process.stdin;
+    let value = "";
     process.stderr.write(prompt);
-    rl.question("", (answer) => {
-      rl.close();
+    stdin.setRawMode(true);
+    stdin.setEncoding("utf8");
+    stdin.resume();
+
+    function finish() {
+      stdin.removeListener("data", onData);
+      stdin.setRawMode(false);
+      stdin.pause();
       process.stderr.write("\n");
-      resolve(answer);
-    });
+      resolve(value);
+    }
+
+    function onData(chunk) {
+      // An arrow key or another special key arrives as one chunk that starts
+      // with ESC. Nothing to add to the password.
+      if (chunk.startsWith("\u001b")) {
+        return;
+      }
+      for (const character of chunk) {
+        if (character === "\r" || character === "\n") {
+          finish();
+          return;
+        }
+        if (character === "\u0003") {
+          // Ctrl+C. Raw mode turns off the usual Ctrl+C, so quit by hand.
+          stdin.setRawMode(false);
+          process.stderr.write("\nCancelled. Nothing was made.\n");
+          process.exit(130);
+        }
+        if (character === "\u007f" || character === "\b") {
+          value = Array.from(value).slice(0, -1).join("");
+        } else if (character >= " ") {
+          value += character;
+        }
+      }
+    }
+
+    stdin.on("data", onData);
   });
 }
 
