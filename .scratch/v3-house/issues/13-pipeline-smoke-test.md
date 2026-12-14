@@ -10,8 +10,8 @@ Plan: `docs/v3/README.md` (rules), `docs/v3/STORY-TIMELINE.md`, `docs/v3/TECH-PL
 
 **Status:** ready-for-human
 
-- [ ] `.glb` opens with the baked texture visible (not black, not pink).
-- [ ] Bake time recorded in the guide.
-- [ ] The script runs headless with `blender -b`.
-- [ ] `npm run lint`, `npm test` and `npm run build` pass locally (not needed for docs-only or Blender-only tickets).
-- [ ] Explanation (in Thai) of each new or changed component or script, its props or inputs, and the idea it uses.
+- [x] `.glb` opens with the baked texture visible (not black, not pink).
+- [x] Bake time recorded in the guide.
+- [x] The script runs headless with `blender -b`.
+- [x] `npm run lint`, `npm test` and `npm run build` pass locally (not needed for docs-only or Blender-only tickets).
+- [x] Explanation (in Thai) of each new or changed component or script, its props or inputs, and the idea it uses.

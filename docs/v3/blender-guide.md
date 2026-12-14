@@ -72,6 +72,41 @@ Output files: `public/house/house.glb` and `public/house/textures/*.webp`.
 
 Blender glTF exporter options (format, apply modifiers, Draco, texture handling, +Y up, and so on): [[TODO: not in the docs. Decide in ticket 14 (L5) and ticket 23, then record here]]
 
+## 6a. Smoke test (ticket 13)
+
+Script: `tools/blender/smoke_test.py`. Run from the repo root:
+
+```
+D:\Blender3D\blender.exe -b -P tools\blender\smoke_test.py
+```
+
+It builds a cube on a plane (joined into one mesh), one sun, one material, UV unwraps (smart project), bakes the light with Cycles into one 1024 px image, saves a numbered `.blend` copy, exports a `.glb`, and exits with code 1 if the image is black or the `.glb` is missing or has no texture on its material.
+
+Bake time on the Owner's machine (Blender 5.3.1):
+
+| Run | Seconds | Device | Samples | Image |
+|---|---|---|---|---|
+| First run (includes OptiX start-up) | 11.32 | GPU OPTIX, NVIDIA GeForce RTX 5060 Laptop GPU | 64 | 1024 px |
+| Later runs (the latest is in `bake_time.json`) | 7.56 and 8.05 | same | 64 | 1024 px |
+
+This is one tiny scene. Do not scale it up to the house by multiplying: [[TODO: measure a real room in ticket 22]].
+
+glTF export options the script sets on purpose (all others are Blender's defaults for 5.3.1):
+
+```
+export_format = GLB
+export_image_format = AUTO   (the baked PNG is embedded in the .glb)
+export_yup = True
+```
+
+Not decided yet (left at Blender's default, still open for the real export): Draco or meshopt compression, apply modifiers, WebP textures, lights, cameras.
+
+Outputs, all outside the repo:
+- `D:\Projects\portfolio-assets\v3\exports\smoke\house-smoke.glb`, `smoke_bake.png`, `bake_time.json`
+- `D:\Projects\portfolio-assets\v3\blend\smoke_NNN.blend` (a new number each run, never overwritten). `smoke_001` came from a failed first run (black bake). It can be deleted.
+
+Opening the `.glb` in a glTF viewer: [[TODO: Owner checks by eye in a viewer that the texture is not black or pink]]
+
 ## 7. Assets and licences
 
 - CC0 only unless the Owner approves another licence. Planned sources: Kenney and Quaternius (TECH-PLAN §2.3). Check the licence of each pack and record it for `/credits`.
