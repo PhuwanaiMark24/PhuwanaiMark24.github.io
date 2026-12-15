@@ -183,6 +183,21 @@ if [ "$status" != 200 ]; then
   fail "Resume missing: GET /resume.pdf returned HTTP $status. Add public/resume.pdf."
 fi
 
+# 4b. The hidden 3D house (ADR-0004, ticket 24) answers, stays out of search
+#     results (noindex and nofollow) and has no Placeholder.
+fetch /house
+if [ "$status" != 200 ]; then
+  fail "House: GET /house returned HTTP $status, expected 200. Check app/house/page.tsx."
+else
+  check_no_todo /house
+  if ! echo "$body" | grep -q "$noindex"; then
+    fail "House (/house) has no noindex directive. Set robots: { index: false, follow: false } in app/house/page.tsx."
+  fi
+  if ! echo "$body" | grep -q '<meta name="robots" content="[^"]*nofollow'; then
+    fail "House (/house) has no nofollow directive. Set robots: { index: false, follow: false } in app/house/page.tsx."
+  fi
+fi
+
 # 5. The /admin pages (ADR-0003, ticket 11). No session is needed and none is
 #    given, so these checks never see a real Message.
 #    5a. The login page answers, stays out of search results, has no Placeholder.
