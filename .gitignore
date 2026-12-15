@@ -40,5 +40,8 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# v3 smoke-test model: the Owner copies it here by hand, never committed
+/public/house/_dev/
+
 # Files the Claude desktop app saves into this folder (not part of the site).
 /Claude outputs/
