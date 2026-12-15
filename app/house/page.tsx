@@ -11,6 +11,14 @@ export const metadata: Metadata = {
 export default function HousePage() {
   return (
     <main>
+      {/* First thing a keyboard visitor reaches. It is hidden until it has focus.
+          A plain link, so it works without JavaScript. */}
+      <a
+        href="/details"
+        className="sr-only rounded-md bg-surface-2 px-4 py-2 text-text focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      >
+        Skip to the plain page
+      </a>
       <HouseCanvasLoader />
     </main>
   );
