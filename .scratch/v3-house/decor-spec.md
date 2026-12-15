@@ -80,3 +80,6 @@ The sample script is `tools/blender/living_room_decor.py`. It imports `render_pr
 6. **Tune the stops that look slightly off the real objects** after all rooms exist: `cam_stop_03_cedt`, `03_tv`, `07_sofa`, `07_tv`, `03_frames`, `03_controller` (0.10 to 0.28 m off). The stops are placeholders. Edit through `camera_path.py` in that ticket only.
 7. **Size check of the real `.glb`** against 25,000 triangles and 1.5 MB, in ticket 23. Also re-check the ceiling in ticket 22 (UVs add bytes).
 8. **The 50-ticket cap** in `spec.md` ("cap 50 for all of v3") will be reached when the room decor tickets are created (ticket 44 is number 44, and six room tickets would reach 50). The Owner must decide before then: raise the cap, merge rooms into fewer tickets, or move some to v3.1. `spec.md` is not edited here.
+9. **(d) The study south wall.** In v2 the study has 4 arched windows with a city view. The south wall is the front facade now and has no opening. Reserve the windows and cut them in a later window ticket, together with the living room north window (item 5).
+10. **(e) Close the 0.25 m floor gap** between the bedroom slab and the study slab (x 1.75 to 2.0) before baking.
+11. **(f) The study door sits in a double wall of 0.5 m** (the study north wall plus the corridor south wall, as the bedroom door does). Merge it into one wall when the rooms are modelled for real.

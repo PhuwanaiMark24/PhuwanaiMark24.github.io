@@ -58,6 +58,11 @@ EYE_MIN, EYE_MAX = 0.9, 2.2  # eye height above the local floor, except on the s
 SAMPLE_CHECK = 0.1  # wall test spacing (m)
 SAMPLE_EXPORT = 0.25  # JSON spacing (m)
 CLEARANCE_WARN = 0.25  # only a warning: the camera is this close to a wall
+STOP_WALL_MIN = 0.5  # no stop of chapters 1 to 7 is closer than this to a wall (m)
+STOP_WALL_MIN_UPSTAIRS = 0.6  # no stop of chapters 8 to 10 is closer than this to a wall (m) (Owner decision, Dec 15)
+UPSTAIRS_FIRST_CHAPTER = 8  # the first chapter that uses STOP_WALL_MIN_UPSTAIRS
+STOP_WALL_MEASURE = 1.0  # the wall distance is measured up to here (m)
+STOP_WALL_RAYS = 64  # horizontal rays for the wall distance (one every 5.6 degrees)
 FOYER_MIN_DISTANCE = 0.5  # the foyer stops keep this far from the shoe rack and the display shelf
 FLOOR_NORMAL_Z = 0.7  # a face with |normal.z| above this is a floor or a ceiling, not a wall
 STOP_PATTERN = re.compile(r"^cam_stop_(\d\d)_([a-z]+)$")
@@ -227,25 +232,37 @@ PATH = [
     via(-3.5, 7.0, Z_U),  # bedroom door (x -4.05 to -2.95)
     via(-3.4, 6.0, Z_U),
     stop(8, "alarm", (-0.6, 3.5, Z_U), "bedroom", look_at=(1.1, 3.6, FLOOR2_TOP + 0.62)),
-    stop(8, "certificate", (-1.8, 4.9, Z_U), "bedroom", look_at=(-1.8, 6.7, 4.9)),
+    # The certificate is the one in the study (Owner decision, Dec 15), so chapter 8 has only the alarm stop.
+    # Out of the bedroom door (x -4.05 to -2.95), then east along the corridor (y 7.25 to 9.75, the window at the
+    # far end is straight ahead), then a right turn (south) through door_study (x 5.45 to 6.55, in the wall y 6.75 to 7.25).
+    via(-1.8, 4.7, Z_U),
     via(-3.0, 5.9, Z_U),
     via(-3.5, 7.0, Z_U),
     via(-3.5, 8.0, Z_U),
     via(-2.0, 8.6, Z_U),
     via(0.0, 8.55, Z_U),
     via(2.0, 8.5, Z_U),
-    via(3.1, 8.5, Z_U),  # the study door (y 7.95 to 9.05)
-    # ---- chapter 9: study (desk with laptop, notebook and lamp in front of the east windows)
-    via(3.9, 8.4, Z_U),
-    via(5.2, 7.5, Z_U),
-    stop(9, "laptop", (7.0, 6.4, Z_U), "study", look_at=(9.0, 6.4, FLOOR2_TOP + 0.95)),
-    stop(9, "notebook", (7.0, 5.1, Z_U), "study", look_at=(8.9, 5.5, FLOOR2_TOP + 0.77)),
-    stop(9, "cork", (5.2, 5.8, Z_U), "study", look_at=(3.3, 5.8, 4.9)),
-    stop(9, "bookshelf", (5.2, 3.9, Z_U), "study", look_at=(3.3, 3.9, 4.3)),
-    stop(9, "frame", (7.2, 4.5, Z_U), "study", look_at=(7.2, 2.8, 5.0)),
-    stop(9, "lamp", (7.0, 7.4, Z_U), "study", look_at=(9.1, 7.2, 4.4)),
-    # ---- chapter 10: the push into the laptop screen
-    stop(10, "screen", (8.5, 6.4, 4.55), "study", look_at=(9.0, 6.4, 4.3)),
+    via(3.8, 8.55, Z_U),
+    via(5.0, 8.4, Z_U),
+    via(5.7, 7.9, Z_U),  # the right turn starts
+    via(6.0, 7.4, Z_U),
+    via(6.0, 6.9, Z_U),  # through the study door, straight south
+    via(5.9, 5.8, Z_U),
+    via(5.3, 4.5, Z_U),
+    # ---- chapter 9: study. Facing south from the door: the desk with the laptop straight ahead (south wall),
+    # the bookshelf zone on the left (east wall), the kanban board and the certificates on the right (west wall).
+    # Order by place (Owner decision, Dec 15), so the camera does not zig-zag: the west wall walking south
+    # (frame, certificate, kanban board), then the desk group walking east (laptop, notebook, lamp), then the
+    # bookshelf on the east wall, then the push into the laptop screen.
+    stop(9, "frame", (4.6, 3.2, Z_U), "study", look_at=(2.35, 3.2, FLOOR2_TOP + 1.8)),  # west wall, free space after the certificates
+    stop(9, "certificate", (4.6, 1.6, Z_U), "study", look_at=(2.35, 1.6, FLOOR2_TOP + 1.7)),  # zone_study_certificates, west wall
+    stop(9, "cork", (4.6, -1.0, Z_U), "study", look_at=(2.35, -1.0, FLOOR2_TOP + 1.65)),  # the kanban board, west wall
+    stop(9, "laptop", (5.8, -0.9, Z_U), "study", look_at=(6.0, -3.4, FLOOR2_TOP + 0.95)),
+    stop(9, "notebook", (6.5, -1.0, Z_U), "study", look_at=(7.0, -3.2, FLOOR2_TOP + 0.77)),
+    stop(9, "lamp", (7.2, -1.1, Z_U), "study", look_at=(7.3, -3.3, FLOOR2_TOP + 1.2)),  # inside the desk zone (x 4.5 to 7.5)
+    stop(9, "bookshelf", (7.8, -0.75, Z_U), "study", look_at=(9.35, -0.75, FLOOR2_TOP + 1.3)),  # east wall
+    # ---- chapter 10: the push into the laptop screen (the camera hovers 0.6 m above the desk)
+    stop(10, "screen", (6.0, -2.85, 4.55), "study", look_at=(6.0, -3.4, 4.3)),
 ]
 
 
@@ -470,6 +487,35 @@ def clearance(trees, p):
     return best
 
 
+def wall_distance(trees, p, limit, rays=STOP_WALL_RAYS):
+    """The shortest horizontal distance from p to a wall, looking in `rays` directions, never more than `limit`."""
+    best = limit
+    for k in range(rays):
+        a = 2 * math.pi * k / rays
+        d = Vector((math.cos(a), math.sin(a), 0.0))
+        for _name, tree in trees:
+            loc, normal, _index, dist = tree.ray_cast(p, d, best)
+            if loc is not None and abs(normal.z) < FLOOR_NORMAL_Z:
+                best = min(best, dist)
+    return best
+
+
+def check_stop_walls(trees, stops):
+    """No stop is closer than its minimum to a wall: STOP_WALL_MIN (0.5 m), and STOP_WALL_MIN_UPSTAIRS (0.6 m) from
+    chapter UPSTAIRS_FIRST_CHAPTER (8) on.
+
+    Distances are measured up to STOP_WALL_MEASURE metres, so a result equal to it means "at least that".
+    Returns (problems, the smallest distance seen)."""
+    problems, lowest = [], 99.0
+    for _, e in stops:
+        minimum = STOP_WALL_MIN_UPSTAIRS if e["chapter"] >= UPSTAIRS_FIRST_CHAPTER else STOP_WALL_MIN
+        d = wall_distance(trees, e["pos"], STOP_WALL_MEASURE)
+        lowest = min(lowest, d)
+        if d < minimum - 1e-9:
+            problems.append(f"{stop_name(e)} is {d:.2f} m from a wall, below {minimum} m")
+    return problems, lowest
+
+
 def segment_index(path, s):
     """Index of the control point where the segment holding distance s starts (for a readable error)."""
     i = max(0, bisect.bisect_right(path.control_s, s) - 1)
@@ -570,6 +616,27 @@ def run_checks(path, stops, stop_s, labels):
     if wall_hits(trees, Vector((-5, -6, 1.6)), Vector((-5, -2, 1.6))):
         fail("self test: the wall test sees a wall inside the front door opening")
     log("self test: a line through a wall is hit, a line through the front door is not")
+    # Part 3 self tests: the study wall beside the door is a wall, the study door opening is not, and the
+    # stop distance check complains about a stop 0.35 m from a wall (ground and first floor) and not about one 1.2 m away.
+    if not wall_hits(trees, Vector((3.0, 8.5, Z_U)), Vector((3.0, 5.5, Z_U))):
+        fail("self test: the wall test did not see the study wall beside door_study")
+    if wall_hits(trees, Vector((6.0, 8.5, Z_U)), Vector((6.0, 5.5, Z_U))):
+        fail("self test: the wall test sees a wall inside the door_study opening")
+    fake = lambda pos, chapter=1: [(0, {"kind": "stop", "chapter": chapter, "name": "test", "pos": pos})]
+    for label, pos, chapter, should_fail in [
+        ("0.35 m from the kitchen south wall", Vector((3.0, -3.4, Z_G)), 1, True),
+        ("0.35 m from the study north wall", Vector((3.0, 6.4, Z_U)), 9, True),
+        ("0.55 m from the study north wall, chapter 9 (needs 0.6)", Vector((3.0, 6.2, Z_U)), 9, True),
+        ("0.55 m from the kitchen south wall, chapter 4 (needs 0.5)", Vector((3.0, -3.2, Z_G)), 4, False),
+        ("1.2 m from a wall", Vector((3.0, -2.55, Z_G)), 1, False),
+    ]:
+        if bool(check_stop_walls(trees, fake(pos, chapter))[0]) != should_fail:
+            fail(
+                f"self test: the stop wall distance check gave the wrong answer for a stop {label}. "
+                "The self test positions depend on the layout (the kitchen south wall and the study walls): "
+                "if the layout changed, check the positions first, the check itself may be fine"
+            )
+    log("self test: the stop wall distance check complains about a stop 0.35 m from a wall and not about one 1.2 m away")
     samples = path.samples(SAMPLE_CHECK)
     hit_count = 0
     height_bad, region_bad = [], []
@@ -605,6 +672,14 @@ def run_checks(path, stops, stop_s, labels):
     for s, p in region_bad[:5]:
         i = segment_index(path, s)
         problems.append(f"outside the house and yard at ({p.x:.2f}, {p.y:.2f}, {p.z:.2f}) near path point {i} ({labels[i]})")
+
+    # 4b. no stop is closer to a wall than STOP_WALL_MIN (0.5 m), or STOP_WALL_MIN_UPSTAIRS (0.6 m) for chapters 8 to 10
+    stop_problems, lowest_stop = check_stop_walls(trees, stops)
+    problems += stop_problems
+    if lowest_stop >= STOP_WALL_MEASURE - 1e-9:
+        log(f"stops: every stop is at least {STOP_WALL_MEASURE:.1f} m from a wall (measured up to {STOP_WALL_MEASURE:.1f} m; minimum {STOP_WALL_MIN}, {STOP_WALL_MIN_UPSTAIRS} for chapters 8 to 10)")
+    else:
+        log(f"stops: the closest stop is {lowest_stop:.2f} m from a wall (minimum {STOP_WALL_MIN}, {STOP_WALL_MIN_UPSTAIRS} for chapters 8 to 10)")
 
     # 5. clearance, only a warning (the camera near plane is 0.05 to 0.1 m)
     close = []

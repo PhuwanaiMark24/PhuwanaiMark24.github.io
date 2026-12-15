@@ -50,6 +50,9 @@ The web code depends on these names. Copied from TECH-PLAN §2.4. Do not rename 
 |---|---|
 | `room_city`, `room_front`, `room_foyer`, `room_living`, `room_kitchen`, `room_bath`, `room_garden`, `room_bedroom`, `room_study` | One merged mesh per area |
 | `door_front`, `door_study`, `taxi`, `key`, `alarm_clock`, `mirror_glass`, `tv_screen`, `laptop_screen`, `lamp_bulb` | Objects that move or have their own effect |
+| `door_balcony` | Door from the bedroom to the balcony (added in ticket 14 part 3, placeholder box like `door_study`) |
+| `window_bedroom` | Wire box that fills the big bedroom window opening, next to `door_balcony` (ticket 14 part 3). Marks the place for the curtains. The web does not look it up |
+| `zone_study_desk`, `zone_study_bookshelf`, `zone_study_kanban`, `zone_study_certificates` | Wire boxes that reserve a place in the study (ticket 14 part 3). No modelling. They are replaced by the real objects later. The web does not look them up |
 | `hs_<name>` | Empty that marks a hotspot position and its label |
 | `lr_<part>` | A part of the living room (sofa, shelf, curtain, ...). The web does not look these up by name (ticket 16) |
 | `cam_path` | Curve for the camera route |
@@ -128,15 +131,31 @@ All numbers live in its `PLAN` table and the script fails if a room is below the
 | `room_kitchen` (kitchen) | (0, 10, -4, 3.5) | 10 x 7.5 | 9.5 x 7 | 9 x 7 |
 | `room_kitchen` (back hall, the L) | (5, 10, 3.5, 10) | 5 x 6.5 | 4.5 x 6 | 4.5 x 5 |
 | `room_bath` | (0, 5, 3.5, 10) | 5 x 6.5 | 4.5 x 6 | 4.5 x 5 |
-| `room_bedroom` (bedroom) | (-7.75, 1.75, 0.5, 7) | 9.5 x 6.5 | 9 x 6 | 9 x 6 |
-| `room_bedroom` (corridor) | (-10, 3, 7, 10) | 13 x 3 | 12.5 x 2.5 | 2.5 wide |
+| `room_bedroom` (bedroom, part 3) | (-7.75, 1.75, -2, 7) | 9.5 x 9 | 9 x 8.5 | 9 x 6 |
+| `room_bedroom` (balcony, part 3) | (-7.75, 0, -4, -2) | 7.75 x 2 | | parapet 1.0 m, door `door_balcony` |
+| `room_bedroom` (corridor, part 3) | (-10, 10, 7, 10) | 20 x 3 | 19.5 x 2.5 | 2.5 wide |
 | Stairs (in `room_living`) | (-9.75, -8.25, 2.5, 7) | 1.5 x 4.5 | | 1.5 wide |
 | Stairwell hole (no slab, no wall) | (-10, -7.75, 2.5, 7) | 2.25 x 4.5 | | |
-| `room_study` | (3, 10, 2.5, 10) | 7 x 7.5 | 6.5 x 7 | 6.5 x 7 |
+| `room_study` (part 3) | (2, 10, -4, 7) | 8 x 11 | 7.5 x 10.5 | 6.5 x 7 |
 | `room_garden` | (-14, 14, 10, 24) | 28 x 14 | 28 x 14 | 24 x 14 |
 | Front yard and fence line | (-14, 14, -12, -4) | 28 x 8 | 27.5 x 7.5 | wide enough for the house |
 
 Other numbers: wall height 3.0 m per floor, floor slab 0.2 m, first floor top at z = 3.2 m, door and opening width 1.1 m (height 2.1 m), low walls 0.6 m. Stairs: 18 steps, rise 0.178 m, run 0.25 m, 1.5 m wide. A clear 1.5 m landing sits at the bottom (y 1.0 to 2.5) and at the top (y 7.0 to 8.5, in the corridor). The foyer opens into the living room through a 2.0 m wide opening (x -6 to -4), in line with the front door at x -5. The foyer holds four unnamed plain boxes (small sofa, shoe rack, coat and hat hooks, display shelf), merged into `room_foyer`. The first floor stays inside the house footprint. The bathroom opens only to the back hall.
+
+First floor, part 3 (Owner request, Dec 15): the corridor runs to the east end of the house and ends in a plain window in the east wall (1.2 m wide, sill 0.9 m, 1.2 m high, no frame model yet, centred in the corridor at y 8.5). You enter the study by turning right (south) from the corridor through `door_study`, in the middle of the study wall that faces the corridor (x 6.0, the wall is x 2 to 10). The door sits in two layers of wall: the study north wall (y 6.75 to 7.0) and the corridor south wall (y 7.0 to 7.25), the same way as the bedroom door. Bedroom and study are 0.25 m apart (x 1.75 to 2.0). The study south wall is the front facade of the house; its east wall is now full height (it was low) and the bedroom south wall is full height with `door_balcony` (it was low). The balcony is a slab at floor level (z 3.2) over the foyer, x -7.75 to 0, y -4 to -2, with a 1.0 m parapet on the south, west and east sides; `door_balcony` is in the middle of the balcony (x -3.875), not in the middle of the bedroom wall (x -3.0). East of it, in the same wall, is `window_bedroom`: a big opening for large curtains (modelled later in ticket 20), 2.5 m wide (x -2.9 to -0.4), from the floor up to 2.4 m, 0.42 m from the door opening and 1.9 m from the east wall. It opens onto the balcony. `window_bedroom` is a wire box that fills the opening.
+
+Study wall zones (empty wire boxes, no modelling, heights above the study floor). Facing south from the door: ahead the desk, left (east wall) the bookshelf, right (west wall) the kanban board and the certificates:
+
+| Zone | Rectangle (x0, x1, y0, y1) | Height |
+|---|---|---|
+| `zone_study_desk` (with the laptop) | (4.5, 7.5, -3.75, -2.75) | 0 to 0.75 |
+| `zone_study_bookshelf` | (9.35, 9.75, -2.5, 1.0) | 0 to 2.2 |
+| `zone_study_kanban` | (2.25, 2.35, -2.5, 0.5) | 0.9 to 2.4 |
+| `zone_study_certificates` | (2.25, 2.35, 0.9, 2.3) | 1.2 to 2.2 |
+
+The door wall has no zone. Each side wall is free from its last zone to the door wall: 5.75 m on the east wall and 4.45 m on the west wall (minimum asked 3 m), for more items later. The v2 names used: dark bookshelf on the left, cork board (kanban) on the right, certificate (`content/story.ts`: `certificate`).
+
+The checks of part 3 (each has a self test that feeds it bad data): `door_study` is within 5 cm of the middle of the study wall that faces the corridor and `door_balcony` within 5 cm of the middle of the balcony (the object and the real opening that holds it, measured in the boxes), the corridor window exists with the right width, sill and height, the bedroom window is 2.5 m wide, from the floor to 2.4 m, at least 0.3 m from the door opening and from the side walls, and the `window_bedroom` marker fills it, the balcony parapet is 1.0 m high on all three sides, bedroom to study is at least one wall thickness, the study zones are in the right places and do not overlap, and the front facade rule (study south wall at y -4). One more preview is written: `house_NNN_top_first_floor.png` (the first floor from above, everything else hidden).
 
 ## 6c. Camera path (ticket 14)
 
@@ -155,6 +174,22 @@ Chapter 2 has three stops in the foyer: `cam_stop_02_door`, `cam_stop_02_shoes` 
 - Owner decision (Dec 14, 2026) for `cam_stop_02_collection`: the father's collection on the foyer display shelf is statues and figurines from different countries, unique and unusual pieces. The stop only looks at the display shelf. No story text is written for it.
 - [[TODO: Owner lists which countries and which statues, and what Look-closer text each one gets]]
 - Note for later modelling (ticket 16 or a later foyer ticket): the statues are small, simple placeholder shapes on the shelf. Original designs only, no copies of real artworks.
+
+Path of chapters 8 to 10 (ticket 14 part 3): up the stairs, into the bedroom (`cam_stop_08_alarm`, the only chapter 8 stop: the certificate is the one in the study, Owner decision Dec 15), out of the bedroom door, east along the corridor (the end window is straight ahead), a right turn at the study door (x 6, 4 m before the end of the corridor, no walk to the end first), through `door_study`, then the study stops, ordered by place so the camera does not zig-zag: the west wall walking south, the desk group walking east, the bookshelf on the east wall, then the push into the screen.
+
+| Stop | Progress | Position (x, y) | Looks at |
+|---|---|---|---|
+| `cam_stop_08_alarm` | 65.00% | (-0.6, 3.5) | the alarm clock, bedroom |
+| `cam_stop_09_frame` | 71.79% | (4.6, 3.2) | the west wall in the free space after the certificates (the big frame has no zone yet) |
+| `cam_stop_09_certificate` | 75.36% | (4.6, 1.6) | `zone_study_certificates`, west wall |
+| `cam_stop_09_cork` | 78.93% | (4.6, -1.0) | `zone_study_kanban` (the kanban board), west wall |
+| `cam_stop_09_laptop` | 82.50% | (5.8, -0.9) | the desk with the laptop |
+| `cam_stop_09_notebook` | 86.07% | (6.5, -1.0) | the desk, right part |
+| `cam_stop_09_lamp` | 89.64% | (7.2, -1.1) | the lamp on the desk (the look target is x 7.3, inside the desk zone x 4.5 to 7.5) |
+| `cam_stop_09_bookshelf` | 93.21% | (7.8, -0.75) | `zone_study_bookshelf`, east wall |
+| `cam_stop_10_screen` | 100.00% | (6.0, -2.85) | the laptop screen |
+
+The only way back is the last step, from the bookshelf to the screen (about 2.8 m). The stop name `cork` is kept for the kanban board so the names in the code do not change. Two new checks: no stop is closer than 0.5 m to a wall, and the stops of chapters 8 to 10 keep 0.6 m (the self test feeds a stop 0.55 m from a wall).
 
 What the checks cover: every stop name matches `cam_stop_NN_word`, chapters 01 to 10 each have a stop, progress rises along the path, the path never goes through a wall (tested every 0.1 m against the blockout meshes, floors, stair treads and the `door_*` placeholders ignored, plus a self test that a known wall is seen), the eye is 0.9 to 2.2 m above the floor (the stairs are exempt), and the camera stays over the street, the yard, the house or the garden.
 

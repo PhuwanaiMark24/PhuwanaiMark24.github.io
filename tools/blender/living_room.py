@@ -71,9 +71,11 @@ STOP_TO_HOTSPOT = {
 }
 
 # Naming rule: TECH-PLAN 2.4 plus lr_<part> for the living room parts (the web does not look up lr_ names).
+# Every name the blockout requires (rooms, doors, window, zones, taxi, ...) comes from blockout.REQUIRED, so a new
+# required object needs no edit here. Importing blockout only defines things, it does not build or run anything.
 NAME_RULE = re.compile(
-    r"^(room_(city|front|foyer|living|kitchen|bath|garden|bedroom|study)"
-    r"|door_(front|study)|taxi|mailbox|tv_screen|cam_path|cam_stop_\d\d_[a-z]+"
+    "^(" + "|".join(re.escape(n) for n in blockout.REQUIRED)
+    + r"|cam_path|cam_stop_\d\d_[a-z]+"
     r"|key|alarm_clock|mirror_glass|laptop_screen|lamp_bulb"
     r"|hs_[a-z0-9]+(_[a-z0-9]+)*|lr_[a-z0-9]+(_[a-z0-9]+)*)$"
 )
