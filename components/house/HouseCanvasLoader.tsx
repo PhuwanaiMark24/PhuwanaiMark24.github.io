@@ -19,5 +19,5 @@ export default function HouseCanvasLoader() {
 
   if (tier === "checking") return <HouseFallback state="loading" />;
   if (tier === "none") return <HouseFallback state="none" />;
-  return <HouseCanvas />;
+  return <HouseCanvas tier={tier} />;
 }

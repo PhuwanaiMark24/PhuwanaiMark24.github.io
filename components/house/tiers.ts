@@ -56,6 +56,18 @@ export function pickTier(caps: Capabilities): Tier {
   return "high";
 }
 
+// A way to try a tier on any machine, for example `/house?tier=low` on a desktop.
+// It works only in development (the caller passes NODE_ENV), so a visitor of the
+// live site can never use it. Returns null when there is nothing to override.
+export function tierOverride(
+  nodeEnv: string | undefined,
+  search: string,
+): Tier | null {
+  if (nodeEnv !== "development") return null;
+  const value = new URLSearchParams(search).get("tier");
+  return value === "high" || value === "low" || value === "none" ? value : null;
+}
+
 export type TierSettings = {
   // Min and max pixel ratio for the Canvas.
   dpr: [number, number];

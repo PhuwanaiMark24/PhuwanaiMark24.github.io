@@ -17,7 +17,11 @@ vi.mock("@/components/house/readCapabilities", async (importActual) => {
 // The real Canvas cannot run in jsdom. This stand-in records that it was loaded.
 vi.mock("@/components/house/HouseCanvas", () => {
   canvasLoaded.value = true;
-  return { default: () => <div data-testid="canvas" /> };
+  return {
+    default: ({ tier }: { tier: string }) => (
+      <div data-testid="canvas" data-tier={tier} />
+    ),
+  };
 });
 
 import HouseCanvasLoader from "@/components/house/HouseCanvasLoader";
@@ -94,6 +98,19 @@ test("the hook removes its listener when the component goes away", () => {
   expect(listeners).toHaveLength(0);
 });
 
+test("?tier= changes the tier in development only", () => {
+  window.history.replaceState({}, "", "/house?tier=low");
+  try {
+    // The test environment is not development, so the address is ignored.
+    expect(renderHook(() => useHouseTier()).result.current).toBe("high");
+    vi.stubEnv("NODE_ENV", "development");
+    expect(renderHook(() => useHouseTier()).result.current).toBe("low");
+  } finally {
+    vi.unstubAllEnvs();
+    window.history.replaceState({}, "", "/");
+  }
+});
+
 test("the server HTML already has a real link to /details", () => {
   // renderToString uses the server snapshot, which says "checking".
   const html = renderToString(<HouseCanvasLoader />);
@@ -120,9 +137,25 @@ test("the none tier shows the message and both links, and never loads the Canvas
   expect(canvasLoaded.value).toBe(false);
 });
 
-test("the high tier loads the Canvas", async () => {
+// These two come after the tests that check the Canvas was never loaded, because
+// the Canvas stand-in counts as loaded from its first import on.
+test("the high tier loads the Canvas and gives it the tier", async () => {
   render(<HouseCanvasLoader />);
-  expect(await screen.findByTestId("canvas")).toBeTruthy();
+  const canvas = await screen.findByTestId("canvas");
+  expect(canvas.getAttribute("data-tier")).toBe("high");
+});
+
+test("the loader gives the Canvas the tier forced by ?tier= in development", async () => {
+  window.history.replaceState({}, "", "/house?tier=low");
+  vi.stubEnv("NODE_ENV", "development");
+  try {
+    render(<HouseCanvasLoader />);
+    const canvas = await screen.findByTestId("canvas");
+    expect(canvas.getAttribute("data-tier")).toBe("low");
+  } finally {
+    vi.unstubAllEnvs();
+    window.history.replaceState({}, "", "/");
+  }
 });
 
 test("the fallback text has no colon and no pipe", () => {

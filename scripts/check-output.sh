@@ -196,6 +196,14 @@ else
   if ! echo "$body" | grep -q '<meta name="robots" content="[^"]*nofollow'; then
     fail "House (/house) has no nofollow directive. Set robots: { index: false, follow: false } in app/house/page.tsx."
   fi
+  # Ticket 25: the server HTML must already hold real links to /details, so
+  # keyboard and no-JS visitors are never stuck (skip link and fallback link).
+  if ! echo "$body" | grep -q '<a [^>]*href="/details"[^>]*>Skip to the plain page'; then
+    fail "House (/house) server HTML has no skip link to /details. Check the skip link in app/house/page.tsx."
+  fi
+  if ! echo "$body" | grep -q '<a [^>]*href="/details"[^>]*>Open the plain page'; then
+    fail "House (/house) server HTML has no fallback link to /details. Check components/house/HouseFallback.tsx."
+  fi
 fi
 
 # 5. The /admin pages (ADR-0003, ticket 11). No session is needed and none is

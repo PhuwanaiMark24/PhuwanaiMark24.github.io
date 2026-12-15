@@ -6,7 +6,7 @@ import {
   detectWebGL,
   readCapabilities,
 } from "./readCapabilities";
-import { pickTier, type Tier } from "./tiers";
+import { pickTier, tierOverride, type Tier } from "./tiers";
 
 // "checking" is what the server and the first render say. The real answer needs
 // the browser, so it is never known on the server.
@@ -23,6 +23,9 @@ function subscribe(onChange: () => void) {
 // Returns a plain string, so React can compare two answers with ===. An object
 // built fresh on every call would make React render again and again.
 function getSnapshot(): TierState {
+  // `?tier=` is a development-only way to try a tier (tierOverride checks it).
+  const forced = tierOverride(process.env.NODE_ENV, window.location.search);
+  if (forced) return forced;
   return pickTier(readCapabilities(window, detectWebGL(window)));
 }
 

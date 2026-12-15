@@ -48,7 +48,7 @@ v3 คือเรื่องเล่าในโลก 3D: ลูกนั่
    | `/` | หลัง v3.0.0 คือบ้าน |
    | `/story` | v2 ย้ายมา (ทำงานเหมือนเดิม) และ `?embed=1` สำหรับทีวี |
    | `/details` | เว็บหลักและจุดจบของเรื่อง (v4 จะออกแบบใหม่) |
-5. **ระดับคุณภาพ:** `high` / `low` / `none` จาก `tiers.ts` (เกณฑ์ตัวเลขทดสอบกับเครื่องจริงใน ticket 25) · `none` (ไม่มี WebGL, เครื่องอ่อนมาก หรือ reduced motion) → `/details` พร้อมลิงก์ไป `/story` · `low` ไม่ฝัง v2 ในทีวี
+5. **ระดับคุณภาพ:** `high` / `low` / `none` จาก `tiers.ts` (เกณฑ์ตัวเลขทดสอบกับเครื่องจริงใน ticket 25) · `none` (ไม่มี WebGL, เครื่องอ่อนมาก หรือ reduced motion) → `/details` พร้อมลิงก์ไป `/story` · `low` ไม่ฝัง v2 ในทีวี · `none` ลงที่หน้า fallback บน `/house` เอง พร้อมลิงก์ไป `/details` และ `/story` ไม่ใช่การ redirect อัตโนมัติ (Owner ตัดสิน 15 ธ.ค. 2026, ticket 25)
 6. **ไม่มี Route Handler และ middleware** ตรวจ tier ฝั่ง client · `/admin` ยังเป็นไปตาม ADR-0003 ไม่เกี่ยวกับบ้าน
 7. **Blender:** (บันทึกสิ่งที่ทำจริง ไม่ใช่การตัดสินใจใหม่ 15 ธ.ค. 2026) Claude Code รัน Blender แบบ headless ด้วยสคริปต์ใน `tools/blender/` (`blender.exe -b -P`) connector ทางการเป็นทางเสริมที่ไม่บังคับ เพราะลองครั้งแรกแล้วเชื่อมต่อไม่ได้ · `.blend` อยู่นอก repo (`D:\Projects\portfolio-assets\v3\`) · สคริปต์ที่ทำซ้ำได้อยู่ `tools/blender/` · เซฟ `.blend` เป็นเลขเวอร์ชันก่อนงานใหญ่ทุกครั้ง
 

@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest";
 import {
   pickTier,
   thresholds,
+  tierOverride,
   tierSettings,
   type Capabilities,
 } from "@/components/house/tiers";
@@ -96,6 +97,26 @@ describe("missing values never count as bad", () => {
   test("nonsense numbers (0, NaN, negative) are treated as missing", () => {
     expect(pickTier({ ...desktop, deviceMemory: 0, cores: 0 })).toBe("high");
     expect(pickTier({ ...desktop, deviceMemory: NaN, cores: -1 })).toBe("high");
+  });
+});
+
+describe("tierOverride", () => {
+  test("works in development for each tier", () => {
+    expect(tierOverride("development", "?tier=high")).toBe("high");
+    expect(tierOverride("development", "?tier=low")).toBe("low");
+    expect(tierOverride("development", "?tier=none")).toBe("none");
+  });
+
+  test("never works in production or test", () => {
+    expect(tierOverride("production", "?tier=low")).toBeNull();
+    expect(tierOverride("test", "?tier=low")).toBeNull();
+    expect(tierOverride(undefined, "?tier=low")).toBeNull();
+  });
+
+  test("ignores a missing or unknown value", () => {
+    expect(tierOverride("development", "")).toBeNull();
+    expect(tierOverride("development", "?tier=ultra")).toBeNull();
+    expect(tierOverride("development", "?glb=1")).toBeNull();
   });
 });
 
