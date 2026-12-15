@@ -54,11 +54,28 @@ The web code depends on these names. Copied from TECH-PLAN §2.4. Do not rename 
 | `window_bedroom` | Wire box that fills the big bedroom window opening, next to `door_balcony` (ticket 14 part 3). Marks the place for the curtains. The web does not look it up |
 | `zone_study_desk`, `zone_study_bookshelf`, `zone_study_kanban`, `zone_study_certificates` | Wire boxes that reserve a place in the study (ticket 14 part 3). No modelling. They are replaced by the real objects later. The web does not look them up |
 | `hs_<name>` | Empty that marks a hotspot position and its label |
-| `lr_<part>` | A part of the living room (sofa, shelf, curtain, ...). The web does not look these up by name (ticket 16) |
+| `lr_<part>` | A part of the living room (sofa, shelf, curtain, ...). The web does not look these up by name (ticket 16). Decor props use the same prefix (see the decor table below) |
+| `lr_todo_<n>` | A plain placeholder box for something personal that the Owner has not named yet (ticket 44). Custom property `todo` = `[[TODO: Owner names it]]`. Never a real item, never a story |
 | `cam_path` | Curve for the camera route |
 | `cam_stop_<chapter>_<name>` | Empty for a camera stop (its direction is where the camera looks) |
 
-Collections: [[TODO: collection names and structure are not defined in the docs yet]]
+Decor props (the "lived in" pass, `.scratch/v3-house/decor-spec.md` section 2). The web does not look any of these up by name:
+
+| Room | Collection | Object prefix | Done in |
+|---|---|---|---|
+| living | `decor_living` | `lr_` | ticket 44 (sample) |
+| foyer | `decor_foyer` | `fy_` | not yet |
+| kitchen | `decor_kitchen` | `kt_` | not yet |
+| bath | `decor_bath` | `ba_` | not yet |
+| bedroom | `decor_bedroom` | `bd_` | not yet |
+| study | `decor_study` | `st_` | not yet |
+| garden | `decor_garden` | `gd_` | not yet |
+
+- Names are `<prefix><words>` in lower case with underscores, for example `lr_rug_main`, `lr_cushion_2`. A copy of the same prop gets a number (`lr_cup_1`, `lr_cup_2`), not `.001`.
+- Every decor prop has the custom property `decor_level` (1 or 2) and `decor_source` (`kit:<file>` or `original`). The file for level 1 (L1) holds the props of level 1 only, the file for level 2 (L2) holds level 1 and level 2 in the same places.
+- Personal things are `<prefix>todo_<n>` boxes (for the living room `lr_todo_<n>`), nothing else.
+
+Other collections: [[TODO: the names of the older collections (`living_room`, `blockout_*`, `camera_path`) are not described in the docs yet]]
 
 ## 6. Export settings
 
@@ -276,6 +293,30 @@ Path clearance: the sitting stops of chapter 7 put the camera on the sofa. Along
 - The stops `cam_stop_03_cedt`, `cam_stop_03_tv`, `cam_stop_07_sofa` and `cam_stop_07_tv` look about 0.1 to 0.17 m off the real object (`cam_stop_03_frames` is 0.16 m off, `cam_stop_03_controller` 0.28 m). The stops are placeholders and are tuned once all rooms exist. `camera_path.py` was not changed.
 - Sofa clearance exemption: along 4.2 m of path, from 1.5 m before `cam_stop_07_sofa` to `cam_stop_07_tv`, the sofa and the coffee table are exempt from the 0.5 m rule, because the camera sits on the sofa in the story. The camera is 0.29 m from the sofa there. Everywhere else both are checked.
 
+## 6e. Living room decor sample (ticket 44)
+
+Script: `tools/blender/living_room_decor.py`. Run from the repo root (the first command checks everything and saves nothing):
+
+```
+D:\Blender3D\blender.exe -b -P tools\blender\living_room_decor.py -- --dry-run
+D:\Blender3D\blender.exe -b -P tools\blender\living_room_decor.py
+D:\Blender3D\blender.exe -b -P tools\blender\living_room_decor.py -- --only-l2
+```
+
+`--only-l2` still builds and checks both levels in memory (so L2 is checked to contain L1), but saves and renders only L2. Without it both levels are saved. **The living room uses L2 (Owner decision, Dec 15).** Final run with `--only-l2`: `house_031.blend`, previews in `exports\living\decor\house_031_L2\`. (`house_028` is L1, `house_029` the first L2, `house_030` a denser try that the Owner dropped. They stay on disk.)
+
+It finds the newest `house_NNN.blend` made by `living_room.py` (a file with `lr_sofa` and `hs_tv` and none of the decor names; this is **L0**), builds **L1** and **L2** from that same file (L2 is not built on top of L1), checks both in memory, and only then saves each as its own next numbered `house_NNN.blend` (never overwrites). Previews go to `exports\living\decor\house_NNN_L1\` and `house_NNN_L2\` with the same camera angles as ticket 16 (it calls `living_room.render_previews`), plus `clearance.txt` and `triangles.txt`. It imports `living_room.py`, `blockout.py` and does not change them.
+
+Previews also include `01_top_path.png`: the top view with the camera path as a red line (a bevelled curve made after the file is saved, so it is not in the blend), to check the walking lane by eye.
+
+Walking lane (Owner decision, Dec 15): along the camera path (`house-path.json`, plan view, the first floor part, without the seated window of the sofa) a strip 1.2 m wide (0.6 m each side) where no piece taller than 0.4 m may stand. Rugs and floor cushions may lie in it. The sofa exemption stays. `clearance.txt` lists the plan distance of every piece to the path. When the rule was added (round 2) these were moved out of the lane: `lr_armchair` (with `lr_rug_round` and `lr_cushion_3`, now at (-5.2, 3.9)), `lr_lamp_floor` (now at (-5.75, 2.9)) and `lr_side_table` (with `lr_lamp_table`, `lr_books_1`, `lr_todo_1`, now at the west end of the sofa, x -5.6). They are L1 pieces, so L1 changes too if it is made again.
+
+Denser try (round 2, dropped): the Owner tried 25 more pieces for the south half (`house_030`: 54 new pieces, 4,598 triangles for the room) and found it too much, so the living room uses the original L2: 29 new pieces, 1,754 new triangles, 3,638 triangles for the room (5,000 working ceiling, 1,362 left), 5,954 for the house. The extra pieces and their builders are gone from the script.
+
+Pieces: Kenney Furniture Kit pieces that ticket 16 did not use (nothing is downloaded) and simple original props made in the script (stacks of books, magazines, a box, cups, shoes, a round rug, `lr_todo_<n>` placeholders). The table of pieces is `PIECES` at the top of the script, the numbers of the last run are in `triangles.txt`.
+
+Checks (in memory, before anything is saved; each new check has a self test that feeds it bad data): the ticket 16 checks and their self test (names, inside the walls, outside the stairs and the foyer opening, no wall cut, 0.5 m from the camera path with the same seated exemption for the sofa and the coffee table only, frames, controller, door hook and door swing), plus: names follow section 5 (`lr_<words>`, `lr_todo_<n>`), no brand or logo word in a name, `decor_level` 1 or 2 on every prop and the prop is in `decor_living`, no prop in the kitchen opening (x -2.5 to -0.25, y 0.95 to 2.65) or in the sweep of `door_front`, no old object changed (not even an `lr_` one), no piece taller than 0.4 m in the walking lane (self test: a tall box 0.1 m and 0.55 m from the path fails, 0.65 m, a low rug and a 0.4 m piece pass), no prop between a stop camera and its hotspot (five rays, 0.1 m apart), 0.3 m free around every `hs_*`, every L1 piece is in L2 at the same place, at most 5,000 triangles for the living room props and 25,000 for the house (working ceilings, [[TODO: re-check in tickets 22 and 23]]), no text object, the kit `License.txt` says CC0, and every kit piece used has a row in the table of section 7.
+
 ## 7. Assets and licences
 
 - CC0 only unless the Owner approves another licence. Planned sources: Kenney and Quaternius (TECH-PLAN §2.3). Check the licence of each pack and record it for `/credits`.
@@ -289,4 +330,22 @@ Asset log:
 |---|---|---|---|---|
 | Kenney Furniture Kit 2.0 (`kenney_furniture-kit`) | `loungeSofa`, `tableCoffee`, `cabinetTelevision`, `televisionModern`, `bookcaseOpen` (three times) | https://kenney.nl/assets/furniture-kit, downloaded 2026-12-14 (confirmed by the Owner) | CC0. The kit's `License.txt` says `License: (Creative Commons Zero, CC0)` with http://creativecommons.org/publicdomain/zero/1.0/. Credit is not required but the `/credits` page will name Kenney | ticket 16, living room |
 
-Original shapes (no source, made in `tools/blender/living_room.py`): book, game controller, photo frames, curtains.
+Ticket 44 (decor sample) used more pieces of the same kit. The kit is the one already in `sources\` (downloaded 2026-12-14); nothing new was downloaded for ticket 44. One row per piece:
+
+| Pack | Piece | Source | Licence | Used in |
+|---|---|---|---|---|
+| Kenney Furniture Kit 2.0 | `rugRectangle` | https://kenney.nl/assets/furniture-kit, downloaded 2026-12-14 | CC0 (kit `License.txt`) | ticket 44, `lr_rug_main` (L1) |
+| Kenney Furniture Kit 2.0 | `pillow` | same kit, same download | CC0 | ticket 44, `lr_cushion_1` (L1) |
+| Kenney Furniture Kit 2.0 | `pillowBlue` | same kit, same download | CC0 | ticket 44, `lr_cushion_2` (L1) |
+| Kenney Furniture Kit 2.0 | `lampRoundFloor` | same kit, same download | CC0 | ticket 44, `lr_lamp_floor` (L1) |
+| Kenney Furniture Kit 2.0 | `pottedPlant` | same kit, same download | CC0 | ticket 44, `lr_plant_1` (L1), `lr_plant_3` (L2) |
+| Kenney Furniture Kit 2.0 | `sideTable` | same kit, same download | CC0 | ticket 44, `lr_side_table` (L1) |
+| Kenney Furniture Kit 2.0 | `loungeChair` | same kit, same download | CC0 | ticket 44, `lr_armchair` (L1) |
+| Kenney Furniture Kit 2.0 | `lampSquareTable` | same kit, same download | CC0 | ticket 44, `lr_lamp_table` (L2) |
+| Kenney Furniture Kit 2.0 | `loungeSofaOttoman` | same kit, same download | CC0 | ticket 44, `lr_ottoman` (L2) |
+| Kenney Furniture Kit 2.0 | `pillowLong` | same kit, same download | CC0 | ticket 44, `lr_cushion_3` (L2) |
+| Kenney Furniture Kit 2.0 | `plantSmall2` | same kit, same download | CC0 | ticket 44, `lr_plant_2` (L2) |
+| Kenney Furniture Kit 2.0 | `bookcaseOpenLow` | same kit, same download | CC0 | ticket 44, `lr_bookcase_low` (L2) |
+| Kenney Furniture Kit 2.0 | `cardboardBoxOpen` | same kit, same download | CC0 | ticket 44, `lr_box_open` (L2) |
+
+Original shapes (no source, made in `tools/blender/living_room.py`): book, game controller, photo frames, curtains. Original shapes made in `tools/blender/living_room_decor.py` (ticket 44): stacks of books (`lr_books_*`), magazines (`lr_magazines_*`), storage boxes (`lr_box_1`, `lr_box_2`), cups (`lr_cup_*`), shoes (`lr_shoes_*`), a round rug (`lr_rug_round`), and the placeholder boxes `lr_todo_<n>`.
