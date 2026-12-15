@@ -8,7 +8,13 @@ Plan: `docs/v3/README.md` (rules), `docs/v3/STORY-TIMELINE.md`, `docs/v3/TECH-PL
 
 **Blocked by:** 24
 
-**Status:** needs-triage
+**Status:** ready-for-agent
+
+**Decisions (2026-12-15, Owner)**
+- `none` shows a short message and real links to `/details` and `/story` on `/house` itself. No redirect.
+- Memory <= 2 GB or cores <= 2 gives `none` (ADR-0004). Missing values never count as bad.
+- No manual switch in v3.0. Only a development-only `?tier=high|low|none` override.
+- Reference phone for `low`: [[TODO: Owner phone model]] (notes only, never on the site).
 
 - [ ] Tests for each tier and missing values.
 - [ ] Reduced motion always gives `none`.
