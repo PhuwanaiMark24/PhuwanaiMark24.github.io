@@ -8,12 +8,12 @@ Plan: `docs/v3/README.md` (rules), `docs/v3/STORY-TIMELINE.md`, `docs/v3/TECH-PL
 
 **Blocked by:** 13
 
-**Status:** ready-for-human
+**Status:** done
 
-- [ ] Every room and stop exists with the names in TECH-PLAN §2.4.
-- [ ] The Owner walked the path in Blender and approved the order.
-- [ ] Path data exported to a JSON file the web can read.
-- [ ] `npm run lint`, `npm test` and `npm run build` pass locally (not needed for docs-only or Blender-only tickets).
+- [x] Every room and stop exists with the names in TECH-PLAN §2.4. (`blockout.py` and `camera_path.py` check the names, with self tests; commits 7374f1c, f5688ad, f8bc1b7)
+- [x] The Owner walked the path in Blender and approved the order. (Owner approved the order on Dec 15, told to Claude in chat; no commit records it)
+- [x] Path data exported to a JSON file the web can read. (`camera_path.py` writes `house-path.json`; the file exists in `exports\path\` outside the repo; commit f5688ad)
+- [ ] `npm run lint`, `npm test` and `npm run build` pass locally (not needed for docs-only or Blender-only tickets). (not run: no web code in parts 1 to 3)
 - [ ] Explanation (in Thai) of each new or changed component or script, its props or inputs, and the idea it uses.
 
 ## Part 3: new first floor layout (Owner request, Dec 15)

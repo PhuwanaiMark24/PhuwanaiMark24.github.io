@@ -8,7 +8,7 @@ Plan: `.scratch/v3-house/decor-spec.md` (decisions, triangle budget, backlog), `
 
 **Blocked by:** 16 (the Owner has reviewed it). The Owner approved the triangle ceilings in `decor-spec.md` section 3 (25,000 for the house and the table per room) on 2026-12-14 as a **working ceiling, not final**. The 59 bytes per triangle behind it was measured before UVs (ticket 22) and before optimise (ticket 23), so the ceiling must be re-checked in those tickets. The sample reports how many pieces fit under the ceiling for L1 and for L2 (simple original props cost far less than the kit median of 152 triangles).
 
-**Status:** ready-for-agent
+**Status:** done
 
 Rules for the objects:
 - Names follow section 5 of the guide: collection `decor_living`, object prefix `lr_`, custom property `decor_level` 1 or 2. L1 holds level 1 only, L2 holds both. Add the prefix table to the guide.

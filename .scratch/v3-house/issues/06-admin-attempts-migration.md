@@ -8,10 +8,11 @@ Plan: `docs/v3/README.md` (rules), `docs/v3/STORY-TIMELINE.md`, `docs/v3/TECH-PL
 
 **Blocked by:** —
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] Only a salted IP hash is stored, for about an hour.
 - [ ] Owner steps written in order.
+- [x] Owner runs migrate. (The Owner confirmed on Dec 14 that he ran the migration on production and the three SQL checks passed: table with RLS, 4 cron jobs, 5 migrations. This comes from the Owner, there is no commit for it.)
 - [ ] Claude Code did not run migrate.
 - [ ] `npm run lint`, `npm test` and `npm run build` pass locally (not needed for docs-only or Blender-only tickets).
 - [ ] Explanation (in Thai) of each new or changed component or script, its props or inputs, and the idea it uses.

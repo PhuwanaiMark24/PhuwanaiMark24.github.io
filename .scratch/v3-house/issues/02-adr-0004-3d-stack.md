@@ -8,10 +8,10 @@ Plan: `docs/v3/README.md` (rules), `docs/v3/STORY-TIMELINE.md`, `docs/v3/TECH-PL
 
 **Blocked by:** 01 (done)
 
-**Status:** in-review (ADR written, waiting for the Owner)
+**Status:** done (the Owner read ADR-0004 and accepted it on 2026-12-15, told to Claude in chat)
 
-- [ ] Lists the packages that will need the Owner's approval.
-- [ ] States how this fits ADR-0002 and ADR-0003.
-- [ ] Consequences list what changes in CLAUDE.md.
-- [ ] `npm run lint`, `npm test` and `npm run build` pass locally (not needed for docs-only or Blender-only tickets).
+- [x] Lists the packages that will need the Owner's approval. (ADR section "แพ็กเกจที่ต้องให้ Owner อนุมัติและติดตั้งเอง")
+- [x] States how this fits ADR-0002 and ADR-0003. (ADR section "ผลที่ตามมา")
+- [x] Consequences list what changes in CLAUDE.md. (ADR section "ผลที่ตามมา", the CLAUDE.md line)
+- [ ] `npm run lint`, `npm test` and `npm run build` pass locally (not needed for docs-only or Blender-only tickets). (not needed: docs-only ticket)
 - [ ] Explanation (in Thai) of each new or changed component or script, its props or inputs, and the idea it uses.

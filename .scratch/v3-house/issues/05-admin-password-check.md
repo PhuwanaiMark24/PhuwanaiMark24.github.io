@@ -8,7 +8,7 @@ Plan: `docs/v3/README.md` (rules), `docs/v3/STORY-TIMELINE.md`, `docs/v3/TECH-PL
 
 **Blocked by:** 04
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] Wrong, empty and over-long passwords give the same error.
 - [ ] The password is never logged.

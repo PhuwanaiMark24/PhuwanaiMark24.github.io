@@ -8,7 +8,7 @@ Plan: `docs/v3/README.md` (rules), `docs/v3/STORY-TIMELINE.md`, `docs/v3/TECH-PL
 
 **Blocked by:** 04, 05, 07
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] Clear message on wrong password and on rate limit.
 - [ ] Cookie flags checked in a test.

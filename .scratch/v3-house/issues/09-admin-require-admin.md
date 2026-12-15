@@ -8,7 +8,7 @@ Plan: `docs/v3/README.md` (rules), `docs/v3/STORY-TIMELINE.md`, `docs/v3/TECH-PL
 
 **Blocked by:** 08
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] No session sends to `/admin/login`.
 - [ ] An admin action without a session is rejected in a test.

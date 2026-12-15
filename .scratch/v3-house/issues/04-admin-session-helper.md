@@ -8,7 +8,7 @@ Plan: `docs/v3/README.md` (rules), `docs/v3/STORY-TIMELINE.md`, `docs/v3/TECH-PL
 
 **Blocked by:** —
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] Constant-time compare; expired or tampered values rejected.
 - [ ] Tests: valid, expired, tampered, wrong secret.

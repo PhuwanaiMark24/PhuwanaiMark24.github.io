@@ -8,7 +8,7 @@ Plan: `docs/v3/README.md` (rules), `docs/v3/STORY-TIMELINE.md`, `docs/v3/TECH-PL
 
 **Blocked by:** 10
 
-**Status:** ready-for-agent
+**Status:** done (tag `v2.1.0` is pushed to origin and points to `9a093b8`; the Owner tested login, the message list and delete on production on Dec 14, told to Claude in chat, no commit records it)
 
 - [ ] The Owner logged in and deleted a test Message on a Preview.
 - [ ] No secret value was pasted in any chat.
